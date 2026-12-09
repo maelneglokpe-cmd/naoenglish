@@ -49,6 +49,7 @@
     listen: { bg: "#fde6e9", shirt: "#c2253a", skin: "#7a4a2a", hair: "afro" },
     order: { bg: "#e6f4e3", shirt: "#3f8a3a", skin: "#a0673a", hair: "bun" },
     chat: { bg: "#f8e1ee", shirt: "#8a2566", skin: "#5c3a21", hair: "long" },
+    music: { bg: "#e8e6fb", shirt: "#4f46e5", skin: "#8d5524", hair: "afro" },
     guess: { bg: "#fff3d6", shirt: "#b45309", skin: "#e0ac69", hair: "long" },
     session: { bg: "rgba(255,255,255,.18)", shirt: "#ffffff", skin: "#8d5524", hair: "afro" }
   };
@@ -67,6 +68,7 @@
       listen: '<path d="M30 46a18 18 0 0 1 36 0" fill="none" stroke="#c2253a" stroke-width="4" stroke-linecap="round"/><rect x="26" y="42" width="9" height="14" rx="4" fill="#c2253a"/><rect x="61" y="42" width="9" height="14" rx="4" fill="#c2253a"/><path d="M78 14v14a4 4 0 1 1-3-4V14l10-3v14a4 4 0 1 1-3-4" fill="none" stroke="#c2253a" stroke-width="2" stroke-linecap="round"/>',
       order: '<rect x="6" y="62" width="16" height="16" rx="3" fill="#3f8a3a"/><rect x="6" y="44" width="16" height="16" rx="3" fill="#fff" stroke="#3f8a3a" stroke-width="2"/><rect x="74" y="62" width="16" height="16" rx="3" fill="#fff" stroke="#3f8a3a" stroke-width="2"/><text x="14" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="sans-serif">1</text><text x="14" y="56" text-anchor="middle" font-size="10" font-weight="700" fill="#3f8a3a" font-family="sans-serif">2</text><text x="82" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#3f8a3a" font-family="sans-serif">3</text>',
       chat: '<rect x="4" y="10" width="30" height="20" rx="8" fill="#fff" stroke="#8a2566" stroke-width="2"/><circle cx="12" cy="20" r="2" fill="#8a2566"/><circle cx="19" cy="20" r="2" fill="#8a2566"/><circle cx="26" cy="20" r="2" fill="#8a2566"/><rect x="62" y="6" width="30" height="20" rx="8" fill="#8a2566"/><text x="77" y="20" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="sans-serif">Hi!</text>',
+      music: '<path d="M30 46a18 18 0 0 1 36 0" fill="none" stroke="#4f46e5" stroke-width="4" stroke-linecap="round"/><rect x="26" y="42" width="9" height="14" rx="4" fill="#4f46e5"/><rect x="61" y="42" width="9" height="14" rx="4" fill="#4f46e5"/><path d="M10 30V14l12-4v16" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round"/><circle cx="8" cy="30" r="3.5" fill="#4f46e5"/><circle cx="20" cy="26" r="3.5" fill="#4f46e5"/><path d="M82 22v-12l8 3" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round"/><circle cx="80" cy="22" r="3.5" fill="#4f46e5"/>',
       guess: '<circle cx="80" cy="20" r="13" fill="#fff" stroke="#b45309" stroke-width="2"/><text x="80" y="26" text-anchor="middle" font-size="17" font-weight="800" fill="#b45309" font-family="sans-serif">?</text><rect x="6" y="70" width="10" height="12" rx="2" fill="#fff" stroke="#b45309" stroke-width="1.5"/><rect x="18" y="70" width="10" height="12" rx="2" fill="#b45309"/><text x="23" y="79.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff" font-family="sans-serif">A</text>',
       session: '<path d="M78 10l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd166"/><path d="M16 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/>'
     }[k] || "";
@@ -159,7 +161,7 @@
   /* ---------- Contexte de jeu (libre ou séance) ---------- */
   var ctxSession = null;
   var series = null;
-  var SERIES_LEN = { translate: 8, words: 10, match: 3, speak: 6, dictation: 6, listen: 6, order: 8, chat: 1, guess: 6 };
+  var SERIES_LEN = { music: 6, translate: 8, words: 10, match: 3, speak: 6, dictation: 6, listen: 6, order: 8, chat: 1, guess: 6 };
   function startSeries(game) { series = { game: game, n: SERIES_LEN[game] || 8, k: 0, base: 0, bonus: 0, max: 0, ok: 0, part: 0, ko: 0, combo: 0, best: 0, t0: Date.now() }; }
   function report(game, st, res, pts, max) {
     if (ctxSession) ctxSession.results.push({ game: game, st: st, cats: (res && res.cats) || {}, rules: (res && res.rules) || [] });
@@ -728,6 +730,61 @@
     draw();
   }
 
+
+  /* ---------- Rubrique Musique ---------- */
+  function gMusic(el) {
+    series = null;
+    var songs = (window.NE_SONGS || []).slice().sort(function (a, b) { return NE.lvlIndex(a.lvl) - NE.lvlIndex(b.lvl); });
+    el.innerHTML = '<div class="ex-wrap" style="max-width:900px">' + gameHead("music") + '<p class="muted" style="margin:-6px 0 16px">Écoutez une vraie chanson sur YouTube ou Spotify (les paroles y sont affichées), découvrez son vocabulaire, puis répondez à 6 questions de traduction sur son thème.</p><div class="games">' +
+      songs.map(function (m) { var b = (S().best || {})["music-" + m.id]; return '<a class="gcard" href="#" data-song="' + m.id + '">' + illus("music", 56) + "<b>" + h(m.title) + "</b><span>" + h(m.artist) + " · " + lvlBadge(m.lvl) + "</span>" + (b ? '<span class="rate num" style="color:var(--amber)">Record : ' + b.pct + " %</span>" : '<span class="rate" style="color:var(--brand-ink)">Nouveau</span>') + "</a>"; }).join("") + "</div></div>";
+    $$("[data-song]", el).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); songPage(el, songs.filter(function (m) { return m.id === a.getAttribute("data-song"); })[0]); }); });
+  }
+  function songPage(el, m) {
+    series = null;
+    var q = encodeURIComponent(m.artist + " " + m.title);
+    el.innerHTML = '<div class="ex-wrap stack"><div class="gamehead">' + (ctxSession ? "" : '<a class="back" href="#" id="bk">' + ic("back") + "Chansons</a>") + illus("music", 52) + '<div style="flex:1 1 auto"><h1 style="font-size:clamp(24px,4vw,32px)">' + h(m.title) + '</h1><span class="muted">' + h(m.artist) + "</span></div>" + lvlBadge(m.lvl) + '</div>' +
+      '<div class="card stack"><span class="eyebrow">1. Avant d\'écouter</span><p><b>De quoi parle la chanson :</b> ' + h(m.theme) + '</p><p class="small"><b>À repérer :</b> ' + h(m.focus) + '</p><table class="list">' + m.vocab.map(function (v) { return "<tr><td><b>" + h(v[0]) + '</b> <span class="muted">' + h(v[1]) + '</span></td><td><button class="btn ghost" style="min-height:36px;padding:4px 10px" data-say="' + h(v[0]) + '" aria-label="Écouter ' + h(v[0]) + '">' + ic("speaker") + "</button></td></tr>"; }).join("") + "</table></div>" +
+      '<div class="card stack"><span class="eyebrow">2. Écoutez la chanson</span><p class="small">La chanson s\'ouvre dans YouTube ou Spotify. Activez les paroles (« Lyrics ») pour les suivre en anglais, puis revenez ici.</p><div class="row"><a class="btn primary" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' + q + '+lyrics">' + ic("play") + 'Écouter sur YouTube</a><a class="btn soft" target="_blank" rel="noopener" href="https://open.spotify.com/search/' + q + '">' + ic("headphones") + "Écouter sur Spotify</a></div></div>" +
+      '<div class="card stack"><span class="eyebrow">3. Après l\'écoute</span><p>6 questions : 3 phrases anglaises à traduire en français, 3 phrases françaises à traduire en anglais, sur le thème de la chanson.</p><button class="btn primary" id="go">J\'ai écouté, je passe aux questions</button></div></div>';
+    var bk = $("#bk", el); if (bk) bk.addEventListener("click", function (e) { e.preventDefault(); gMusic(el); });
+    $("#go", el).addEventListener("click", function () { startSeries("music"); series.song = m.id; songQuiz(el, m, 0); });
+    window.scrollTo(0, 0);
+  }
+  function songQuiz(el, m, k) {
+    var it = m.q[k], dir = it[0], refs = it[2].split("||");
+    var en = dir === "en" ? it[1] : refs[0];
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("music", lvlBadge(m.lvl)) + '<div class="card stack" id="box"><span class="eyebrow">' + h(m.title) + " · " + (dir === "en" ? "Traduisez en français" : "Traduisez en anglais") + '</span><div class="row between"><p class="prompt">' + h(it[1]) + "</p>" + (dir === "en" ? speakBtns(it[1]) : "") + '</div><textarea class="field" id="ans" rows="2" autocomplete="off" spellcheck="false" placeholder="' + (dir === "en" ? "Votre traduction en français…" : "Votre traduction en anglais…") + '" aria-label="Votre traduction"></textarea><div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Valider</button><button class="btn ghost" id="skip">Je ne sais pas</button></div><div id="out" class="stack"></div></div></div>';
+    var ans = $("#ans", el); ans.focus({ preventScroll: true });
+    function check(skip) {
+      if (!skip && !ans.value.trim()) return;
+      ans.disabled = true; $("#ok", el).disabled = true; $("#skip", el).disabled = true;
+      var res, st;
+      if (skip) { res = { status: "ko", cats: {}, rules: [] }; st = "ko"; }
+      else if (dir === "en") {
+        var best = null; refs.forEach(function (r) { var g = NE.gradeFrench(ans.value, r); if (!best || g.score > best.score) best = g; });
+        st = best.status; res = { cats: st === "ok" ? {} : { comprehension: [it[1]] }, rules: [] };
+      } else { res = NE.gradeEnglish(ans.value, refs); st = res.status; }
+      afterRecord(NE.record("music", st, m.lvl, st === "ok" ? null : res.cats, res.rules)); report("music", st, res);
+      var inner = "<dl>" + (ans.value.trim() ? "<dt>Vous</dt><dd>" + (dir === "fr" && st !== "ok" && res.ops ? diffHtml(res.ops) : h(ans.value)) + "</dd>" : "") + "<dt>Réponse</dt><dd><b>" + h(refs[0]) + "</b></dd>" + (refs.length > 1 ? "<dt>Aussi accepté</dt><dd>" + refs.slice(1, 3).map(h).join("<br>") + "</dd>" : "") + "</dl>" + (dir === "fr" && st !== "ok" ? explainList(res) : "") + '<div class="row">' + speakBtns(en) + "</div>";
+      $("#out", el).innerHTML = fbBox(st, LBL[st](), inner);
+      if (st !== "ok") $("#box", el).classList.add("shake");
+      var last = k + 1 >= m.q.length;
+      var row = nextRow("music", function () { songQuiz(el, m, k + 1); });
+      if (last && !ctxSession) {
+        var b = $("[data-next]", row); b.textContent = "Voir mon score";
+        b.replaceWith(b.cloneNode(true)); $("[data-next]", row).addEventListener("click", function () {
+          var sb = S().best || (S().best = {}), pct = series.max ? Math.round(series.base / series.max * 100) : 0;
+          if (!sb["music-" + m.id] || pct > sb["music-" + m.id].pct) sb["music-" + m.id] = { pct: pct, pts: series.base + series.bonus, date: Date.now() };
+          showScore();
+        });
+      }
+      $("#out", el).appendChild(row);
+      NE.speak(en);
+    }
+    onEnter(ans, function () { check(); }); $("#ok", el).addEventListener("click", function () { check(); });
+    $("#skip", el).addEventListener("click", function () { check(true); });
+  }
+
   var GAMES = {
     translate: { t: "Traduire des phrases", d: "Du français vers l'anglais, avec correction détaillée.", i: "translate", run: gTranslate },
     words: { t: "Traduire des mots", d: "Vocabulaire dans les deux sens, avec exemples.", i: "book", run: gWords },
@@ -737,7 +794,8 @@
     listen: { t: "Écouter et traduire", d: "Comprendre l'oral et traduire en français.", i: "headphones", run: gListen },
     order: { t: "Remettre dans l'ordre", d: "Construisez la phrase avec les mots mélangés.", i: "order", run: gOrder },
     chat: { t: "Conversations", d: "22 situations avec un professeur virtuel.", i: "chat", run: gChat },
-    guess: { t: "Devine le mot", d: "Trouvez le mot anglais lettre par lettre, avec 6 vies.", i: "bulb", run: gGuess }
+    guess: { t: "Devine le mot", d: "Trouvez le mot anglais lettre par lettre, avec 6 vies.", i: "bulb", run: gGuess },
+    music: { t: "Musique", d: "14 vraies chansons à écouter, leur vocabulaire, puis des questions de traduction.", i: "headphones", run: gMusic }
   };
 
   /* ---------- Séance du jour ---------- */

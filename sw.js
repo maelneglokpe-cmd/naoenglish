@@ -1,5 +1,5 @@
-const C = "naoenglish-v4";
-const F = ["./", "index.html", "manifest.webmanifest", "js/data-words.js", "js/data-more-words.js", "js/data-content.js", "js/data-more-content.js", "js/engine.js", "js/app.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+const C = "naoenglish-v5";
+const F = ["./", "index.html", "manifest.webmanifest", "js/data-words.js", "js/data-more-words.js", "js/data-content.js", "js/data-more-content.js", "js/data-music.js", "js/engine.js", "js/app.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(F))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {
