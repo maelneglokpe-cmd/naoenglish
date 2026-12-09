@@ -6,11 +6,13 @@
   NE.lvlIndex = function (l) { var i = LVLS.indexOf(l); return i < 0 ? 0 : i; };
 
   /* ---------- Données ---------- */
-  NE.words = window.NE_WORDS_RAW.trim().split("\n").map(function (l, i) {
+  var _seenEn = {};
+  NE.words = window.NE_WORDS_RAW.trim().split("\n").filter(function (l) { var k = l.split("|")[0].trim().toLowerCase(); if (!l.trim() || _seenEn[k]) return false; _seenEn[k] = 1; return true; }).map(function (l, i) {
     var p = l.split("|");
     return { id: "w" + i, en: p[0].trim(), fr: p[1].split("/").map(function (s) { return s.trim(); }), pos: p[2], lvl: p[3], cat: p[4], ex: p[5], exFr: p[6], note: p[7] || "" };
   });
-  NE.sentences = window.NE_SENTENCES_RAW.trim().split("\n").map(function (l, i) {
+  var _seenFr = {};
+  NE.sentences = window.NE_SENTENCES_RAW.trim().split("\n").filter(function (l) { var k = l.split("|")[0].trim(); if (!l.trim() || _seenFr[k]) return false; _seenFr[k] = 1; return true; }).map(function (l, i) {
     var p = l.split("|"), n = p.length;
     return { id: "s" + i, fr: p[0].trim(), en: p.slice(1, n - 3).filter(function (x) { return x.trim(); }).map(function (x) { return x.trim(); }), lvl: p[n - 3], topic: p[n - 2], tip: p[n - 1] };
   });
@@ -221,7 +223,7 @@
   /* ---------- Stockage ---------- */
   var KEY = "naoenglish-v1";
   function blank() {
-    return { v: 1, created: Date.now(), level: null, goal: null, placement: null, srs: {}, stats: {}, errors: {}, ruleHits: {}, days: {}, recent: [], custom: {}, settings: { accent: "en-GB", rate: 0.95, explain: "auto", theme: "light", timer: false, aiUrl: "" }, sessions: 0, lastSummary: null };
+    return { v: 1, created: Date.now(), seen: {}, level: null, goal: null, placement: null, srs: {}, stats: {}, errors: {}, ruleHits: {}, days: {}, recent: [], custom: {}, settings: { accent: "en-GB", rate: 0.95, explain: "auto", theme: "light", timer: false, aiUrl: "" }, sessions: 0, lastSummary: null };
   }
   NE.load = function () {
     try { var raw = localStorage.getItem(KEY); if (raw) { var s = JSON.parse(raw); var b = blank(); for (var k in b) if (s[k] === undefined) s[k] = b[k]; for (var k2 in b.settings) if (s.settings[k2] === undefined) s.settings[k2] = b.settings[k2]; if (!s.settings.themeV2) { s.settings.theme = "light"; s.settings.themeV2 = true; } return s; } } catch (e) {}
@@ -247,6 +249,7 @@
     for (var id in NE.state.srs) if (id.indexOf(prefix) === 0 && NE.state.srs[id].due <= now) out.push(id);
     return out.sort(function (a, b) { return NE.state.srs[a].due - NE.state.srs[b].due; });
   };
+  NE.markSeen = function (id) { var s = NE.state.seen || (NE.state.seen = {}); s[id] = Date.now(); };
   NE.isKnown = function (id) { var r = NE.state.srs[id]; return r && r.b >= 2; };
   NE.isMastered = function (id) { var r = NE.state.srs[id]; return r && r.b >= 3; };
 
@@ -259,8 +262,12 @@
       var d = NE.lvlIndex(it.lvl) - L, w;
       if (d === 0) w = 10; else if (d === -1) w = 6; else if (d === 1) w = NE.recentRate(it.lvl) > 0.8 ? 5 : 2; else if (d < -1) w = 1.5; else w = 0.4;
       if (opts.lvl) w = it.lvl === opts.lvl ? 10 : 0;
-      var r = srs[it.id];
-      if (r) { if (r.ko > r.ok) w *= 2.2; else if (r.b >= 4) w *= 0.25; if (r.due > Date.now()) w *= 0.5; } else w *= 1.3;
+      var r = srs[it.id], seenAt = (NE.state.seen || {})[it.id], age = seenAt ? (Date.now() - seenAt) / 36e5 : 1e9;
+      var due = r && r.due <= Date.now();
+      if (!seenAt && !r) w *= 3;
+      else if (!due && age < 24) w *= 0.03;
+      else if (!due && age < 72) w *= 0.25;
+      if (r) { if (r.ko > r.ok && due) w *= 2.2; else if (r.b >= 4) w *= 0.25; }
       var topic = it.topic || it.cat;
       if (goal === "pro" && (topic === "pro" || topic === "finance")) w *= 1.8;
       if (goal === "voyage" && topic === "voyage") w *= 2;

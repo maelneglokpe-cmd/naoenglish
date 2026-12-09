@@ -109,7 +109,7 @@
   var tick = 0;
 
   var recent = [];
-  function remember(id) { recent.push(id); if (recent.length > 40) recent.shift(); }
+  function remember(id) { recent.push(id); if (recent.length > 80) recent.shift(); NE.markSeen(id); }
   function fresh(list) { var f = list.filter(function (x) { return recent.indexOf(x.id) < 0; }); return f.length ? f : list; }
 
   function diffHtml(ops) {
@@ -577,7 +577,7 @@
     var list = NE.dialogues.slice().sort(function (a, b) { return NE.lvlIndex(a.lvl) - NE.lvlIndex(b.lvl); });
     el.innerHTML = '<div class="ex-wrap" style="max-width:860px">' + gameHead("chat") + '<div class="row between" style="margin-bottom:16px"><span class="hint">Le professeur parle, vous répondez à l\'oral ou à l\'écrit. Il vous laisse finir avant de corriger.</span>' + seg("data-cm", [["fr", "Avec aide en français"], ["en", "Tout en anglais"]], mode) + '</div><div class="games">' +
       (NE.aiOn() ? '<a class="gcard" href="#" data-free style="border-color:var(--teal)"><span class="gi" style="background:var(--teal-soft);color:var(--teal)">' + ic("sparkle") + "</span><b>Conversation libre</b><span>Discutez de ce que vous voulez avec le professeur IA.</span></a>" : "") +
-      list.map(function (d) { var r = S().stats["chat-" + d.id]; return '<a class="gcard" href="#" data-d="' + d.id + '">' + illus("chat", 56) + "<b>" + h(d.t) + "</b><span>" + d.turns.length + " échanges · " + lvlBadge(d.lvl) + "</span>" + (r ? '<span class="rate">Fait ' + r.n + " fois</span>" : "") + "</a>"; }).join("") + "</div></div>";
+      list.map(function (d) { var r = S().stats["chat-" + d.id]; return '<a class="gcard" href="#" data-d="' + d.id + '">' + illus("chat", 56) + "<b>" + h(d.t) + "</b><span>" + d.turns.length + " échanges · " + lvlBadge(d.lvl) + "</span>" + (r ? '<span class="rate">Fait ' + r.n + " fois</span>" : '<span class="rate" style="color:var(--brand-ink)">Nouveau</span>') + "</a>"; }).join("") + "</div></div>";
     bindSeg(el, "data-cm", function (v) { S().settings.chatMode = v; NE.save(); });
     $$("[data-d]", el).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); startSeries("chat"); runDialogue(el, NE.dialogues.filter(function (d) { return d.id === a.getAttribute("data-d"); })[0]); }); });
     var fr = $("[data-free]", el); if (fr) fr.addEventListener("click", function (e) { e.preventDefault(); runFreeChat(el); });
@@ -608,7 +608,7 @@
       var rules = NE.checkRules(v);
       if (!relevant && retry === 0) {
         retry++;
-        var again = "Sorry, I'm not sure I understood. Could you say that again?";
+        var again = NE.pick(["Sorry, I'm not sure I understood. Could you say that again?", "Sorry, could you rephrase that?", "Hmm, I didn't quite catch that. Could you try again?", "Could you say a bit more?"]);
         ui.add("t", h(again) + (mode === "fr" ? '<span class="tr">Je n\'ai pas bien compris. Piste : ' + h(t[4]) + "</span>" : '<span class="tr">Hint: ' + h(t[4]) + "</span>"));
         NE.speak(again); return;
       }
@@ -631,7 +631,7 @@
       setTimeout(function () {
         if (i < d.turns.length) ask();
         else {
-          var fin = "That was great! Thanks for the chat.";
+          var fin = NE.pick(["That was great! Thanks for the chat.", "Well done, that was a really good conversation!", "Great job! Your English is getting better and better.", "Thanks, I enjoyed talking with you!"]);
           ui.add("t", h(fin)); NE.speak(fin);
           var sc = S().stats["chat-" + d.id] || (S().stats["chat-" + d.id] = { n: 0 }); sc.n++; NE.save();
           var tot = d.turns.length, stt = corrections === 0 ? "ok" : corrections <= Math.ceil(tot / 2) ? "part" : "ko";
@@ -736,7 +736,7 @@
     dictation: { t: "Dictée", d: "Écoutez une phrase et écrivez-la.", i: "pen", run: gDictation },
     listen: { t: "Écouter et traduire", d: "Comprendre l'oral et traduire en français.", i: "headphones", run: gListen },
     order: { t: "Remettre dans l'ordre", d: "Construisez la phrase avec les mots mélangés.", i: "order", run: gOrder },
-    chat: { t: "Conversations", d: "10 situations avec un professeur virtuel.", i: "chat", run: gChat },
+    chat: { t: "Conversations", d: "22 situations avec un professeur virtuel.", i: "chat", run: gChat },
     guess: { t: "Devine le mot", d: "Trouvez le mot anglais lettre par lettre, avec 6 vies.", i: "bulb", run: gGuess }
   };
 
@@ -852,19 +852,19 @@
   function lesson(id) {
     var g = NE.grammar.filter(function (x) { return x.id === id; })[0];
     if (!g) { location.hash = "#path"; return; }
-    var k = 0, good = 0;
+    var k = 0, good = 0, qs = NE.shuffle(g.q).slice(0, 4);
     view.innerHTML = '<div class="ex-wrap stack"><a class="back" href="#path">' + ic("back") + 'Parcours</a><div class="card stack lesson"><div class="row between"><h1 style="font-size:clamp(24px,4vw,32px)">' + h(g.t) + "</h1>" + lvlBadge(g.lvl) + "</div><p>" + h(g.fr) + "</p><ul>" + g.ex.map(function (e) { return "<li><i>" + h(e) + '</i> <button class="btn ghost" style="min-height:36px;padding:4px 10px" data-say="' + h(e) + '" aria-label="Écouter">' + ic("speaker") + "</button></li>"; }).join("") + '</ul></div><div class="card stack" id="qz"></div></div>';
     function qn() {
-      if (k >= g.q.length) {
-        var st = good === g.q.length ? "ok" : good >= 2 ? "part" : "ko";
+      if (k >= qs.length) {
+        var st = good === qs.length ? "ok" : good >= qs.length - 1 ? "part" : "ko";
         var ls = S().stats["lesson-" + g.id] || (S().stats["lesson-" + g.id] = { ok: 0, part: 0, ko: 0 }); ls[st]++;
         afterRecord(NE.record("grammar", st, g.lvl, st === "ok" ? null : { grammaire: [g.t] }));
-        $("#qz").innerHTML = fbBox(st, good + " / " + g.q.length + " bonnes réponses", "<p>" + (st === "ok" ? "Leçon validée." : "Relisez l'explication et refaites l'exercice.") + '</p><div class="row"><button class="btn primary" id="rd">Refaire</button><a class="btn ghost" href="#path">Autres leçons</a><a class="btn soft" href="#g-translate">Pratiquer en traduction</a></div>');
-        $("#rd").addEventListener("click", function () { k = 0; good = 0; qn(); });
+        $("#qz").innerHTML = fbBox(st, good + " / " + qs.length + " bonnes réponses", "<p>" + (st === "ok" ? "Leçon validée." : "Relisez l'explication et refaites l'exercice.") + '</p><div class="row"><button class="btn primary" id="rd">Refaire</button><a class="btn ghost" href="#path">Autres leçons</a><a class="btn soft" href="#g-translate">Pratiquer en traduction</a></div>');
+        $("#rd").addEventListener("click", function () { k = 0; good = 0; qs = NE.shuffle(g.q).slice(0, 4); qn(); });
         return;
       }
-      var it = g.q[k], opts = NE.shuffle(it.slice(1));
-      $("#qz").innerHTML = '<span class="eyebrow">Exercice ' + (k + 1) + "/" + g.q.length + '</span><p class="prompt" style="font-size:24px">' + h(it[0]) + '</p><div class="opts">' + opts.map(function (o) { return '<button class="opt">' + h(o) + "</button>"; }).join("") + "</div><div id=\"qo\"></div>";
+      var it = qs[k], opts = NE.shuffle(it.slice(1));
+      $("#qz").innerHTML = '<span class="eyebrow">Exercice ' + (k + 1) + "/" + qs.length + '</span><p class="prompt" style="font-size:24px">' + h(it[0]) + '</p><div class="opts">' + opts.map(function (o) { return '<button class="opt">' + h(o) + "</button>"; }).join("") + "</div><div id=\"qo\"></div>";
       $$("#qz .opt").forEach(function (b) {
         b.addEventListener("click", function () {
           var ok = b.textContent === it[1]; if (ok) good++;
