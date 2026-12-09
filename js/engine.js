@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var NE = (window.NE = {});
-  var LVLS = (NE.LVLS = ["A1", "A2", "B1", "B2", "C1"]);
+  var LVLS = (NE.LVLS = ["A1", "A2", "B1", "B2", "C1", "C2"]);
   NE.lvlIndex = function (l) { var i = LVLS.indexOf(l); return i < 0 ? 0 : i; };
 
   /* ---------- Données ---------- */
@@ -299,7 +299,7 @@
     return r.reduce(function (a, x) { return a + x.ok; }, 0) / r.length;
   };
   NE.checkPromotion = function () {
-    var s = NE.state, L = s.level; if (!L || L === "C1") return null;
+    var s = NE.state, L = s.level; if (!L || L === "C2") return null;
     var r = s.recent.filter(function (x) { return x.l === L; }).slice(-25);
     if (r.length >= 25 && r.reduce(function (a, x) { return a + x.ok; }, 0) / r.length >= 0.85) {
       s.level = LVLS[NE.lvlIndex(L) + 1]; s.recent = s.recent.filter(function (x) { return x.l !== L; });
