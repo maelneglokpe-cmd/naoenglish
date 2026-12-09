@@ -272,7 +272,7 @@
       if (res.status !== "ok") inner += explainList(res);
       inner += '<p class="small"><b>' + L("Le point clé", "Key point") + " :</b> " + h(s.tip) + "</p>";
       if (ex && res.status !== "ok") inner += '<p class="small muted">' + L("Autre exemple", "Another example") + " : <i>" + h(ex.ex) + "</i> — " + h(ex.exFr) + "</p>";
-      inner += '<div class="row">' + speakBtns(res.ref) + (res.status !== "ok" && ans.value.trim() ? '<button class="btn ghost small" id="mine">Je pense que ma réponse est correcte</button>' : "") + (res.status !== "ok" && ans.value.trim() && NE.aiOn() ? '<button class="btn teal" id="askai">' + ic("sparkle") + "Demander au professeur IA</button>" : "") + '</div><div id="aiout"></div>';
+      inner += '<div class="row">' + speakBtns(res.ref) + (res.status !== "ok" && ans.value.trim() ? '<button class="btn ghost small" id="mine">Je pense que ma réponse est correcte</button>' : "") + (res.status !== "ok" && ans.value.trim() && NE.aiOn() ? '<button class="btn teal" id="askai">' + ic("sparkle") + "Demander à Naomie</button>" : "") + '</div><div id="aiout"></div>';
       out.innerHTML = fbBox(st, title, inner);
       out.appendChild(nextRow("translate"));
       NE.speak(res.ref);
@@ -283,12 +283,12 @@
       });
       var ask = $("#askai", el);
       if (ask) ask.addEventListener("click", function () {
-        ask.disabled = true; ask.innerHTML = ic("sparkle") + "Le professeur réfléchit…";
+        ask.disabled = true; ask.innerHTML = ic("sparkle") + "Naomie réfléchit…";
         NE.ai("check_translation", { french: s.fr, answer: ans.value, references: s.en }).then(function (r) {
-          $("#aiout", el).innerHTML = fbBox(r.status === "correct" ? "ok" : r.status === "partial" ? "part" : "ko", "Avis du professeur IA", "<p>" + h(r.explanation || "") + "</p>" + (r.corrected ? "<p><b>" + h(r.corrected) + "</b></p>" : ""));
+          $("#aiout", el).innerHTML = fbBox(r.status === "correct" ? "ok" : r.status === "partial" ? "part" : "ko", "Avis de Naomie", "<p>" + h(r.explanation || "") + "</p>" + (r.corrected ? "<p><b>" + h(r.corrected) + "</b></p>" : ""));
           if (r.status === "correct") { (S().custom[s.id] = S().custom[s.id] || []).push(ans.value.trim()); NE.grade(s.id, 2); NE.save(); }
           ask.innerHTML = ic("sparkle") + "Réponse reçue";
-        }).catch(function () { ask.disabled = false; ask.innerHTML = ic("sparkle") + "Réessayer le professeur IA"; toast("Le professeur IA ne répond pas. Vérifiez l'adresse dans Réglages."); });
+        }).catch(function () { ask.disabled = false; ask.innerHTML = ic("sparkle") + "Redemander à Naomie"; toast("Naomie ne répond pas. Vérifiez l'adresse dans Réglages."); });
       });
     }
   }
@@ -517,9 +517,9 @@
       var r = skip ? { status: "ko", missing: [] } : NE.gradeFrench(ans.value, s.fr);
       show(r.status, r);
       if (!skip && r.status !== "ok" && NE.aiOn()) {
-        $("#aiout", el).innerHTML = '<p class="hint">Le professeur IA vérifie le sens…</p>';
+        $("#aiout", el).innerHTML = '<p class="hint">Naomie vérifie le sens…</p>';
         NE.ai("check_meaning", { english: text, answer: ans.value, reference: s.fr }).then(function (a) {
-          $("#aiout", el).innerHTML = fbBox(a.status === "correct" ? "ok" : a.status === "partial" ? "part" : "ko", "Avis du professeur IA", "<p>" + h(a.explanation || "") + "</p>");
+          $("#aiout", el).innerHTML = fbBox(a.status === "correct" ? "ok" : a.status === "partial" ? "part" : "ko", "Avis de Naomie", "<p>" + h(a.explanation || "") + "</p>");
         }).catch(function () { $("#aiout", el).innerHTML = ""; });
       }
     }
@@ -598,7 +598,7 @@
     var card = function (d) { var r = S().stats["chat-" + d.id]; return '<a class="gcard" href="#" data-d="' + d.id + '">' + illus("chat", 56) + "<b>" + h(d.t) + "</b><span>" + d.turns.length + " échanges · " + lvlBadge(d.lvl) + "</span>" + (r ? '<span class="rate">Fait ' + r.n + " fois</span>" : '<span class="rate" style="color:var(--brand-ink)">Nouveau</span>') + "</a>"; };
     var groups = TH.filter(function (t) { return theme === "all" || t[0] === theme; });
     el.innerHTML = '<div class="ex-wrap" style="max-width:900px">' + gameHead("chat") + '<div class="row between" style="margin-bottom:12px"><span class="hint">' + NE.dialogues.length + " situations. Le professeur parle, vous répondez à l'oral ou à l'écrit, il corrige à la fin de votre réponse.</span>" + seg("data-cm", [["fr", "Avec aide en français"], ["en", "Tout en anglais"]], mode) + '</div><div class="chips" style="margin-bottom:8px"><button class="chip" data-th="all" aria-pressed="' + (theme === "all") + '">Tous les thèmes</button>' + TH.map(function (t) { return '<button class="chip" data-th="' + t[0] + '" aria-pressed="' + (theme === t[0]) + '">' + h(t[1]) + "</button>"; }).join("") + "</div>" +
-      (NE.aiOn() && theme === "all" ? '<div class="games" style="margin-top:14px"><a class="gcard" href="#" data-free style="border-color:var(--teal)"><span class="gi" style="background:var(--teal-soft);color:var(--teal)">' + ic("sparkle") + "</span><b>Conversation libre</b><span>Discutez de ce que vous voulez avec le professeur IA.</span></a></div>" : "") +
+      (NE.aiOn() && theme === "all" ? '<div class="games" style="margin-top:14px"><a class="gcard" href="#" data-free style="border-color:var(--teal)"><span class="gi" style="background:var(--teal-soft);color:var(--teal)">' + ic("sparkle") + "</span><b>Conversation libre</b><span>Discutez de ce que vous voulez avec Naomie.</span></a></div>" : "") +
       groups.map(function (t) { return '<div class="sec-h" style="margin-top:22px"><h2>' + h(t[1]) + '</h2><span class="hint">' + t[2].length + " situations</span></div><div class=\"games\">" + t[2].map(function (id) { return byId[id] ? card(byId[id]) : ""; }).join("") + "</div>"; }).join("") + "</div>";
     bindSeg(el, "data-cm", function (v) { S().settings.chatMode = v; NE.save(); });
     $$("[data-th]", el).forEach(function (b) { b.addEventListener("click", function () { S().settings.chatTheme = b.getAttribute("data-th"); NE.save(); gChat(el); }); });
@@ -679,14 +679,14 @@
     ui.add("t", h(hello)); NE.speak(hello); hist.push({ role: "assistant", content: hello });
     function send() {
       var v = ans.value.trim(); if (!v) return; ans.value = ""; ui.add("u", h(v)); hist.push({ role: "user", content: v });
-      $("#st", el).textContent = "Le professeur réfléchit…";
+      $("#st", el).textContent = "Naomie réfléchit…";
       NE.ai("chat", { history: hist.slice(-12), explain: S().settings.chatMode || "fr" }).then(function (r) {
         $("#st", el).textContent = "";
         if (r.correction) ui.add("c", "<b>Correction :</b> " + h(r.correction) + (r.explanation ? "<br>" + h(r.explanation) : ""));
         ui.add("t", h(r.reply || "…") + ' <button type="button" data-say="' + h(r.reply || "") + '">' + ic("speaker") + "</button>");
         NE.speak(r.reply || ""); hist.push({ role: "assistant", content: r.reply || "" });
         afterRecord(NE.record("chat", r.correction ? "part" : "ok", S().level, null));
-      }).catch(function () { $("#st", el).textContent = ""; toast("Le professeur IA ne répond pas. Vérifiez l'adresse dans Réglages."); });
+      }).catch(function () { $("#st", el).textContent = ""; toast("Naomie ne répond pas. Vérifiez l'adresse dans Réglages."); });
     }
     $("#send", el).addEventListener("click", send); onEnter(ans, send);
   }
@@ -966,28 +966,28 @@
   }
 
 
-  /* ---------- Professeur IA (24 h/24) ---------- */
+  /* ---------- Naomie, professeure IA (24 h/24) ---------- */
   var TOPICS = ["Ta journée", "Ton travail", "Tes projets", "Un film ou une série", "Ta ville", "Les voyages", "L'actualité", "Tes objectifs en anglais", "La cuisine", "Le sport"];
   var ROLES = ["Entretien d'embauche pour un poste commercial", "Commander au restaurant", "Consultation chez le médecin", "Réunion d'équipe : présenter un projet", "Négocier un prix avec un client", "Faire connaissance à une soirée", "Réserver un hôtel par téléphone", "Expliquer un contrat d'assurance à un client", "Se plaindre d'un produit au service client", "Demander une augmentation à son chef"];
   function tutorState() { return S().tutor || (S().tutor = { mode: "free", scenario: "", explain: "fr", history: [], items: [] }); }
   function tutor() {
     var el = view, ts = tutorState();
-    var head = '<div class="gamehead">' + illus("tutor", 56) + '<div style="flex:1 1 auto"><h1 style="font-size:clamp(24px,4vw,34px)">Professeur IA</h1><span class="muted">Disponible 24 h/24 · il vous dit franchement ce qui ne va pas</span></div></div>';
+    var head = '<div class="gamehead">' + illus("tutor", 56) + '<div style="flex:1 1 auto"><h1 style="font-size:clamp(24px,4vw,34px)">Naomie</h1><span class="muted">Votre professeure d\'anglais IA · disponible 24 h/24 · elle vous dit franchement ce qui ne va pas</span></div></div>';
     if (!NE.aiOn()) {
-      el.innerHTML = '<div class="ex-wrap stack">' + head + '<div class="card stack"><h3>Le professeur IA n\'est pas disponible dans cette version</h3><p>Il fonctionne de deux façons :</p><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:6px"><li><b>Dans Claude</b> : ouvrez NaoEnglish depuis Claude (lien de votre version Claude, sur ordinateur ou dans l\'application Claude du téléphone). Le professeur y fonctionne sans aucune configuration.</li><li><b>Sur le site publié</b> : reliez votre propre serveur avec une clé API (Réglages → Professeur IA, guide dans server/README.md).</li></ul><p class="hint">Si vous êtes déjà dans Claude, patientez quelques secondes : le professeur se connecte.</p><a class="btn soft" href="#settings">Ouvrir les réglages</a></div></div>';
+      el.innerHTML = '<div class="ex-wrap stack">' + head + '<div class="card stack"><h3>Naomie n\'est pas disponible dans cette version</h3><p>Elle fonctionne de deux façons :</p><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:6px"><li><b>Dans Claude</b> : ouvrez NaoEnglish depuis Claude (lien de votre version Claude, sur ordinateur ou dans l\'application Claude du téléphone). Naomie y fonctionne sans aucune configuration.</li><li><b>Sur le site publié</b> : reliez votre propre serveur avec une clé API (Réglages → Naomie, guide dans server/README.md).</li></ul><p class="hint">Si vous êtes déjà dans Claude, patientez quelques secondes : Naomie se connecte.</p><a class="btn soft" href="#settings">Ouvrir les réglages</a></div></div>';
       return;
     }
     el.innerHTML = '<div class="ex-wrap stack" style="max-width:860px">' + head +
       '<div class="card stack"><div class="row between">' + seg("data-tm", [["free", "Discussion libre"], ["roleplay", "Jeu de rôle"], ["text", "Corriger mon texte"]], ts.mode) + seg("data-te", [["fr", "Explications en français"], ["en", "En anglais"]], ts.explain) + '</div><div id="tsc"></div></div>' +
       '<div class="card stack"><div class="chat" id="chat" aria-live="polite" style="max-height:min(60vh,600px)"></div><textarea class="field" id="ans" rows="3" placeholder="' + (ts.mode === "text" ? "Collez ou écrivez votre texte en anglais…" : "Écrivez en anglais… (Entrée pour envoyer)") + '" aria-label="Votre message"></textarea><div class="row"><button class="btn primary" id="send">Envoyer</button>' + (NE.canRecognize ? '<button class="btn soft" id="mic">' + ic("mic") + "Parler</button>" : "") + '<span class="hint" id="st"></span></div><div class="row"><button class="btn teal" id="bilan">' + ic("chart") + 'Bilan honnête de la conversation</button><button class="btn ghost" id="reset">' + ic("refresh") + 'Nouvelle conversation</button></div><div id="bout" class="stack"></div></div>' +
-      '<p class="hint">' + (NE.aiSource() === "claude" ? "Le professeur utilise Claude, depuis votre compte Claude." : "Le professeur passe par votre serveur configuré dans les réglages.") + " Il peut se tromper : en cas de doute, demandez-lui de justifier sa correction.</p></div>";
+      '<p class="hint">' + (NE.aiSource() === "claude" ? "Naomie utilise Claude, depuis votre compte Claude." : "Naomie passe par votre serveur configuré dans les réglages.") + " Il peut se tromper : en cas de doute, demandez-lui de justifier sa correction.</p></div>";
     var chat = $("#chat", el), ans = $("#ans", el);
     function bub(cls, html) { var d = document.createElement("div"); d.className = "bub " + cls; d.innerHTML = html; chat.appendChild(d); chat.scrollTop = chat.scrollHeight; return d; }
     function scenarioUi() {
       var box = $("#tsc", el);
       if (ts.mode === "roleplay") box.innerHTML = '<label class="stack" style="gap:6px"><span class="small muted">Situation</span><select class="field" id="role">' + ROLES.map(function (r) { return "<option" + (r === ts.scenario ? " selected" : "") + ">" + h(r) + "</option>"; }).join("") + "</select></label>";
       else if (ts.mode === "free") box.innerHTML = '<div class="chips"><span class="small muted" style="align-self:center">Idées de sujets :</span>' + TOPICS.map(function (t) { return '<button class="chip" data-topic="' + h(t) + '" aria-pressed="' + (t === ts.scenario) + '">' + h(t) + "</button>"; }).join("") + "</div>";
-      else box.innerHTML = '<p class="small muted">Écrivez un e-mail, un paragraphe ou un message en anglais : le professeur corrige chaque erreur et propose une version naturelle.</p>';
+      else box.innerHTML = '<p class="small muted">Écrivez un e-mail, un paragraphe ou un message en anglais : Naomie corrige chaque erreur et propose une version naturelle.</p>';
       var role = $("#role", el); if (role) { if (!ts.scenario || ROLES.indexOf(ts.scenario) < 0) { ts.scenario = ROLES[0]; } role.addEventListener("change", function () { ts.scenario = role.value; ts.history = []; ts.items = []; NE.save(); tutor(); }); }
       $$("[data-topic]", el).forEach(function (b) { b.addEventListener("click", function () { ts.scenario = b.getAttribute("data-topic"); NE.save(); $$("[data-topic]", el).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); var q = "Let's talk about this: " + ts.scenario + ". Tell me something about it!"; ts.history.push({ role: "assistant", content: q }); NE.save(); teacher(q); }); });
     }
@@ -1019,7 +1019,7 @@
       var v = ans.value.trim(); if (!v || busy) return;
       busy = true; ans.value = ""; bub("u", h(v));
       var hist = ts.history.slice(); ts.history.push({ role: "user", content: v }); NE.save();
-      $("#st", el).textContent = "Le professeur lit votre message…"; $("#send", el).disabled = true;
+      $("#st", el).textContent = "Naomie lit votre message…"; $("#send", el).disabled = true;
       NE.ai("tutor", { mode: ts.mode, scenario: ts.scenario, explain: ts.explain, history: hist, message: v }).then(function (r) {
         var st = feedback(r);
         ts.items.push({ msg: v, r: { verdict: r.verdict, score: r.score, errors: r.errors, improve: r.improve, natural: r.natural } });
@@ -1032,15 +1032,15 @@
       }).catch(function (e) {
         ts.history.pop(); NE.save();
         var code = e && e.code;
-        toast(code === "not_granted" ? "Autorisez NaoEnglish à utiliser Claude pour parler avec le professeur." : code === "rate_limited" ? "Le professeur est très sollicité, réessayez dans une minute." : "Le professeur n'a pas pu répondre. Réessayez.", 4200);
+        toast(code === "not_granted" ? "Autorisez NaoEnglish à utiliser Claude pour parler avec Naomie." : code === "rate_limited" ? "Naomie est très sollicitée, réessayez dans une minute." : "Naomie n'a pas pu répondre. Réessayez.", 4200);
         ans.value = v;
       }).then(function () { busy = false; $("#st", el).textContent = ""; $("#send", el).disabled = false; ans.focus({ preventScroll: true }); });
     }
     $("#send", el).addEventListener("click", send); onEnter(ans, send);
     $("#reset", el).addEventListener("click", function () { ts.history = []; ts.items = []; NE.save(); tutor(); });
     $("#bilan", el).addEventListener("click", function () {
-      if (!ts.items.length) { toast("Écrivez d'abord quelques messages au professeur."); return; }
-      var b = $("#bilan", el); b.disabled = true; $("#bout", el).innerHTML = '<p class="hint">Le professeur prépare votre bilan…</p>';
+      if (!ts.items.length) { toast("Écrivez d'abord quelques messages à Naomie."); return; }
+      var b = $("#bilan", el); b.disabled = true; $("#bout", el).innerHTML = '<p class="hint">Naomie prépare votre bilan…</p>';
       NE.ai("summary", { items: ts.items.map(function (x) { return { message: x.msg, verdict: x.r.verdict, errors: x.r.errors }; }) }).then(function (r) {
         $("#bout", el).innerHTML = '<div class="fb part"><div class="fb-h">' + ic("chart") + "Bilan" + (r.level ? " · niveau estimé " + h(r.level) : "") + "</div><p>" + h(r.summary || "") + "</p>" + ((r.strengths || []).length ? "<p class=\"small\"><b>Points forts :</b> " + r.strengths.map(h).join(" · ") + "</p>" : "") + ((r.recurring || []).length ? "<p class=\"small\"><b>Erreurs qui reviennent :</b></p><ul>" + r.recurring.map(function (x) { return "<li><b>" + h(x.issue || "") + "</b>" + (x.example ? " (ex. « " + h(x.example) + " »)" : "") + (x.fix ? " → " + h(x.fix) : "") + "</li>"; }).join("") + "</ul>" : "") + ((r.next || []).length ? "<p class=\"small\"><b>À travailler ensuite :</b></p><ul>" + r.next.map(function (x) { return "<li>" + h(x) + "</li>"; }).join("") + "</ul>" : "") + "</div>";
       }).catch(function () { $("#bout", el).innerHTML = ""; toast("Le bilan n'a pas pu être généré. Réessayez."); }).then(function () { b.disabled = false; });
@@ -1215,7 +1215,7 @@
       '<div class="tiles"><div class="tile"><b class="num">' + t.words + '</b><span>mots appris</span></div><div class="tile"><b class="num">' + t.sents + '</b><span>phrases maîtrisées</span></div><div class="tile"><b class="num">' + NE.streak() + '</b><span>jours d\'affilée</span></div><div class="tile"><b class="num">' + t.min + '</b><span>minutes d\'apprentissage</span></div></div></div>' +
       '<div class="grid2"><div class="card"><div class="row between"><h3>Ma semaine</h3><span class="hint num">' + wk.reduce(function (a, d) { return a + d.xp; }, 0) + ' points</span></div><div class="week">' + wk.map(function (d) { return "<div><em class=\"num\">" + (d.xp || "") + '</em><i class="' + (d.xp ? "on" : "") + '" style="height:' + Math.max(4, Math.round(d.xp / mx * 110)) + 'px"></i><span>' + h(d.label) + "</span></div>"; }).join("") + "</div></div>" +
       '<div class="card stack"><h3>Votre professeur conseille</h3>' + (ls ? "<p>Dernière séance : <b>" + ls.ok + "/" + ls.n + "</b> réussis." + (ls.cats.length ? " À travailler : " + ls.cats.slice(0, 2).map(catName).join(", ") + "." : "") + '</p><div class="row">' + (ls.weakKeys || []).slice(0, 2).map(function (g) { return '<a class="btn soft" href="#g-' + g + '">' + ic(GAMES[g].i) + h(GAMES[g].t) + "</a>"; }).join("") + (ls.lessons || []).slice(0, 1).map(function (l) { return '<a class="btn teal" href="#lesson-' + l + '">' + ic("cap") + "Leçon</a>"; }).join("") + "</div>" : "<p>Faites votre première séance : le professeur repérera vos points forts et vos difficultés.</p>") + (dueW ? '<p class="small muted">' + dueW + " mot" + (dueW > 1 ? "s" : "") + " ou phrase" + (dueW > 1 ? "s" : "") + " à revoir aujourd'hui (révision espacée).</p>" : "") + "</div></div>" +
-      '<a class="card row" href="#tutor" style="text-decoration:none;color:inherit;gap:16px;flex-wrap:nowrap;border-color:var(--teal)">' + illus("tutor", 64) + '<div class="stack" style="gap:4px;flex:1"><b style="font-size:17px">Parler avec le professeur IA, 24 h/24</b><span class="muted small">Discussion libre, jeux de rôle ou correction de vos textes, avec une évaluation franche de chaque message.</span></div>' + ic("back").replace("<svg", '<svg style="width:22px;transform:rotate(180deg);flex:none"') + "</a>" +
+      '<a class="card row" href="#tutor" style="text-decoration:none;color:inherit;gap:16px;flex-wrap:nowrap;border-color:var(--teal)">' + illus("tutor", 64) + '<div class="stack" style="gap:4px;flex:1"><b style="font-size:17px">Parler avec Naomie, votre professeure IA, 24 h/24</b><span class="muted small">Discussion libre, jeux de rôle ou correction de vos textes, avec une évaluation franche de chaque message.</span></div>' + ic("back").replace("<svg", '<svg style="width:22px;transform:rotate(180deg);flex:none"') + "</a>" +
       '<div class="row" style="margin-top:4px"><a class="btn soft" href="#path">' + ic("path") + 'Mon parcours</a><a class="btn soft" href="#g-conj">' + ic("cap") + 'Conjugaison</a><a class="btn soft" href="#g-mywords">' + ic("book") + "Mes mots acquis (" + acquired(2).length + ")</a></div>" +
       '<div class="sec-h"><h2>Les jeux</h2><a href="#games" class="small">Tout voir</a></div>' + gamesGrid() + "</div>";
   }
@@ -1295,7 +1295,7 @@
       '<div class="card stack"><h3>Voix et audio</h3><div class="row">' + seg("data-acc", [["en-GB", "Anglais britannique"], ["en-US", "Anglais américain"]], st.accent) + '</div><label class="stack" style="gap:6px"><span class="small muted">Vitesse de lecture : <b id="rv" class="num">' + st.rate + '</b></span><input type="range" id="rate" min="0.6" max="1.2" step="0.05" value="' + st.rate + '"></label><div class="row">' + speakBtns("Hello! This is how I sound. Let's practise together.", { label: "Tester la voix" }) + '</div><p class="hint" id="vinfo"></p></div>' +
       '<div class="card stack"><h3>Explications</h3>' + seg("data-exp", [["auto", "Selon mon niveau"], ["fr", "Français"], ["both", "Les deux"], ["en", "Anglais"]], st.explain) + '<p class="hint">« Selon mon niveau » : français jusqu\'au B1, bilingue en B2, anglais en C1 et C2.</p></div>' +
       '<div class="card stack"><h3>Apparence</h3>' + seg("data-th", [["light", "Clair (blanc)"], ["dark", "Sombre"], ["auto", "Comme mon appareil"]], st.theme) + "</div>" +
-      '<div class="card stack"><h3>Professeur IA (optionnel)</h3><p class="small">Sans configuration, l\'application corrige avec son propre moteur (réponses acceptées, règles de grammaire, comparaison mot à mot). Pour accepter toutes les formulations libres et discuter librement, reliez un petit serveur qui garde votre clé API secrète (voir le fichier <b>server/README.md</b>).</p><input class="field" id="ai" placeholder="https://naoenglish-prof.votre-compte.workers.dev" value="' + h(st.aiUrl || "") + '" aria-label="Adresse du serveur du professeur IA"><div class="row"><button class="btn soft" id="aisave">Enregistrer</button><button class="btn ghost" id="aitest">Tester la connexion</button><span class="hint" id="aist"></span></div></div>' +
+      '<div class="card stack"><h3>Naomie, professeure IA (optionnel)</h3><p class="small">Sans configuration, l\'application corrige avec son propre moteur (réponses acceptées, règles de grammaire, comparaison mot à mot). Pour accepter toutes les formulations libres et discuter librement, reliez un petit serveur qui garde votre clé API secrète (voir le fichier <b>server/README.md</b>).</p><input class="field" id="ai" placeholder="https://naoenglish-prof.votre-compte.workers.dev" value="' + h(st.aiUrl || "") + '" aria-label="Adresse du serveur du professeur IA"><div class="row"><button class="btn soft" id="aisave">Enregistrer</button><button class="btn ghost" id="aitest">Tester la connexion</button><span class="hint" id="aist"></span></div></div>' +
       '<div class="card stack"><h3>Mes données</h3><p class="small">Votre progression est enregistrée sur cet appareil uniquement. Copiez-la pour la transférer sur un autre appareil.</p><div class="row"><button class="btn soft" id="exp">Copier ma progression</button><button class="btn ghost" id="imp">Coller une progression</button><button class="btn ghost" id="rst" style="color:var(--ko)">Tout réinitialiser</button></div><div id="dataout"></div></div>' +
       '<div class="card stack"><h3>Compatibilité de cet appareil</h3><ul class="small" style="margin:0;padding-left:18px"><li>Synthèse vocale : <b>' + (NE.canSpeak ? "oui" : "non") + "</b></li><li>Reconnaissance vocale : <b>" + (NE.canRecognize ? "oui" : "non (solution de repli : enregistrement et auto-évaluation)") + "</b></li><li>Enregistrement audio : <b>" + (NE.canRecord ? "oui" : "non") + "</b></li></ul></div></div>";
     var v = NE.voiceFor(st.accent); $("#vinfo").textContent = v ? "Voix utilisée : " + v.name : "Les voix se chargent… (si rien ne change, votre appareil utilisera sa voix anglaise par défaut)";
@@ -1303,7 +1303,7 @@
     bindSeg(view, "data-exp", function (x) { st.explain = x; NE.save(); });
     bindSeg(view, "data-th", function (x) { st.theme = x; NE.save(); applyTheme(); });
     $("#rate").addEventListener("input", function (e) { st.rate = +e.target.value; $("#rv").textContent = st.rate; NE.save(); });
-    $("#aisave").addEventListener("click", function () { st.aiUrl = $("#ai").value.trim(); NE.save(); toast(st.aiUrl ? "Adresse enregistrée" : "Professeur IA désactivé"); });
+    $("#aisave").addEventListener("click", function () { st.aiUrl = $("#ai").value.trim(); NE.save(); toast(st.aiUrl ? "Adresse enregistrée" : "Naomie désactivée"); });
     $("#aitest").addEventListener("click", function () {
       st.aiUrl = $("#ai").value.trim(); NE.save(); $("#aist").textContent = "Test…";
       NE.ai("ping", {}).then(function (r) { $("#aist").textContent = r && r.ok ? "Connecté ✓" : "Réponse inattendue"; }).catch(function (e) { $("#aist").textContent = "Échec : " + (e.message || "pas de réponse"); });
@@ -1325,7 +1325,7 @@
   }
 
   /* ---------- Navigation ---------- */
-  var NAV = [["home", "Accueil", "home"], ["session", "Séance", "play"], ["games", "Jeux", "grid"], ["tutor", "Prof IA", "sparkle"], ["progress", "Progrès", "chart"]];
+  var NAV = [["home", "Accueil", "home"], ["session", "Séance", "play"], ["games", "Jeux", "grid"], ["tutor", "Naomie", "sparkle"], ["progress", "Progrès", "chart"]];
   function drawNav() {
     var r = currentRoute(), act = r === "tutor" ? "tutor" : r === "g-mywords" ? "g-mywords" : r === "g-conj" || r.indexOf("conj-") === 0 ? "g-conj" : r.indexOf("g-") === 0 ? "games" : r.indexOf("lesson") === 0 ? "path" : r;
     $("#nav").innerHTML = NAV.concat([["path", "Parcours", "path"], ["g-conj", "Conjugaison", "cap"], ["g-mywords", "Mes mots", "book"], ["settings", "Réglages", "gear"]]).map(function (n) { return '<a href="#' + n[0] + '"' + (act === n[0] ? ' aria-current="page"' : "") + ">" + ic(n[2]) + n[1] + "</a>"; }).join("");

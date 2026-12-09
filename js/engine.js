@@ -443,7 +443,7 @@
     chat: function (d, L) { return NE.PROMPTS.tutor({ history: d.history, message: (d.history[d.history.length - 1] || {}).content, mode: "free", explain: d.explain }, L); },
     tutor: function (d, L) {
       var lang = d.explain === "en" ? "English" : "French";
-      return "You are the English tutor of the NaoEnglish app, available 24/7, for a French speaker at CEFR level " + L + ". " + HONEST + "\n" +
+      return "You are Naomie, the friendly English tutor of the NaoEnglish app (a woman; sign as Naomie if you sign), available 24/7, for a French speaker at CEFR level " + L + ". " + HONEST + "\n" +
         (d.mode === "roleplay" ? "We are doing a role-play. Situation: " + d.scenario + ". Stay in your role in your reply.\n" : d.mode === "text" ? "The student sends you a text to correct. Correct it thoroughly.\n" : "This is a free conversation. Topic suggestion: " + (d.scenario || "anything the student wants") + ".\n") +
         "Conversation so far (JSON): " + JSON.stringify((d.history || []).slice(-14)) + "\n" +
         "Student's latest message: " + JSON.stringify(d.message) + "\n" +
