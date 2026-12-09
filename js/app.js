@@ -38,6 +38,39 @@
   };
   function ic(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + P[n] + '"/></svg>'; }
 
+
+  /* ---------- Illustrations : un bonhomme par rubrique ---------- */
+  var ILL = {
+    translate: { bg: "#f8e1ee", shirt: "#b8448c", skin: "#8d5524", hair: "short" },
+    words: { bg: "#e0f2ef", shirt: "#0f766e", skin: "#e0ac69", hair: "bun" },
+    match: { bg: "#fdf0dc", shirt: "#d97706", skin: "#5c3a21", hair: "afro" },
+    speak: { bg: "#ece4fb", shirt: "#6d4bc4", skin: "#c68642", hair: "long" },
+    dictation: { bg: "#e3eefb", shirt: "#2f6fb3", skin: "#f1c27d", hair: "short" },
+    listen: { bg: "#fde6e9", shirt: "#c2253a", skin: "#7a4a2a", hair: "afro" },
+    order: { bg: "#e6f4e3", shirt: "#3f8a3a", skin: "#a0673a", hair: "bun" },
+    chat: { bg: "#f8e1ee", shirt: "#8a2566", skin: "#5c3a21", hair: "long" },
+    session: { bg: "rgba(255,255,255,.18)", shirt: "#ffffff", skin: "#8d5524", hair: "afro" }
+  };
+  var illN = 0;
+  function illus(k, size) {
+    var c = ILL[k] || ILL.translate, id = "cl" + (illN++), sz = size || 64;
+    var cap = '<path d="M33.5 43c-1-12 29-12 29 0-3-5-26-6-29 0z" fill="#21160f"/>';
+    var back = c.hair === "afro" ? '<circle cx="48" cy="40" r="19" fill="#21160f"/>' : c.hair === "long" ? '<path d="M31 64c-4-20 0-34 17-34s21 14 17 34z" fill="#21160f"/>' : "";
+    var front = c.hair === "bun" ? '<circle cx="48" cy="27" r="7" fill="#21160f"/>' + cap : c.hair === "afro" ? "" : cap;
+    var prop = {
+      translate: '<rect x="6" y="8" width="28" height="18" rx="6" fill="#fff" stroke="#b8448c" stroke-width="2"/><path d="M14 26l-2 6 7-6" fill="#fff" stroke="#b8448c" stroke-width="2" stroke-linejoin="round"/><text x="20" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="#b8448c" font-family="sans-serif">FR</text><rect x="62" y="8" width="28" height="18" rx="6" fill="#b8448c"/><path d="M82 26l2 6-7-6" fill="#b8448c"/><text x="76" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="sans-serif">EN</text>',
+      words: '<path d="M26 74l22 5 22-5v16l-22 5-22-5z" fill="#fff" stroke="#0f766e" stroke-width="2" stroke-linejoin="round"/><path d="M48 79v16" stroke="#0f766e" stroke-width="2"/><path d="M31 80l12 3M31 85l12 3M53 83l12-3M53 88l12-3" stroke="#0f766e" stroke-width="1.5" stroke-linecap="round"/>',
+      match: '<rect x="8" y="14" width="18" height="24" rx="4" fill="#fff" stroke="#d97706" stroke-width="2" transform="rotate(-10 17 26)"/><text x="17" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#d97706" font-family="sans-serif" transform="rotate(-10 17 26)">A</text><rect x="70" y="14" width="18" height="24" rx="4" fill="#d97706" transform="rotate(10 79 26)"/><text x="79" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="sans-serif" transform="rotate(10 79 26)">A</text><path d="M30 20q18-10 36 0" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="3 3"/>',
+      speak: '<rect x="64" y="40" width="9" height="15" rx="4.5" fill="#6d4bc4"/><path d="M61 51a7.5 7.5 0 0 0 15 0M68.5 59v6" fill="none" stroke="#6d4bc4" stroke-width="2" stroke-linecap="round"/><path d="M80 36q5 6 0 12M85 32q8 10 0 20" fill="none" stroke="#6d4bc4" stroke-width="2" stroke-linecap="round"/>',
+      dictation: '<rect x="54" y="66" width="30" height="26" rx="3" fill="#fff" stroke="#2f6fb3" stroke-width="2"/><path d="M59 73h20M59 79h20M59 85h12" stroke="#2f6fb3" stroke-width="1.6" stroke-linecap="round"/><path d="M78 58l10 10-14 14-5 1 1-5z" fill="#ffd166" stroke="#2f6fb3" stroke-width="2" stroke-linejoin="round"/>',
+      listen: '<path d="M30 46a18 18 0 0 1 36 0" fill="none" stroke="#c2253a" stroke-width="4" stroke-linecap="round"/><rect x="26" y="42" width="9" height="14" rx="4" fill="#c2253a"/><rect x="61" y="42" width="9" height="14" rx="4" fill="#c2253a"/><path d="M78 14v14a4 4 0 1 1-3-4V14l10-3v14a4 4 0 1 1-3-4" fill="none" stroke="#c2253a" stroke-width="2" stroke-linecap="round"/>',
+      order: '<rect x="6" y="62" width="16" height="16" rx="3" fill="#3f8a3a"/><rect x="6" y="44" width="16" height="16" rx="3" fill="#fff" stroke="#3f8a3a" stroke-width="2"/><rect x="74" y="62" width="16" height="16" rx="3" fill="#fff" stroke="#3f8a3a" stroke-width="2"/><text x="14" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="sans-serif">1</text><text x="14" y="56" text-anchor="middle" font-size="10" font-weight="700" fill="#3f8a3a" font-family="sans-serif">2</text><text x="82" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#3f8a3a" font-family="sans-serif">3</text>',
+      chat: '<rect x="4" y="10" width="30" height="20" rx="8" fill="#fff" stroke="#8a2566" stroke-width="2"/><circle cx="12" cy="20" r="2" fill="#8a2566"/><circle cx="19" cy="20" r="2" fill="#8a2566"/><circle cx="26" cy="20" r="2" fill="#8a2566"/><rect x="62" y="6" width="30" height="20" rx="8" fill="#8a2566"/><text x="77" y="20" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="sans-serif">Hi!</text>',
+      session: '<path d="M78 10l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd166"/><path d="M16 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/>'
+    }[k] || "";
+    return '<svg class="illus" width="' + sz + '" height="' + sz + '" viewBox="0 0 96 96" aria-hidden="true"><defs><clipPath id="' + id + '"><circle cx="48" cy="48" r="47"/></clipPath></defs><circle cx="48" cy="48" r="47" fill="' + c.bg + '"/><g clip-path="url(#' + id + ')">' + back + '<path d="M22 100c0-22 12-32 26-32s26 10 26 32z" fill="' + c.shirt + '"/><rect x="44" y="56" width="8" height="12" rx="3" fill="' + c.skin + '"/><circle cx="48" cy="45" r="14" fill="' + c.skin + '"/>' + front + '<circle cx="43" cy="45" r="1.7" fill="#21160f"/><circle cx="53" cy="45" r="1.7" fill="#21160f"/><path d="M43.5 50.5q4.5 3.5 9 0" fill="none" stroke="#21160f" stroke-width="1.6" stroke-linecap="round"/>' + "</g>" + prop + "</svg>";
+  }
+
   /* ---------- Langue des explications ---------- */
   function L(fr, en) { var m = NE.explainLang(); if (!en || m === "fr") return fr; if (m === "en") return en; return en + ' <span class="muted">(' + fr + ")</span>"; }
   var LBL = {
@@ -98,7 +131,7 @@
   }
   function gameHead(key, extra) {
     var g = GAMES[key];
-    return '<div class="gamehead">' + (ctxSession ? "" : '<a class="back" href="#games">' + ic("back") + "Jeux</a>") + '<h1 style="font-size:clamp(24px,4vw,32px);flex:1 1 auto">' + g.t + "</h1>" + (extra || "") + "</div>";
+    return '<div class="gamehead">' + (ctxSession ? "" : '<a class="back" href="#games">' + ic("back") + "Jeux</a>") + illus(key, 52) + '<h1 style="font-size:clamp(24px,4vw,32px);flex:1 1 auto">' + g.t + "</h1>" + (extra || "") + "</div>";
   }
   function lvlBadge(l) { return '<span class="badge lvl">' + h(l) + "</span>"; }
   function bindSeg(root, attr, cb) {
@@ -512,7 +545,7 @@
     var list = NE.dialogues.slice().sort(function (a, b) { return NE.lvlIndex(a.lvl) - NE.lvlIndex(b.lvl); });
     el.innerHTML = '<div class="ex-wrap" style="max-width:860px">' + gameHead("chat") + '<div class="row between" style="margin-bottom:16px"><span class="hint">Le professeur parle, vous répondez à l\'oral ou à l\'écrit. Il vous laisse finir avant de corriger.</span>' + seg("data-cm", [["fr", "Avec aide en français"], ["en", "Tout en anglais"]], mode) + '</div><div class="games">' +
       (NE.aiOn() ? '<a class="gcard" href="#" data-free style="border-color:var(--teal)"><span class="gi" style="background:var(--teal-soft);color:var(--teal)">' + ic("sparkle") + "</span><b>Conversation libre</b><span>Discutez de ce que vous voulez avec le professeur IA.</span></a>" : "") +
-      list.map(function (d) { var r = S().stats["chat-" + d.id]; return '<a class="gcard" href="#" data-d="' + d.id + '"><span class="gi">' + ic("chat") + "</span><b>" + h(d.t) + "</b><span>" + d.turns.length + " échanges · " + lvlBadge(d.lvl) + "</span>" + (r ? '<span class="rate">Fait ' + r.n + " fois</span>" : "") + "</a>"; }).join("") + "</div></div>";
+      list.map(function (d) { var r = S().stats["chat-" + d.id]; return '<a class="gcard" href="#" data-d="' + d.id + '">' + illus("chat", 56) + "<b>" + h(d.t) + "</b><span>" + d.turns.length + " échanges · " + lvlBadge(d.lvl) + "</span>" + (r ? '<span class="rate">Fait ' + r.n + " fois</span>" : "") + "</a>"; }).join("") + "</div></div>";
     bindSeg(el, "data-cm", function (v) { S().settings.chatMode = v; NE.save(); });
     $$("[data-d]", el).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); runDialogue(el, NE.dialogues.filter(function (d) { return d.id === a.getAttribute("data-d"); })[0]); }); });
     var fr = $("[data-free]", el); if (fr) fr.addEventListener("click", function (e) { e.preventDefault(); runFreeChat(el); });
@@ -694,7 +727,7 @@
     var rate = Math.round(NE.recentRate(s.level) * 100);
     var todayXp = (s.days[NE.today()] || { xp: 0 }).xp;
     var ls = s.lastSummary;
-    view.innerHTML = '<div class="stack"><div class="hero"><div class="card today"><div class="row between" style="align-items:flex-start"><div class="stack" style="gap:8px"><span class="eyebrow" style="color:#fff;opacity:.85">' + greet() + '</span><h1>Séance du jour</h1><p style="opacity:.92">' + (dueW ? dueW + " élément" + (dueW > 1 ? "s" : "") + " à réviser, puis de nouveaux mots et phrases." : "Nouveaux mots, phrases, écoute et prononciation.") + ' Environ 12 minutes.</p></div><div class="ring" style="--p:' + Math.min(100, Math.round(todayXp / 100 * 100)) + '" title="Objectif du jour : 100 points"><b class="num">' + todayXp + '</b></div></div><div class="row"><a class="btn primary" href="#session">' + ic("play") + 'Commencer</a><a class="btn ghost" href="#games" style="color:#fff;border-color:rgba(255,255,255,.5)">Mode libre</a></div><div class="meta num"><span>Niveau <b>' + h(s.level) + "</b>" + (rate ? " · " + rate + " % de réussite récente" : "") + '</span><span>Objectif : <b>' + goalName(s.goal) + "</b></span></div></div>" +
+    view.innerHTML = '<div class="stack"><div class="hero"><div class="card today"><div class="row between" style="align-items:flex-start"><div class="stack" style="gap:8px"><span class="eyebrow" style="color:#fff;opacity:.85">' + greet() + '</span><h1>Séance du jour</h1><p style="opacity:.92">' + (dueW ? dueW + " élément" + (dueW > 1 ? "s" : "") + " à réviser, puis de nouveaux mots et phrases." : "Nouveaux mots, phrases, écoute et prononciation.") + ' Environ 12 minutes.</p></div><div class="row" style="gap:10px;flex-wrap:nowrap">' + illus("session", 74) + '<div class="ring" style="--p:' + Math.min(100, Math.round(todayXp / 100 * 100)) + '" title="Objectif du jour : 100 points"><b class="num">' + todayXp + '</b></div></div></div><div class="row"><a class="btn primary" href="#session">' + ic("play") + 'Commencer</a><a class="btn ghost" href="#games" style="color:#fff;border-color:rgba(255,255,255,.5)">Mode libre</a></div><div class="meta num"><span>Niveau <b>' + h(s.level) + "</b>" + (rate ? " · " + rate + " % de réussite récente" : "") + '</span><span>Objectif : <b>' + goalName(s.goal) + "</b></span></div></div>" +
       '<div class="tiles"><div class="tile"><b class="num">' + t.words + '</b><span>mots appris</span></div><div class="tile"><b class="num">' + t.sents + '</b><span>phrases maîtrisées</span></div><div class="tile"><b class="num">' + NE.streak() + '</b><span>jours d\'affilée</span></div><div class="tile"><b class="num">' + t.min + '</b><span>minutes d\'apprentissage</span></div></div></div>' +
       '<div class="grid2"><div class="card"><div class="row between"><h3>Ma semaine</h3><span class="hint num">' + wk.reduce(function (a, d) { return a + d.xp; }, 0) + ' points</span></div><div class="week">' + wk.map(function (d) { return "<div><em class=\"num\">" + (d.xp || "") + '</em><i class="' + (d.xp ? "on" : "") + '" style="height:' + Math.max(4, Math.round(d.xp / mx * 110)) + 'px"></i><span>' + h(d.label) + "</span></div>"; }).join("") + "</div></div>" +
       '<div class="card stack"><h3>Votre professeur conseille</h3>' + (ls ? "<p>Dernière séance : <b>" + ls.ok + "/" + ls.n + "</b> réussis." + (ls.cats.length ? " À travailler : " + ls.cats.slice(0, 2).map(catName).join(", ") + "." : "") + '</p><div class="row">' + (ls.weakKeys || []).slice(0, 2).map(function (g) { return '<a class="btn soft" href="#g-' + g + '">' + ic(GAMES[g].i) + h(GAMES[g].t) + "</a>"; }).join("") + (ls.lessons || []).slice(0, 1).map(function (l) { return '<a class="btn teal" href="#lesson-' + l + '">' + ic("cap") + "Leçon</a>"; }).join("") + "</div>" : "<p>Faites votre première séance : le professeur repérera vos points forts et vos difficultés.</p>") + (dueW ? '<p class="small muted">' + dueW + " mot" + (dueW > 1 ? "s" : "") + " ou phrase" + (dueW > 1 ? "s" : "") + " à revoir aujourd'hui (révision espacée).</p>" : "") + "</div></div>" +
@@ -705,7 +738,7 @@
   function gamesGrid() {
     return '<div class="games">' + Object.keys(GAMES).map(function (k) {
       var g = GAMES[k], st = S().stats[k], n = st ? st.ok + st.part + st.ko : 0;
-      return '<a class="gcard" href="#g-' + k + '"><span class="gi">' + ic(g.i) + "</span><b>" + g.t + "</b><span>" + g.d + "</span>" + (n ? '<span class="rate num">' + Math.round((st.ok + st.part / 2) / n * 100) + " % de réussite · " + n + " exercices</span>" : "") + "</a>";
+      return '<a class="gcard" href="#g-' + k + '">' + illus(k, 64) + "<b>" + g.t + "</b><span>" + g.d + "</span>" + (n ? '<span class="rate num">' + Math.round((st.ok + st.part / 2) / n * 100) + " % de réussite · " + n + " exercices</span>" : "") + "</a>";
     }).join("") + "</div>";
   }
   function games() { view.innerHTML = '<div class="stack"><h1>Mode libre</h1><p class="muted">Choisissez directement le jeu à pratiquer. Le contenu s\'adapte à votre niveau (' + h(S().level) + ") et à vos erreurs.</p>" + gamesGrid() + "</div>"; }
