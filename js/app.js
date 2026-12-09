@@ -49,6 +49,7 @@
     listen: { bg: "#fde6e9", shirt: "#c2253a", skin: "#7a4a2a", hair: "afro" },
     order: { bg: "#e6f4e3", shirt: "#3f8a3a", skin: "#a0673a", hair: "bun" },
     chat: { bg: "#f8e1ee", shirt: "#8a2566", skin: "#5c3a21", hair: "long" },
+    conj: { bg: "#fde8d7", shirt: "#c2410c", skin: "#a0673a", hair: "short" },
     music: { bg: "#e8e6fb", shirt: "#4f46e5", skin: "#8d5524", hair: "afro" },
     guess: { bg: "#fff3d6", shirt: "#b45309", skin: "#e0ac69", hair: "long" },
     session: { bg: "rgba(255,255,255,.18)", shirt: "#ffffff", skin: "#8d5524", hair: "afro" }
@@ -68,6 +69,7 @@
       listen: '<path d="M30 46a18 18 0 0 1 36 0" fill="none" stroke="#c2253a" stroke-width="4" stroke-linecap="round"/><rect x="26" y="42" width="9" height="14" rx="4" fill="#c2253a"/><rect x="61" y="42" width="9" height="14" rx="4" fill="#c2253a"/><path d="M78 14v14a4 4 0 1 1-3-4V14l10-3v14a4 4 0 1 1-3-4" fill="none" stroke="#c2253a" stroke-width="2" stroke-linecap="round"/>',
       order: '<rect x="6" y="62" width="16" height="16" rx="3" fill="#3f8a3a"/><rect x="6" y="44" width="16" height="16" rx="3" fill="#fff" stroke="#3f8a3a" stroke-width="2"/><rect x="74" y="62" width="16" height="16" rx="3" fill="#fff" stroke="#3f8a3a" stroke-width="2"/><text x="14" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="sans-serif">1</text><text x="14" y="56" text-anchor="middle" font-size="10" font-weight="700" fill="#3f8a3a" font-family="sans-serif">2</text><text x="82" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#3f8a3a" font-family="sans-serif">3</text>',
       chat: '<rect x="4" y="10" width="30" height="20" rx="8" fill="#fff" stroke="#8a2566" stroke-width="2"/><circle cx="12" cy="20" r="2" fill="#8a2566"/><circle cx="19" cy="20" r="2" fill="#8a2566"/><circle cx="26" cy="20" r="2" fill="#8a2566"/><rect x="62" y="6" width="30" height="20" rx="8" fill="#8a2566"/><text x="77" y="20" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="sans-serif">Hi!</text>',
+      conj: '<circle cx="80" cy="20" r="14" fill="#fff" stroke="#c2410c" stroke-width="2.5"/><path d="M80 12v8l6 4" fill="none" stroke="#c2410c" stroke-width="2.5" stroke-linecap="round"/><rect x="4" y="64" width="22" height="13" rx="3" fill="#c2410c"/><text x="15" y="73.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff" font-family="sans-serif">-ED</text><rect x="70" y="66" width="24" height="13" rx="3" fill="#fff" stroke="#c2410c" stroke-width="1.5"/><text x="82" y="75.5" text-anchor="middle" font-size="8" font-weight="700" fill="#c2410c" font-family="sans-serif">-ING</text>',
       music: '<path d="M30 46a18 18 0 0 1 36 0" fill="none" stroke="#4f46e5" stroke-width="4" stroke-linecap="round"/><rect x="26" y="42" width="9" height="14" rx="4" fill="#4f46e5"/><rect x="61" y="42" width="9" height="14" rx="4" fill="#4f46e5"/><path d="M10 30V14l12-4v16" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round"/><circle cx="8" cy="30" r="3.5" fill="#4f46e5"/><circle cx="20" cy="26" r="3.5" fill="#4f46e5"/><path d="M82 22v-12l8 3" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round"/><circle cx="80" cy="22" r="3.5" fill="#4f46e5"/>',
       guess: '<circle cx="80" cy="20" r="13" fill="#fff" stroke="#b45309" stroke-width="2"/><text x="80" y="26" text-anchor="middle" font-size="17" font-weight="800" fill="#b45309" font-family="sans-serif">?</text><rect x="6" y="70" width="10" height="12" rx="2" fill="#fff" stroke="#b45309" stroke-width="1.5"/><rect x="18" y="70" width="10" height="12" rx="2" fill="#b45309"/><text x="23" y="79.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff" font-family="sans-serif">A</text>',
       session: '<path d="M78 10l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd166"/><path d="M16 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/>'
@@ -106,7 +108,7 @@
   ["pointerdown", "keydown"].forEach(function (ev) { document.addEventListener(ev, function () { lastAct = Date.now(); }, { passive: true }); });
   setInterval(function () {
     var r = currentRoute();
-    if (document.visibilityState === "visible" && Date.now() - lastAct < 60000 && /^(g-|session|lesson|placement)/.test(r)) { NE.addTime(5); tick++; if (tick % 6 === 0) NE.save(); }
+    if (document.visibilityState === "visible" && Date.now() - lastAct < 60000 && /^(g-|session|lesson|placement|conj-)/.test(r)) { NE.addTime(5); tick++; if (tick % 6 === 0) NE.save(); }
   }, 5000);
   var tick = 0;
 
@@ -139,7 +141,7 @@
     if (!ctxSession && series && series.game === key) {
       bar = '<div class="sessbar"><span class="small muted num">Exercice ' + Math.min(series.k + 1, series.n) + " / " + series.n + '</span><div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + series.n + '" aria-valuenow="' + series.k + '"><i style="width:' + Math.round(series.k / series.n * 100) + '%"></i></div><b class="num small" style="color:var(--brand-ink)">' + (series.base + series.bonus) + " pts</b></div>";
     }
-    return bar + '<div class="gamehead">' + (ctxSession ? "" : '<a class="back" href="#games">' + ic("back") + "Jeux</a>") + illus(key, 52) + '<h1 style="font-size:clamp(24px,4vw,32px);flex:1 1 auto">' + g.t + "</h1>" + (extra || "") + "</div>";
+    return bar + '<div class="gamehead">' + (ctxSession ? "" : '<a class="back" href="' + (key === "conj" ? "#g-conj" : key === "music" ? "#g-music" : "#games") + '">' + ic("back") + (key === "conj" ? "Conjugaison" : key === "music" ? "Chansons" : "Jeux") + "</a>") + illus(key, 52) + '<h1 style="font-size:clamp(24px,4vw,32px);flex:1 1 auto">' + g.t + "</h1>" + (extra || "") + "</div>";
   }
   function lvlBadge(l) { return '<span class="badge lvl">' + h(l) + "</span>"; }
   function bindSeg(root, attr, cb) {
@@ -161,7 +163,7 @@
   /* ---------- Contexte de jeu (libre ou séance) ---------- */
   var ctxSession = null;
   var series = null;
-  var SERIES_LEN = { music: 6, translate: 8, words: 10, match: 3, speak: 6, dictation: 6, listen: 6, order: 8, chat: 1, guess: 6 };
+  var SERIES_LEN = { conj: 8, music: 6, translate: 8, words: 10, match: 3, speak: 6, dictation: 6, listen: 6, order: 8, chat: 1, guess: 6 };
   function startSeries(game) { series = { game: game, n: SERIES_LEN[game] || 8, k: 0, base: 0, bonus: 0, max: 0, ok: 0, part: 0, ko: 0, combo: 0, best: 0, t0: Date.now() }; }
   function report(game, st, res, pts, max) {
     if (ctxSession) ctxSession.results.push({ game: game, st: st, cats: (res && res.cats) || {}, rules: (res && res.rules) || [] });
@@ -186,7 +188,7 @@
     view.innerHTML = '<div class="ex-wrap stack"><div class="card score pop"><div class="row" style="gap:16px;flex-wrap:nowrap">' + illus(sr.game, 76) + '<div class="stack" style="gap:4px"><span class="eyebrow">Fin de la série · ' + h(g.t) + "</span><h1>" + msg + "</h1></div></div>" + '<div class="bigscore num">' + total + "<small> pts</small></div>" + stars(pct) + (record ? '<span class="badge ok" style="justify-self:center">Nouveau record personnel !</span>' : '<span class="hint" style="text-align:center">Record : ' + prev.pct + " % (" + prev.pts + " pts)</span>") +
       '<div class="scoregrid num"><div><b>' + pct + ' %</b><span>précision</span></div><div><b>' + sr.ok + '</b><span>réussis</span></div><div><b>' + sr.part + '</b><span>presque</span></div><div><b>' + sr.ko + '</b><span>ratés</span></div><div><b>' + sr.best + '</b><span>meilleure série</span></div><div><b>' + (secs >= 60 ? Math.floor(secs / 60) + " min " + (secs % 60) + " s" : secs + " s") + "</b><span>durée</span></div></div>" +
       '<p class="hint" style="text-align:center">Barème : ' + ({ guess: "jusqu'à 10 points par mot (−1 par erreur, −2 par indice)", chat: "10 points par réponse sans correction, 5 avec correction", match: "10 points par manche sans erreur, 5 avec 1 ou 2 erreurs" }[sr.game] || "10 points par bonne réponse, 5 si presque") + ", +2 de bonus à partir de 3 bonnes réponses d'affilée.</p>" + '</div><div class="row"><button class="btn primary" id="again">' + ic("refresh") + 'Rejouer une série</button><a class="btn soft" href="#games">Changer de jeu</a><a class="btn ghost" href="#progress">Ma progression</a></div></div>';
-    $("#again").addEventListener("click", function () { startSeries(sr.game); matchSeries = 1; GAMES[sr.game].run(view); });
+    $("#again").addEventListener("click", function () { if (sr.replay) { sr.replay(); return; } startSeries(sr.game); matchSeries = 1; GAMES[sr.game].run(view); });
     window.scrollTo(0, 0);
   }
   function afterRecord(r) { if (r && r.promo) toast("Bravo ! Vous passez au niveau " + r.promo + " 🎉", 4200); }
@@ -785,6 +787,165 @@
     $("#skip", el).addEventListener("click", function () { check(true); });
   }
 
+
+  /* ---------- Rubrique Conjugaison ---------- */
+  var C = window.NE_CONJ;
+  var GROUPS = [["Le présent", ["t1", "t2"]], ["Le passé", ["t3", "t4", "t5", "t6", "t7", "t8"]], ["Le futur", ["t9", "t10", "t11", "t12"]], ["Le conditionnel", ["t13", "t14"]]];
+  function tById(id) { return C.T.filter(function (t) { return t.id === id; })[0]; }
+  function sentCase(x) { return x.charAt(0).toUpperCase() + x.slice(1); }
+  function genSentence(t, kind, s, v) {
+    var verbs = Object.keys(C.VERBS).filter(function (x) { return !(C.NOCONT[x] && /t2|t4|t6|t8|t11/.test(t)); });
+    v = v || NE.pick(verbs); s = s || NE.pick(C.SUBJ);
+    var comp = NE.pick(C.COMP[v]), mark = NE.pick(C.MARK[t]);
+    var body = C.form(t, s, v, kind) + " " + comp + (mark ? " " + mark : "");
+    return { s: s, v: v, comp: comp, mark: mark, text: sentCase(body) + (kind === "q" ? "?" : ".") };
+  }
+  function gConj(el) {
+    series = null;
+    var tab = S().settings.conjTab || "temps";
+    var html = '<div class="ex-wrap" style="max-width:920px">' + gameHead("conj") + '<div class="row" style="margin-bottom:16px">' + seg("data-ct", [["temps", "Les temps"], ["irr", "Verbes irréguliers"], ["mix", "Révision mélangée"]], tab) + "</div>";
+    if (tab === "temps") {
+      html += '<p class="muted" style="margin-bottom:14px">Chaque temps a sa leçon : quand l\'utiliser, comment construire la phrase, le tableau de conjugaison, un atelier pour fabriquer vos phrases, puis 8 questions corrigées.</p>' + GROUPS.map(function (g) {
+        return '<div class="sec-h" style="margin-top:18px"><h2>' + g[0] + '</h2></div><div class="games">' + g[1].map(function (id) { var t = tById(id), b = (S().best || {})["conj-" + id]; return '<a class="gcard" href="#conj-' + id + '"><b>' + h(t.en) + "</b><span>" + h(t.fr) + "</span><span>" + lvlBadge(t.lvl) + "</span>" + (b ? '<span class="rate num" style="color:var(--amber)">Record : ' + b.pct + " %</span>" : "") + "</a>"; }).join("") + "</div>";
+      }).join("");
+    } else if (tab === "irr") {
+      html += '<div class="card stack"><div class="row between"><h3>' + C.IRR.length + ' verbes irréguliers essentiels</h3><button class="btn primary" id="irrq">' + ic("play") + 'Quiz : 10 verbes</button></div><input class="field" id="irrf" placeholder="Chercher un verbe (anglais ou français)…" aria-label="Chercher un verbe"><div class="scroll"><table class="list" id="irrt"></table></div></div>';
+    } else {
+      html += '<div class="card stack"><h3>Révision de tous les temps</h3><p>10 questions mélangées : verbes à conjuguer en contexte, phrases à traduire, formes négatives et questions. Choisissez les temps à réviser :</p><div class="chips" id="mixsel">' + C.T.map(function (t) { return '<label class="wchip" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" value="' + t.id + '"' + (NE.lvlIndex(t.lvl) <= NE.lvlIndex(S().level || "B1") ? " checked" : "") + "> " + h(t.en) + "</label>"; }).join("") + '</div><button class="btn primary" id="mixgo">' + ic("play") + "Commencer la révision</button></div>";
+    }
+    el.innerHTML = html + "</div>";
+    bindSeg(el, "data-ct", function (v) { S().settings.conjTab = v; NE.save(); gConj(el); });
+    if (tab === "irr") {
+      var draw = function () {
+        var f = stripFr($("#irrf", el).value);
+        $("#irrt", el).innerHTML = '<tr><td><b>Base</b></td><td><b>Prétérit</b></td><td><b>Participe</b></td><td><b>Français</b></td><td></td></tr>' + C.IRR.filter(function (x) { return !f || x.b.indexOf(f) >= 0 || stripFr(x.fr).indexOf(f) >= 0; }).map(function (x) { return "<tr><td><b>" + h(x.b) + "</b></td><td>" + h(x.past) + "</td><td>" + h(x.pp) + '</td><td class="muted">' + h(x.fr) + '</td><td><button class="btn ghost" style="min-height:34px;padding:4px 8px" data-say="' + h(x.b + ", " + x.past.replace("/", ", ") + ", " + x.pp.replace("/", ", ")) + '" aria-label="Écouter ' + h(x.b) + '">' + ic("speaker") + "</button></td></tr>"; }).join("");
+      };
+      draw(); $("#irrf", el).addEventListener("input", draw);
+      var irrStart = function () { startSeries("conj"); series.n = 10; series.replay = irrStart; irrQuiz(el); };
+      $("#irrq", el).addEventListener("click", irrStart);
+    }
+    if (tab === "mix") $("#mixgo", el).addEventListener("click", function () {
+      var ids = $$("#mixsel input:checked", el).map(function (x) { return x.value; });
+      if (!ids.length) { toast("Cochez au moins un temps"); return; }
+      var start = function () { startSeries("conj"); series.n = 10; series.replay = start; series.plan = buildPlan(ids, 10, true); conjQ(el); };
+      start();
+    });
+  }
+  function irrQuiz(el) {
+    var x = NE.pick(C.IRR.filter(function (v) { return recent.indexOf("irr-" + v.b) < 0; })); remember("irr-" + x.b);
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("conj", '<span class="badge">Verbes irréguliers</span>') + '<div class="card stack" id="box"><span class="eyebrow">Donnez le prétérit et le participe passé</span><div class="row between"><p class="prompt">to ' + h(x.b) + ' <span class="muted" style="font-size:.6em">(' + h(x.fr) + ")</span></p>" + speakBtns(x.b) + '</div><div class="grid2"><label class="stack" style="gap:6px"><span class="small muted">Prétérit</span><input class="field" id="a1" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label class="stack" style="gap:6px"><span class="small muted">Participe passé</span><input class="field" id="a2" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div><div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Valider</button><button class="btn ghost" id="skip">Je ne sais pas</button></div><div id="out" class="stack"></div></div></div>';
+    $("#a1", el).focus({ preventScroll: true });
+    var ok = function (v, ref) { v = v.trim().toLowerCase(); return ref.split("/").some(function (r) { return r === v; }); };
+    function check(skip) {
+      var g1 = !skip && ok($("#a1", el).value, x.past), g2 = !skip && ok($("#a2", el).value, x.pp);
+      var st = g1 && g2 ? "ok" : g1 || g2 ? "part" : "ko";
+      $$("#a1,#a2,#ok,#skip", el).forEach(function (b) { b.disabled = true; });
+      afterRecord(NE.record("conj", st, "A2", st === "ok" ? null : { grammaire: [x.b] })); report("conj", st, {});
+      $("#out", el).innerHTML = fbBox(st, LBL[st](), "<dl><dt>Base</dt><dd><b>" + h(x.b) + "</b></dd><dt>Prétérit</dt><dd><b>" + h(x.past) + "</b>" + (g1 || skip ? "" : ' <span class="muted">(vous : ' + h($("#a1", el).value || "–") + ")</span>") + "</dd><dt>Participe</dt><dd><b>" + h(x.pp) + "</b>" + (g2 || skip ? "" : ' <span class="muted">(vous : ' + h($("#a2", el).value || "–") + ")</span>") + "</dd></dl><p class=\"small\">Exemples : <i>Yesterday I " + h(x.past.split("/")[0] === "was" ? "was" : x.past.split("/")[0]) + "…</i> · <i>I have " + h(x.pp.split("/")[0]) + "…</i></p>" + '<div class="row">' + speakBtns(x.b + ", " + x.past.replace("/", ", ") + ", " + x.pp.replace("/", ", ")) + "</div>");
+      $("#out", el).appendChild(nextRow("conj", function () { irrQuiz(el); }));
+    }
+    onEnter($("#a2", el), function () { check(); }); onEnter($("#a1", el), function () { $("#a2", el).focus(); });
+    $("#ok", el).addEventListener("click", function () { check(); }); $("#skip", el).addEventListener("click", function () { check(true); });
+  }
+  /* Plan d'une série : types d'exercices variés */
+  function buildPlan(ids, n, mixed) {
+    var plan = [], kinds = mixed ? ["fill", "fill", "trad", "neg", "q", "fill", "gen", "trad", "fill", "q"] : ["fill", "gen", "fill", "neg", "trad", "q", "gen", "fill"];
+    for (var i = 0; i < n; i++) plan.push({ t: NE.pick(ids), k: kinds[i % kinds.length] });
+    return NE.shuffle(plan);
+  }
+  function conjLesson(id) {
+    var t = tById(id); if (!t) { location.hash = "#g-conj"; return; }
+    series = null;
+    var verbs = Object.keys(C.VERBS);
+    var cont = /t2|t4|t6|t8|t11/.test(id);
+    view.innerHTML = '<div class="ex-wrap stack" style="max-width:860px"><div class="gamehead"><a class="back" href="#g-conj">' + ic("back") + "Conjugaison</a>" + illus("conj", 52) + '<div style="flex:1 1 auto"><h1 style="font-size:clamp(24px,4vw,34px)">' + h(t.en) + '</h1><span class="muted">' + h(t.fr) + "</span></div>" + lvlBadge(t.lvl) + "</div>" +
+      '<div class="card stack lesson"><span class="eyebrow">1. Quand l\'utiliser ?</span><ul>' + t.when.map(function (w) { return "<li>" + h(w) + "</li>"; }).join("") + '</ul><p class="small"><b>Mots qui l\'annoncent :</b> ' + h(t.marks) + "</p></div>" +
+      '<div class="card stack lesson"><span class="eyebrow">2. Comment construire la phrase</span><ol style="margin:0;padding-left:20px;display:grid;gap:6px">' + t.build.map(function (b) { return "<li>" + h(b) + "</li>"; }).join("") + '</ol><div class="fb part" style="padding:12px 14px"><p class="small"><b>Le piège :</b> ' + h(t.trap) + "</p></div></div>" +
+      '<div class="card stack lesson"><span class="eyebrow">3. Exemples</span><ul>' + t.ex.map(function (e) { return "<li><b>" + h(e[0]) + '</b> <button class="btn ghost" style="min-height:34px;padding:4px 8px" data-say="' + h(e[0]) + '" aria-label="Écouter">' + ic("speaker") + '</button><br><span class="muted">' + h(e[1]) + "</span></li>"; }).join("") + "</ul></div>" +
+      '<div class="card stack"><div class="row between"><span class="eyebrow">4. Tableau de conjugaison</span><label class="row small" style="gap:8px">Verbe <select class="field" id="cv" style="width:auto;padding:8px 10px;font-size:15px">' + verbs.filter(function (v) { return !(cont && C.NOCONT[v]); }).map(function (v) { return '<option value="' + v + '"' + (v === t.verb ? " selected" : "") + ">to " + v + " (" + h(C.VERBS[v].fr) + ")</option>"; }).join("") + '</select></label></div><div class="scroll"><table class="list" id="ctab"></table></div></div>' +
+      '<div class="card stack"><span class="eyebrow">5. Atelier : fabriquez votre phrase</span><div class="row"><select class="field" id="bs" style="width:auto">' + C.SUBJ.map(function (x) { return '<option>' + x + "</option>"; }).join("") + '</select><select class="field" id="bv" style="width:auto">' + verbs.filter(function (v) { return !(cont && C.NOCONT[v]); }).map(function (v) { return '<option value="' + v + '">' + v + "</option>"; }).join("") + '</select>' + seg("data-bk", [["aff", "Affirmative"], ["neg", "Négative"], ["q", "Question"]], "aff") + '</div><div class="heard"><p class="prompt" id="bout" style="font-size:clamp(20px,3.6vw,26px)"></p><p class="small muted" id="bexp"></p></div><div class="row"><button class="btn soft" id="bsay">' + ic("speaker") + 'Écouter</button><button class="btn ghost" id="bnew">' + ic("refresh") + "Autre complément</button></div></div>" +
+      '<div class="card stack" style="border-color:var(--brand)"><span class="eyebrow">6. À vous !</span><p>8 questions corrigées : verbes à conjuguer, formes négatives et questions, traductions.</p><button class="btn primary" id="prac">' + ic("play") + "M'entraîner sur ce temps</button></div></div>";
+    function table() {
+      var v = $("#cv").value;
+      $("#ctab").innerHTML = '<tr><td><b>Affirmative</b></td><td><b>Négative</b></td><td><b>Question</b></td></tr>' + C.SUBJ.concat(["it"]).filter(function (x) { return x !== "it"; }).map(function (x) { return "<tr><td>" + h(sentCase(C.form(id, x, v, "aff"))) + "</td><td>" + h(sentCase(C.form(id, x, v, "neg"))) + "</td><td>" + h(C.form(id, x, v, "q")) + " ?</td></tr>"; }).join("");
+    }
+    table(); $("#cv").addEventListener("change", table);
+    var bk = "aff", cur = null;
+    function build(newComp) {
+      var s0 = $("#bs").value, v = $("#bv").value;
+      if (!cur || newComp || cur.v !== v) cur = { v: v, comp: NE.pick(C.COMP[v]), mark: NE.pick(C.MARK[id]) };
+      var txt = sentCase(C.form(id, s0, v, bk) + " " + cur.comp + " " + cur.mark) + (bk === "q" ? "?" : ".");
+      $("#bout").textContent = txt;
+      $("#bexp").textContent = (bk === "aff" ? t.build[0] : bk === "neg" ? (t.build.filter(function (b) { return /Négation/.test(b); })[0] || "") : (t.build.filter(function (b) { return /Question/.test(b); })[0] || "")) + " Marqueur : « " + cur.mark + " ».";
+      return txt;
+    }
+    build();
+    ["#bs", "#bv"].forEach(function (x) { $(x).addEventListener("change", function () { build(); }); });
+    bindSeg(view, "data-bk", function (v) { bk = v; build(); });
+    $("#bsay").addEventListener("click", function () { NE.speak($("#bout").textContent); });
+    $("#bnew").addEventListener("click", function () { build(true); });
+    var start = function () { startSeries("conj"); series.n = 8; series.lesson = id; series.replay = start; series.plan = buildPlan([id], 8, false); conjQ(view); };
+    $("#prac").addEventListener("click", start);
+  }
+  function conjQ(el) {
+    var step = series.plan[series.k], t = tById(step.t), item, kind = step.k;
+    var free = C.FILL[t.id].filter(function (x) { return recent.indexOf("cf-" + x[0]) < 0; });
+    if (kind === "fill" && free.length) { var f = NE.pick(free); remember("cf-" + f[0]); item = { kind: "fill", text: f[0], alts: f[1].split("||") }; }
+    else if (kind === "trad") { var tr = NE.pick(C.TRAD[t.id].filter(function (x) { return recent.indexOf("ct-" + x[0]) < 0; }).concat([])) || NE.pick(C.TRAD[t.id]); remember("ct-" + tr[0]); item = { kind: "trad", fr: tr[0], alts: tr[1].split("||") }; }
+    else if (kind === "neg" || kind === "q") { var g = genSentence(t.id, "aff"); var target = sentCase(C.form(t.id, g.s, g.v, kind) + " " + g.comp + " " + g.mark) + (kind === "q" ? "?" : "."); item = { kind: kind, src: g.text, alts: [target] }; }
+    else { var g2 = genSentence(t.id, "aff"); var neg = Math.random() < 0.3; var vp = C.verbPart(t.id, g2.s, g2.v, neg ? "neg" : "aff"); item = { kind: "fill", gen: true, text: sentCase(g2.s) + " ___ (" + (neg ? "not / " : "") + g2.v + ") " + g2.comp + " " + g2.mark + ".", alts: [vp] }; }
+    var instr = { fill: "Conjuguez le verbe entre parenthèses", trad: "Traduisez en anglais", neg: "Mettez la phrase à la forme négative", q: "Transformez en question" }[item.kind];
+    var blanks = item.kind === "fill" ? item.text.split("___").length - 1 : 0;
+    var promptHtml = item.kind === "fill" ? h(item.text).split("___").map(function (p, i, arr) { return p + (i < arr.length - 1 ? '<input class="field blank" data-i="' + i + '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Verbe ' + (i + 1) + '">' : ""); }).join("") : item.kind === "trad" ? h(item.fr) : h(item.src);
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("conj", '<span class="badge">' + h(t.en) + "</span>") + '<div class="card stack" id="box"><span class="eyebrow">' + instr + (series.lesson ? "" : " · " + h(t.en)) + '</span><p class="prompt" style="font-size:clamp(20px,3.8vw,28px);line-height:1.6">' + promptHtml + "</p>" + (item.kind !== "fill" ? '<textarea class="field" id="ans" rows="2" autocomplete="off" spellcheck="false" placeholder="Écrivez la phrase complète en anglais…" aria-label="Votre réponse"></textarea>' : "") + '<div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Valider</button><button class="btn ghost" id="skip">Je ne sais pas</button><button class="btn ghost" id="rem">' + ic("bulb") + 'Rappel de la règle</button></div><div id="rule" class="small"></div><div id="out" class="stack"></div></div></div>';
+    var first = $(".blank", el) || $("#ans", el); first.focus({ preventScroll: true });
+    $("#rem", el).addEventListener("click", function () { $("#rule", el).innerHTML = "<ul style=\"margin:0;padding-left:18px\">" + t.build.map(function (b) { return "<li>" + h(b) + "</li>"; }).join("") + "</ul>"; });
+    $$(".blank", el).forEach(function (b, i, arr) { onEnter(b, function () { if (arr[i + 1]) arr[i + 1].focus(); else check(); }); });
+    if ($("#ans", el)) onEnter($("#ans", el), function () { check(); });
+    $("#ok", el).addEventListener("click", function () { check(); });
+    $("#skip", el).addEventListener("click", function () { check(true); });
+    function full(parts) { var k = 0; return item.text.replace(/___ \([^)]*\)|___/g, function () { return parts[k++] || ""; }).replace(/\s+/g, " ").trim(); }
+    function check(skip) {
+      var st, res = null, mine = "", ref;
+      if (item.kind === "fill") {
+        var vals = $$(".blank", el).map(function (b) { return b.value.trim(); });
+        if (!skip && vals.some(function (v) { return !v; })) { $("#box", el).classList.remove("shake"); void el.offsetWidth; $("#box", el).classList.add("shake"); return; }
+        mine = full(vals);
+        var cands = item.alts.map(function (a) { return full(a.split("|")); });
+        ref = cands[0];
+        res = skip ? { status: "ko", ops: [], cats: {}, rules: [] } : NE.gradeEnglish(mine, cands, { rules: false });
+        st = res.status;
+      } else {
+        mine = $("#ans", el).value.trim();
+        if (!skip && !mine) return;
+        ref = item.alts[0];
+        res = skip ? { status: "ko", ops: [], cats: {}, rules: [] } : NE.gradeEnglish(mine, item.alts);
+        st = res.status;
+      }
+      $$(".blank,#ans,#ok,#skip", el).forEach(function (b) { b.disabled = true; });
+      var cats = st === "ok" ? null : { grammaire: [t.en] };
+      afterRecord(NE.record("conj", st, t.lvl, cats, res.rules)); report("conj", st, res);
+      var inner = "<dl>" + (mine && !skip ? "<dt>Vous</dt><dd>" + (st === "ok" ? h(mine) : diffHtml(res.ops)) + "</dd>" : "") + "<dt>Correction</dt><dd><b>" + h(ref) + "</b></dd>" + (item.alts.length > 1 && item.kind !== "fill" ? "<dt>Aussi accepté</dt><dd>" + item.alts.slice(1, 3).map(h).join("<br>") + "</dd>" : "") + "</dl>";
+      if (st !== "ok") {
+        var rule = item.kind === "neg" ? t.build.filter(function (b) { return /Négation/.test(b); })[0] : item.kind === "q" ? t.build.filter(function (b) { return /Question/.test(b); })[0] : t.build[0];
+        inner += '<p class="small"><b>' + h(t.en) + " :</b> " + h(rule || t.build[0]) + "</p>" + (res.ops && res.ops.length ? explainList(res) : "") + '<p class="small"><b>Le piège :</b> ' + h(t.trap) + "</p>";
+      }
+      inner += '<div class="row">' + speakBtns(ref) + "</div>";
+      $("#out", el).innerHTML = fbBox(st, LBL[st](), inner);
+      if (st !== "ok") $("#box", el).classList.add("shake");
+      var row = nextRow("conj", function () { conjQ(el); });
+      if (series && series.k >= series.n && !ctxSession) {
+        var b = $("[data-next]", row); var nb = b.cloneNode(true); b.replaceWith(nb);
+        nb.addEventListener("click", function () {
+          if (series.lesson) { var sb = S().best || (S().best = {}), pct = series.max ? Math.round(series.base / series.max * 100) : 0; if (!sb["conj-" + series.lesson] || pct > sb["conj-" + series.lesson].pct) sb["conj-" + series.lesson] = { pct: pct, pts: series.base + series.bonus, date: Date.now() }; }
+          showScore();
+        });
+      }
+      $("#out", el).appendChild(row);
+      NE.speak(ref);
+    }
+  }
+
   var GAMES = {
     translate: { t: "Traduire des phrases", d: "Du français vers l'anglais, avec correction détaillée.", i: "translate", run: gTranslate },
     words: { t: "Traduire des mots", d: "Vocabulaire dans les deux sens, avec exemples.", i: "book", run: gWords },
@@ -795,6 +956,7 @@
     order: { t: "Remettre dans l'ordre", d: "Construisez la phrase avec les mots mélangés.", i: "order", run: gOrder },
     chat: { t: "Conversations", d: "22 situations avec un professeur virtuel.", i: "chat", run: gChat },
     guess: { t: "Devine le mot", d: "Trouvez le mot anglais lettre par lettre, avec 6 vies.", i: "bulb", run: gGuess },
+    conj: { t: "Conjugaison", d: "Les 14 temps de l'anglais expliqués, tableaux, atelier de phrases, verbes irréguliers et exercices corrigés.", i: "cap", run: gConj },
     music: { t: "Musique", d: "14 vraies chansons à écouter, leur vocabulaire, puis des questions de traduction.", i: "headphones", run: gMusic }
   };
 
@@ -993,8 +1155,8 @@
   /* ---------- Navigation ---------- */
   var NAV = [["home", "Accueil", "home"], ["session", "Séance", "play"], ["games", "Jeux", "grid"], ["path", "Parcours", "path"], ["progress", "Progrès", "chart"]];
   function drawNav() {
-    var r = currentRoute(), act = r.indexOf("g-") === 0 ? "games" : r.indexOf("lesson") === 0 ? "path" : r;
-    $("#nav").innerHTML = NAV.concat([["settings", "Réglages", "gear"]]).map(function (n) { return '<a href="#' + n[0] + '"' + (act === n[0] ? ' aria-current="page"' : "") + ">" + ic(n[2]) + n[1] + "</a>"; }).join("");
+    var r = currentRoute(), act = r === "g-conj" || r.indexOf("conj-") === 0 ? "g-conj" : r.indexOf("g-") === 0 ? "games" : r.indexOf("lesson") === 0 ? "path" : r;
+    $("#nav").innerHTML = NAV.concat([["g-conj", "Conjugaison", "cap"], ["settings", "Réglages", "gear"]]).map(function (n) { return '<a href="#' + n[0] + '"' + (act === n[0] ? ' aria-current="page"' : "") + ">" + ic(n[2]) + n[1] + "</a>"; }).join("");
     $("#tabs").innerHTML = NAV.map(function (n) { return '<a href="#' + n[0] + '"' + (act === n[0] ? ' aria-current="page"' : "") + ">" + ic(n[2]) + n[1] + "</a>"; }).join("");
     var stk = NE.streak();
     $("#top-streak").innerHTML = ic("flame") + stk;
@@ -1026,12 +1188,14 @@
     else if (r === "progress") progress();
     else if (r === "settings") settings();
     else if (r.indexOf("lesson-") === 0) lesson(r.slice(7));
+    else if (r.indexOf("conj-") === 0) conjLesson(r.slice(5));
     else if (r.indexOf("g-") === 0 && GAMES[r.slice(2)]) { matchSeries = 1; startSeries(r.slice(2)); GAMES[r.slice(2)].run(view); }
     else home();
     window.scrollTo(0, 0);
     view.focus({ preventScroll: true });
   }
   window.addEventListener("hashchange", route);
+  document.addEventListener("click", function (e) { var a = e.target.closest("a[href^='#']"); if (a && a.getAttribute("href") === location.hash && a.getAttribute("href").length > 1) { e.preventDefault(); route(); } });
   applyTheme();
   route();
   window.NEApp = { GAMES: GAMES, route: route };
