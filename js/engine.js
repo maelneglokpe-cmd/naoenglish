@@ -71,7 +71,7 @@
   var IRR = { go: "goes", have: "has", do: "does", say: "says" };
   NE.rules = [
     { id: "agree", re: /\b(am|is|are|was|were) (not )?agree\b/, fr: "« Agree » est un verbe : on dit « I agree », pas « I am agree ».", en: "“Agree” is a verb: say “I agree”, not “I am agree”.", fix: "I agree" },
-    { id: "age", re: /\b(i|you|he|she|we|they) (have|has) (\d+) years?\b/, fr: "Pour l'âge, on utilise « be » : I am 25 (years old).", en: "Use “be” for age: I am 25 (years old).", fix: "I am 25 (years old)" },
+    { id: "age", re: /\b(i|you|he|she|we|they) (have|has) (\d+) years?\b(?! (of|experience|left|ago|to))/, fr: "Pour l'âge, on utilise « be » : I am 25 (years old).", en: "Use “be” for age: I am 25 (years old).", fix: "I am 25 (years old)" },
     { id: "since-duration", re: /\bsince (\d+|a|one|several|many|few) (years?|months?|weeks?|days?|hours?|minutes?)\b/, fr: "Avec une durée, « depuis » se traduit par « for » : for two years. « Since » s'utilise avec un point de départ (since 2020).", en: "Use “for” with a duration (for two years), “since” with a starting point (since 2020).", fix: "for two years" },
     { id: "depend-of", re: /\bdepends? of\b/, fr: "On dit « depend on », pas « depend of ».", en: "We say “depend on”, not “depend of”.", fix: "depends on" },
     { id: "explain-me", re: /\bexplain (me|him|her|us|them)\b/, fr: "On dit « explain something to someone » : explain it to me. Jamais « explain me ».", en: "Say “explain it to me”, never “explain me”.", fix: "explain it to me" },

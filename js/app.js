@@ -577,13 +577,18 @@
 
   /* ---------- Jeu 8 : conversations ---------- */
   function gChat(el) {
-    var mode = S().settings.chatMode || "fr";
-    var list = NE.dialogues.slice().sort(function (a, b) { return NE.lvlIndex(a.lvl) - NE.lvlIndex(b.lvl); });
-    el.innerHTML = '<div class="ex-wrap" style="max-width:860px">' + gameHead("chat") + '<div class="row between" style="margin-bottom:16px"><span class="hint">Le professeur parle, vous répondez à l\'oral ou à l\'écrit. Il vous laisse finir avant de corriger.</span>' + seg("data-cm", [["fr", "Avec aide en français"], ["en", "Tout en anglais"]], mode) + '</div><div class="games">' +
-      (NE.aiOn() ? '<a class="gcard" href="#" data-free style="border-color:var(--teal)"><span class="gi" style="background:var(--teal-soft);color:var(--teal)">' + ic("sparkle") + "</span><b>Conversation libre</b><span>Discutez de ce que vous voulez avec le professeur IA.</span></a>" : "") +
-      list.map(function (d) { var r = S().stats["chat-" + d.id]; return '<a class="gcard" href="#" data-d="' + d.id + '">' + illus("chat", 56) + "<b>" + h(d.t) + "</b><span>" + d.turns.length + " échanges · " + lvlBadge(d.lvl) + "</span>" + (r ? '<span class="rate">Fait ' + r.n + " fois</span>" : '<span class="rate" style="color:var(--brand-ink)">Nouveau</span>') + "</a>"; }).join("") + "</div></div>";
+    series = null;
+    var mode = S().settings.chatMode || "fr", theme = S().settings.chatTheme || "all";
+    var TH = window.NE_DIALOG_THEMES || [], byId = {};
+    NE.dialogues.forEach(function (d) { byId[d.id] = d; });
+    var card = function (d) { var r = S().stats["chat-" + d.id]; return '<a class="gcard" href="#" data-d="' + d.id + '">' + illus("chat", 56) + "<b>" + h(d.t) + "</b><span>" + d.turns.length + " échanges · " + lvlBadge(d.lvl) + "</span>" + (r ? '<span class="rate">Fait ' + r.n + " fois</span>" : '<span class="rate" style="color:var(--brand-ink)">Nouveau</span>') + "</a>"; };
+    var groups = TH.filter(function (t) { return theme === "all" || t[0] === theme; });
+    el.innerHTML = '<div class="ex-wrap" style="max-width:900px">' + gameHead("chat") + '<div class="row between" style="margin-bottom:12px"><span class="hint">' + NE.dialogues.length + " situations. Le professeur parle, vous répondez à l'oral ou à l'écrit, il corrige à la fin de votre réponse.</span>" + seg("data-cm", [["fr", "Avec aide en français"], ["en", "Tout en anglais"]], mode) + '</div><div class="chips" style="margin-bottom:8px"><button class="chip" data-th="all" aria-pressed="' + (theme === "all") + '">Tous les thèmes</button>' + TH.map(function (t) { return '<button class="chip" data-th="' + t[0] + '" aria-pressed="' + (theme === t[0]) + '">' + h(t[1]) + "</button>"; }).join("") + "</div>" +
+      (NE.aiOn() && theme === "all" ? '<div class="games" style="margin-top:14px"><a class="gcard" href="#" data-free style="border-color:var(--teal)"><span class="gi" style="background:var(--teal-soft);color:var(--teal)">' + ic("sparkle") + "</span><b>Conversation libre</b><span>Discutez de ce que vous voulez avec le professeur IA.</span></a></div>" : "") +
+      groups.map(function (t) { return '<div class="sec-h" style="margin-top:22px"><h2>' + h(t[1]) + '</h2><span class="hint">' + t[2].length + " situations</span></div><div class=\"games\">" + t[2].map(function (id) { return byId[id] ? card(byId[id]) : ""; }).join("") + "</div>"; }).join("") + "</div>";
     bindSeg(el, "data-cm", function (v) { S().settings.chatMode = v; NE.save(); });
-    $$("[data-d]", el).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); startSeries("chat"); runDialogue(el, NE.dialogues.filter(function (d) { return d.id === a.getAttribute("data-d"); })[0]); }); });
+    $$("[data-th]", el).forEach(function (b) { b.addEventListener("click", function () { S().settings.chatTheme = b.getAttribute("data-th"); NE.save(); gChat(el); }); });
+    $$("[data-d]", el).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); startSeries("chat"); runDialogue(el, byId[a.getAttribute("data-d")]); }); });
     var fr = $("[data-free]", el); if (fr) fr.addEventListener("click", function (e) { e.preventDefault(); runFreeChat(el); });
   }
   function chatShell(el, title, lvl) {
@@ -954,7 +959,7 @@
     dictation: { t: "Dictée", d: "Écoutez une phrase et écrivez-la.", i: "pen", run: gDictation },
     listen: { t: "Écouter et traduire", d: "Comprendre l'oral et traduire en français.", i: "headphones", run: gListen },
     order: { t: "Remettre dans l'ordre", d: "Construisez la phrase avec les mots mélangés.", i: "order", run: gOrder },
-    chat: { t: "Conversations", d: "22 situations avec un professeur virtuel.", i: "chat", run: gChat },
+    chat: { t: "Conversations", d: "44 situations classées par thème avec un professeur virtuel.", i: "chat", run: gChat },
     guess: { t: "Devine le mot", d: "Trouvez le mot anglais lettre par lettre, avec 6 vies.", i: "bulb", run: gGuess },
     conj: { t: "Conjugaison", d: "Les 14 temps de l'anglais expliqués, tableaux, atelier de phrases, verbes irréguliers et exercices corrigés.", i: "cap", run: gConj },
     music: { t: "Musique", d: "14 vraies chansons à écouter, leur vocabulaire, puis des questions de traduction.", i: "headphones", run: gMusic }
