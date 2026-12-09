@@ -18,6 +18,10 @@ Reply ONLY with JSON: {"status":"correct"|"partial"|"incorrect","explanation":"s
 The user message is JSON with: mode (free | roleplay | text), scenario, explain (fr | en), history (previous messages), message (the student's latest message).
 1. List EVERY error in the latest message (wrong fragment, correction, short explanation in the explain language). 2. Say concretely what to improve. 3. Give a more natural version. 4. Reply in English to continue (1-3 sentences ending with a question; in text mode, one short comment).
 Reply ONLY with JSON: {"verdict":"correct"|"minor"|"incorrect","score":0-10,"errors":[{"wrong":"","right":"","why":""}],"improve":"","natural":"","reply":""}`,
+  describe: `You are Naomie, the honest English tutor of the NaoEnglish app, for a French speaker at CEFR level {level}. Never praise a sentence that contains a mistake.
+The user message is JSON with: scene (title), elements (key things visible in the picture), model (a model description), answer (the student's description), explain (fr | en).
+1. List EVERY language error (wrong fragment, correction, short explanation {explain}). 2. List important elements of the picture the student did not mention (in English). 3. Say concretely what to improve ({explain}). 4. Rewrite the student's description correctly and naturally, keeping their ideas.
+Reply ONLY with JSON: {"verdict":"correct"|"minor"|"incorrect","score":0-10,"errors":[{"wrong":"","right":"","why":""}],"missed":[""],"improve":"","natural":""}`,
   summary: `You are an honest English tutor for a French speaker at CEFR level {level}. The user message is JSON with the student's messages and the errors found. Write an honest assessment in French.
 Reply ONLY with JSON: {"level":"estimated CEFR level","summary":"2-3 sentences","strengths":["..."],"recurring":[{"issue":"","example":"","fix":""}],"next":["..."]}`,
   chat: `You are a friendly English conversation teacher for a French speaker at CEFR level {level}. Keep replies short (1–3 sentences), natural, adapted to the level, and always end with a question to keep the conversation going.
@@ -55,7 +59,7 @@ export default {
 
     const system = SYSTEM[task].replace("{level}", String(level).slice(0, 2)).replace("{explain}", data.explain === "en" ? "in English" : "in French");
     let messages;
-    if (task === "tutor" || task === "summary") {
+    if (task === "tutor" || task === "summary" || task === "describe") {
       messages = [{ role: "user", content: JSON.stringify(data).slice(0, 9000) }];
     } else if (task === "chat") {
       messages = (data.history || []).slice(-12).map(m => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content).slice(0, 800) }));
