@@ -335,6 +335,23 @@ table.list td:last-child{text-align:right;white-space:nowrap}
 .model{background:var(--surface);border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
 .model p{margin:0}.model p+p{margin-top:6px;line-height:1.6}
 .model mark{background:var(--brand-soft);color:var(--brand-ink);border-radius:4px;padding:0 3px;font-weight:700}
+
+.oralbox{display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:16px;background:var(--brand-soft);border:1px solid var(--line)}
+.bigmic{flex:none;width:64px;height:64px;border-radius:50%;border:0;background:var(--brand);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px -8px var(--brand)}
+.bigmic svg{width:28px;height:28px}
+.bigmic.rec{background:#dc2626;animation:micpulse 1.2s infinite}
+.bigmic:disabled{opacity:.5;cursor:default}
+@keyframes micpulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}100%{box-shadow:0 0 0 16px rgba(220,38,38,0)}}
+.desc-card .seg button svg{width:15px;height:15px;vertical-align:-2px;margin-right:4px}
+.btn.ico{min-height:30px;padding:2px 7px;vertical-align:middle}
+.sent{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:5px}
+.sent .sl{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;line-height:1.5}
+.sent .n{flex:none;width:20px;height:20px;border-radius:50%;background:var(--sunk);font-size:12px;font-weight:700;display:inline-grid;place-items:center}
+.sent .tag{flex:none;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:2px 7px;border-radius:6px}
+.sent .tag.k{background:#fef3c7;color:#92400e}.sent .tag.ok{background:var(--ok-soft);color:var(--ok)}.sent .tag.b{background:var(--brand-soft);color:var(--brand-ink)}
+.fb .typing{display:flex;gap:5px;padding:6px 0}.fb .typing span{width:8px;height:8px;border-radius:50%;background:var(--brand);opacity:.4;animation:tdot 1s infinite}
+.fb .typing span:nth-child(2){animation-delay:.15s}.fb .typing span:nth-child(3){animation-delay:.3s}
+@keyframes tdot{50%{opacity:1;transform:translateY(-3px)}}
 </style>
 
 <script src="js/data-words.js"></script>

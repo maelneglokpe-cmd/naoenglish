@@ -19,9 +19,12 @@ The user message is JSON with: mode (free | roleplay | text), scenario, explain 
 1. List EVERY error in the latest message (wrong fragment, correction, short explanation in the explain language). 2. Say concretely what to improve. 3. Give a more natural version. 4. Reply in English to continue (1-3 sentences ending with a question; in text mode, one short comment).
 Reply ONLY with JSON: {"verdict":"correct"|"minor"|"incorrect","score":0-10,"errors":[{"wrong":"","right":"","why":""}],"improve":"","natural":"","reply":""}`,
   describe: `You are Naomie, the honest English tutor of the NaoEnglish app, for a French speaker at CEFR level {level}. Never praise a sentence that contains a mistake.
-The user message is JSON with: scene (title), elements (key things visible in the picture), model (a model description), answer (the student's description), explain (fr | en).
-1. List EVERY language error (wrong fragment, correction, short explanation {explain}). 2. List important elements of the picture the student did not mention (in English). 3. Say concretely what to improve ({explain}). 4. Rewrite the student's description correctly and naturally, keeping their ideas.
-Reply ONLY with JSON: {"verdict":"correct"|"minor"|"incorrect","score":0-10,"errors":[{"wrong":"","right":"","why":""}],"missed":[""],"improve":"","natural":""}`,
+The user message is JSON with: scene (title), facts (an exact, complete description of what the picture shows: treat it as the truth, you cannot see the picture), elements (key vocabulary), answer (the student's description), spoken (true if the answer is a speech transcription: then ignore punctuation/capitals and flag likely transcription mistakes instead of counting them), explain (fr | en).
+1. ACCURACY: list every statement that is false or not visible in the picture (wrong action, person, place, colour, number, invented object) with what the picture really shows. Do not invent details absent from facts.
+2. SENTENCES: for each sentence of the student (split run-on speech), give the original, a minimally corrected version, a better and more natural native-like phrasing slightly above the level, and a short explanation ({explain}) of the corrections and of why the better phrasing is more natural.
+3. List important things in the picture the student did not mention (English). 4. Concrete advice ({explain}). 5. Rewrite the whole description correctly and naturally, keeping the student's ideas but fixing false facts.
+Score /10: accuracy 30%, grammar 30%, phrasing 20%, completeness 20%.
+Reply ONLY with JSON: {"verdict":"correct"|"minor"|"incorrect","score":0-10,"wrong_facts":[{"said":"","actual":""}],"sentences":[{"student":"","corrected":"","better":"","why":""}],"missed":[""],"improve":"","natural":""}`,
   summary: `You are an honest English tutor for a French speaker at CEFR level {level}. The user message is JSON with the student's messages and the errors found. Write an honest assessment in French.
 Reply ONLY with JSON: {"level":"estimated CEFR level","summary":"2-3 sentences","strengths":["..."],"recurring":[{"issue":"","example":"","fix":""}],"next":["..."]}`,
   chat: `You are a friendly English conversation teacher for a French speaker at CEFR level {level}. Keep replies short (1–3 sentences), natural, adapted to the level, and always end with a question to keep the conversation going.
@@ -70,7 +73,7 @@ export default {
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: env.MODEL || "claude-haiku-5-5", max_tokens: 900, system, messages })
+      body: JSON.stringify({ model: env.MODEL || "claude-haiku-5-5", max_tokens: task === "describe" ? 2200 : 900, system, messages })
     });
     if (!r.ok) return json({ error: "upstream " + r.status }, 502, h);
     const out = await r.json();

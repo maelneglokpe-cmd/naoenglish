@@ -1183,64 +1183,94 @@
   function gDescribe(el, forced) {
     var sc = forced || pickScene();
     var minW = sc.lvl === "A1" ? 25 : sc.lvl === "A2" ? 35 : sc.lvl === "B1" ? 50 : 65;
+    var mode = NE.canRecognize ? (S().descMode || "write") : "write";
     el.innerHTML = '<div class="ex-wrap" style="max-width:880px">' + gameHead("describe", lvlBadge(sc.lvl)) +
-      '<div class="card stack desc-card"><div class="row between"><span class="eyebrow">' + h(sc.fr) + '</span><span class="small muted">Visez au moins ' + minW + " mots</span></div>" +
+      '<div class="card stack desc-card"><div class="row between"><span class="eyebrow">' + h(sc.fr) + '</span>' + (NE.canRecognize ? seg("data-dm", [["write", ic("pen") + "À l'écrit"], ["oral", ic("mic") + "À l'oral"]], mode) : "") + "</div>" +
       '<figure class="scene">' + sc.draw("s" + Date.now().toString(36)) + "</figure>" +
-      '<p class="prompt" style="font-size:clamp(17px,2.4vw,20px)">' + L("Décris en anglais ce qui se passe sur l'image.", "Describe in English what is happening in the picture.") + "</p>" +
+      '<p class="prompt" style="font-size:clamp(17px,2.4vw,20px)">' + L("Décris en anglais ce qui se passe sur l'image.", "Describe in English what is happening in the picture.") + ' <span class="small muted" style="font-family:inherit;font-weight:500">Visez au moins ' + minW + " mots.</span></p>" +
       '<details class="desc-help"><summary>' + ic("bulb") + "Aide : questions et expressions utiles</summary>" +
         '<div class="small muted" style="margin:8px 0 10px">Where is it? · Who can you see? · What are they doing? · What are they wearing? · How do they feel? · What is the weather like?</div>' +
         NE.imagePhrases.map(function (g) { return '<div class="phr"><b>' + h(g[0]) + '</b><div class="tlist">' + g[1].map(function (p) { return '<button type="button" class="topt" data-ins="' + h(p) + '">' + h(p) + "</button>"; }).join("") + "</div></div>"; }).join("") + "</details>" +
-      '<textarea class="field" id="ans" rows="5" placeholder="In this picture, I can see…" aria-label="Votre description en anglais"></textarea>' +
-      '<div class="row between"><div class="row"><button class="btn primary" id="ok">' + ic("check") + "Corriger</button>" + (NE.canRecognize ? '<button class="btn soft" id="mic">' + ic("mic") + "Décrire à l'oral</button>" : "") + '<button class="btn ghost" id="skip">Voir un exemple</button></div><span class="small muted num" id="wc">0 mot</span></div>' +
+      '<div id="oralbox" class="oralbox"' + (mode === "oral" ? "" : " hidden") + '><button type="button" class="bigmic" id="bigmic" aria-label="Parler">' + ic("mic") + '</button><div class="stack" style="gap:2px"><b id="micst">Appuyez et décrivez l\'image à voix haute</b><span class="small muted">Vous pouvez parler en plusieurs fois : chaque prise s\'ajoute à la suite. Corrigez la transcription si un mot a été mal compris.</span></div></div>' +
+      '<label class="small muted" for="ans" id="anslbl">' + (mode === "oral" ? "Transcription de ce que vous avez dit (modifiable)" : "Votre description") + "</label>" +
+      '<textarea class="field" id="ans" rows="5" placeholder="' + (mode === "oral" ? "Votre description orale apparaîtra ici…" : "In this picture, I can see…") + '"></textarea>' +
+      '<div class="row between"><div class="row"><button class="btn primary" id="ok">' + ic("check") + "Corriger</button>" + '<button class="btn ghost" id="clr">Effacer</button><button class="btn ghost" id="skip">Voir un exemple</button></div><span class="small muted num" id="wc">0 mot</span></div>' +
       '<div id="out" class="stack"></div></div></div>';
-    var ans = $("#ans", el), out = $("#out", el), done = false;
+    var ans = $("#ans", el), out = $("#out", el), done = false, spoken = false;
     function wc() { var n = ans.value.trim() ? ans.value.trim().split(/\s+/).length : 0; $("#wc", el).textContent = n + " mot" + (n > 1 ? "s" : "") + " / " + minW; $("#wc", el).style.color = n >= minW ? "var(--ok)" : ""; }
     ans.addEventListener("input", wc);
+    bindSeg(el, "data-dm", function (m) { mode = m; S().descMode = m; NE.save(); $("#oralbox", el).hidden = m !== "oral"; $("#anslbl", el).textContent = m === "oral" ? "Transcription de ce que vous avez dit (modifiable)" : "Votre description"; ans.placeholder = m === "oral" ? "Votre description orale apparaîtra ici…" : "In this picture, I can see…"; });
     $$("[data-ins]", el).forEach(function (b) { b.addEventListener("click", function () { var t = b.getAttribute("data-ins").replace(/…$/, " ").replace(/ \/ .*$/, " "); var v = ans.value; ans.value = v + (v && !/\s$/.test(v) ? " " : "") + t; ans.focus(); wc(); }); });
-    micInto($("#mic", el), ans);
+    var bm = $("#bigmic", el);
+    if (bm) bm.addEventListener("click", function () {
+      if (bm.classList.contains("rec")) { NE.stopListening(); return; }
+      bm.classList.add("rec"); $("#micst", el).textContent = "J'écoute… (appuyez pour arrêter)";
+      NE.listen({ timeout: 60000, pause: 2600 }).then(function (alts) {
+        var t = (alts[0].t || "").trim(); if (!t) return;
+        t = t.charAt(0).toUpperCase() + t.slice(1); if (!/[.!?]$/.test(t)) t += ".";
+        ans.value = ans.value.trim() ? ans.value.trim() + " " + t : t; spoken = true; wc();
+      }).catch(function (e) { toast(NE.micError(e.code), 4200); })
+        .then(function () { bm.classList.remove("rec"); $("#micst", el).textContent = ans.value.trim() ? "Appuyez pour continuer à parler" : "Appuyez et décrivez l'image à voix haute"; });
+    });
+    $("#clr", el).addEventListener("click", function () { ans.value = ""; spoken = false; wc(); });
     $("#ok", el).addEventListener("click", function () { if (!ans.value.trim()) { ans.classList.remove("shake"); void ans.offsetWidth; ans.classList.add("shake"); return; } finish(false); });
     $("#skip", el).addEventListener("click", function () { finish(true); });
-    function modelHtml() {
-      return h(NE.highlightModel(sc)).replace(/\u0001/g, "<mark>").replace(/\u0002/g, "</mark>");
+    function modelHtml() { return h(NE.highlightModel(sc)).replace(/\u0001/g, "<mark>").replace(/\u0002/g, "</mark>"); }
+    function naomie() {
+      var box = $("#aiout", el);
+      box.innerHTML = '<div class="fb part"><div class="fb-h">' + ic("sparkle") + '<b>Naomie regarde l\'image et lit votre description…</b></div><div class="typing"><span></span><span></span><span></span></div></div>';
+      NE.ai("describe", { scene: sc.fr, facts: sc.facts, elements: sc.kw.map(function (k) { return k.en[0]; }), answer: ans.value, spoken: spoken, explain: (S().tutor || {}).explain || "fr" }).then(function (a) {
+        var v = a.verdict === "correct" ? "ok" : a.verdict === "minor" ? "part" : "ko";
+        var wf = (a.wrong_facts || []).filter(function (f) { return f && f.said; });
+        var sn = (a.sentences || []).filter(function (x) { return x && x.student; });
+        var html = "";
+        if (wf.length) html += '<div><p class="small"><b>Ce qui ne correspond pas à l\'image :</b></p><ul>' + wf.map(function (f) { return '<li><span class="tok sub">' + h(f.said) + "</span><br><b>Sur l'image :</b> " + h(f.actual || "") + "</li>"; }).join("") + "</ul></div>";
+        else html += '<p class="small">' + ic("check") + " <b>Tout ce que vous décrivez correspond bien à l'image.</b></p>";
+        if (sn.length) html += '<div class="stack" style="gap:10px"><p class="small"><b>Phrase par phrase :</b></p>' + sn.map(function (x, i) {
+          var nz = function (t) { return String(t || "").toLowerCase().replace(/[^a-z0-9' ]/g, "").replace(/\s+/g, " ").trim(); };
+          var same = nz(x.corrected) === nz(x.student);
+          var sameB = nz(x.better) === nz(x.corrected);
+          return '<div class="sent"><div class="sl"><span class="n">' + (i + 1) + '</span><span class="muted">' + h(x.student) + "</span></div>" +
+            (!same && x.corrected ? '<div class="sl"><span class="tag k">Corrigé</span><span>' + h(x.corrected) + "</span></div>" : '<div class="sl"><span class="tag ok">Correct</span></div>') +
+            (x.better && !sameB ? '<div class="sl"><span class="tag b">Plus naturel</span><b>' + h(x.better) + '</b><button type="button" class="btn ghost ico" data-say="' + h(x.better) + '" aria-label="Écouter">' + ic("speaker") + "</button></div>" : "") +
+            (x.why ? '<p class="small muted" style="margin:4px 0 0">' + h(x.why) + "</p>" : "") + "</div>";
+        }).join("") + "</div>";
+        if ((a.missed || []).length) html += '<p class="small"><b>Ce que vous n\'avez pas décrit :</b> ' + a.missed.map(h).join(" · ") + "</p>";
+        if (a.improve) html += '<p class="small"><b>Conseil :</b> ' + h(a.improve) + "</p>";
+        if (a.natural) html += '<div class="model"><p class="small"><b>Votre description, corrigée et reformulée :</b> <button type="button" class="btn ghost ico" data-say="' + h(a.natural) + '" aria-label="Écouter">' + ic("speaker") + "</button></p><p>" + h(a.natural) + "</p></div>";
+        box.innerHTML = fbBox(v, "Correction de Naomie" + (typeof a.score === "number" ? " · " + h(a.score) + "/10" : ""), html);
+      }).catch(function () {
+        box.innerHTML = '<div class="row"><button class="btn teal" id="askai">' + ic("sparkle") + "Réessayer la correction de Naomie</button></div>";
+        $("#askai", el).addEventListener("click", naomie); toast("Naomie ne répond pas pour le moment.");
+      });
     }
     function finish(skipped) {
       if (done) return; done = true;
-      var r = NE.gradeDescription(sc, skipped ? "" : ans.value);
+      if (bm && bm.classList.contains("rec")) NE.stopListening();
+      var r = NE.gradeDescription(sc, skipped ? "" : ans.value, { spoken: spoken });
       var st = skipped ? "ko" : r.status;
-      ans.disabled = true; $("#ok", el).disabled = true; $("#skip", el).disabled = true; if ($("#mic", el)) $("#mic", el).disabled = true;
+      ans.disabled = true; ["#ok", "#skip", "#clr", "#bigmic"].forEach(function (q) { var b = $(q, el); if (b) b.disabled = true; });
       afterRecord(NE.record("describe", st, sc.lvl, st === "ok" ? null : { vocabulaire: r.missed.map(function (k) { return k.en[0]; }), grammaire: r.issues.map(function (i) { return i.s; }) }));
       report("describe", st, null, skipped ? 0 : r.score, 10);
-      var title = skipped ? "Voici un exemple de description" : r.score >= 8 ? "Très bonne description !" : r.score >= 5 ? "Bonne base, il manque des détails" : "Description à compléter";
+      var ai = !skipped && NE.aiOn();
+      var title = skipped ? "Voici un exemple de description" : (ai ? "Repères rapides" : r.score >= 8 ? "Très bonne description !" : r.score >= 5 ? "Bonne base, il manque des détails" : "Description à compléter");
       var inner = "";
       if (!skipped) {
-        inner += '<div class="desc-score"><div class="ring" style="--p:' + r.score * 10 + '"><b class="num">' + r.score + '</b><span>/10</span></div><div class="stack" style="gap:4px"><span class="small"><b>' + r.found.length + " / " + sc.kw.length + "</b> éléments clés de l'image décrits</span><span class=\"small\"><b>" + r.words + "</b> mots · <b>" + r.sentences + "</b> phrase" + (r.sentences > 1 ? "s" : "") + "</span><span class=\"small\"><b>" + r.issues.length + "</b> point" + (r.issues.length > 1 ? "s" : "") + " de grammaire à revoir</span></div></div>";
-        if (r.found.length) inner += '<div><p class="small"><b>Bien vu :</b></p><div class="chips">' + r.found.map(function (k) { return '<span class="kw ok">' + h(k.en[0]) + "</span>"; }).join("") + "</div></div>";
-        if (r.issues.length) inner += '<div><p class="small"><b>Grammaire :</b></p><ul>' + r.issues.map(function (i) { return "<li>" + h(i.fr) + '<br><span class="muted small">« ' + h(i.s) + " »</span></li>"; }).join("") + "</ul></div>";
+        inner += '<div class="desc-score"><div class="ring" style="--p:' + r.score * 10 + '"><b class="num">' + r.score + '</b><span>/10</span></div><div class="stack" style="gap:4px"><span class="small"><b>' + r.found.length + " / " + sc.kw.length + "</b> éléments clés de l'image décrits</span><span class=\"small\"><b>" + r.words + "</b> mots · <b>" + r.sentences + "</b> phrase" + (r.sentences > 1 ? "s" : "") + "</span>" + (ai ? '<span class="small muted">Note automatique ; la note de Naomie fait foi.</span>' : "<span class=\"small\"><b>" + r.issues.length + "</b> point" + (r.issues.length > 1 ? "s" : "") + " de grammaire à revoir</span>") + "</div></div>";
+        if (r.found.length) inner += '<div><p class="small"><b>Vocabulaire bien utilisé :</b></p><div class="chips">' + r.found.map(function (k) { return '<span class="kw ok">' + h(k.en[0]) + "</span>"; }).join("") + "</div></div>";
+        if (!ai && r.issues.length) inner += '<div><p class="small"><b>Grammaire :</b></p><ul>' + r.issues.map(function (i) { return "<li>" + h(i.fr) + '<br><span class="muted small">« ' + h(i.s) + " »</span></li>"; }).join("") + "</ul></div>";
       }
-      if (r.missed.length) inner += '<div><p class="small"><b>' + (skipped ? "Le vocabulaire de l'image :" : "Vous auriez pu parler de :") + '</b></p><div class="chips">' + r.missed.map(function (k) { return '<button type="button" class="kw miss" data-say="' + h(k.en[0]) + '">' + ic("speaker") + "<b>" + h(k.en[0]) + "</b> · " + h(k.fr) + "</button>"; }).join("") + "</div></div>";
-      inner += '<div class="model"><p class="small"><b>Exemple de description (niveau ' + h(sc.lvl) + ') :</b> <button type="button" class="btn ghost" style="min-height:32px;padding:2px 8px" data-say="' + h(sc.model) + '" aria-label="Écouter l\'exemple">' + ic("speaker") + "</button></p><p>" + modelHtml() + "</p></div>";
-      if (!skipped && NE.aiOn()) inner += '<div class="row"><button class="btn teal" id="askai">' + ic("sparkle") + "Correction détaillée par Naomie</button></div><div id=\"aiout\"></div>";
-      inner += '<div class="row"><button class="btn primary" id="next">' + (series && series.game === "describe" && series.k >= series.n ? "Voir mon score" : "Image suivante") + "</button>" + (skipped ? "" : '<button class="btn ghost" id="redo">Réécrire ma description</button>') + "</div>";
-      out.innerHTML = fbBox(st, title, inner);
+      if (r.missed.length) inner += '<div><p class="small"><b>' + (skipped ? "Le vocabulaire de l'image :" : "Vocabulaire que vous auriez pu utiliser :") + '</b></p><div class="chips">' + r.missed.map(function (k) { return '<button type="button" class="kw miss" data-say="' + h(k.en[0]) + '">' + ic("speaker") + "<b>" + h(k.en[0]) + "</b> · " + h(k.fr) + "</button>"; }).join("") + "</div></div>";
+      inner += '<div class="model"><p class="small"><b>Exemple de description (niveau ' + h(sc.lvl) + ') :</b> <button type="button" class="btn ghost ico" data-say="' + h(sc.model) + '" aria-label="Écouter l\'exemple">' + ic("speaker") + "</button></p><p>" + modelHtml() + "</p></div>";
+      if (!skipped && !ai) inner += '<p class="small muted">Pour une correction de chaque phrase qui tient compte de l\'image, activez Naomie dans les Réglages.</p>';
+      var nav = '<div class="row"><button class="btn primary" id="next">' + (series && series.game === "describe" && series.k >= series.n ? "Voir mon score" : "Image suivante") + "</button>" + (skipped ? "" : '<button class="btn ghost" id="redo">Réessayer cette image</button>') + "</div>";
+      out.innerHTML = (ai ? '<div id="aiout"></div>' : "") + fbBox(ai ? "part" : st, title, inner) + nav;
       $("#next", el).addEventListener("click", function () { if (ctxSession) { ctxSession.advance(); return; } if (series && series.game === "describe" && series.k >= series.n) { showScore(); return; } gDescribe(el); window.scrollTo(0, 0); });
       var rd = $("#redo", el); if (rd) rd.addEventListener("click", function () { var v = ans.value; gDescribe(el, sc); $("#ans", el).value = v; $("#ans", el).dispatchEvent(new Event("input")); $("#ans", el).focus(); });
-      var ask = $("#askai", el);
-      if (ask) ask.addEventListener("click", function () {
-        ask.disabled = true; ask.innerHTML = ic("sparkle") + "Naomie lit votre description…";
-        NE.ai("describe", { scene: sc.fr, elements: sc.kw.map(function (k) { return k.en[0]; }), model: sc.model, answer: ans.value, explain: (S().tutor || {}).explain || "fr" }).then(function (a) {
-          var v = a.verdict === "correct" ? "ok" : a.verdict === "minor" ? "part" : "ko";
-          var errs = (a.errors || []).filter(function (e) { return e && (e.wrong || e.right); });
-          $("#aiout", el).innerHTML = fbBox(v, "Avis de Naomie" + (typeof a.score === "number" ? " · " + h(a.score) + "/10" : ""),
-            (errs.length ? "<ul>" + errs.map(function (e) { return '<li><span class="tok sub">' + h(e.wrong || "") + "</span> → <b>" + h(e.right || "") + "</b>" + (e.why ? " : " + h(e.why) : "") + "</li>"; }).join("") + "</ul>" : "") +
-            ((a.missed || []).length ? '<p class="small"><b>Ce que vous n\'avez pas décrit :</b> ' + a.missed.map(h).join(", ") + "</p>" : "") +
-            (a.improve ? '<p class="small"><b>À améliorer :</b> ' + h(a.improve) + "</p>" : "") +
-            (a.natural ? '<p class="small"><b>Votre description, corrigée et plus naturelle :</b></p><p>' + h(a.natural) + "</p>" : ""));
-          ask.innerHTML = ic("sparkle") + "Réponse reçue";
-        }).catch(function () { ask.disabled = false; ask.innerHTML = ic("sparkle") + "Redemander à Naomie"; toast("Naomie ne répond pas pour le moment. Réessayez."); });
-      });
+      if (ai) naomie();
       out.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-    ans.focus({ preventScroll: true });
+    if (mode === "write") ans.focus({ preventScroll: true });
   }
 
   /* ---------- Séance du jour ---------- */
