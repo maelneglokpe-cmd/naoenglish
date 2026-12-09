@@ -49,6 +49,7 @@
     listen: { bg: "#fde6e9", shirt: "#c2253a", skin: "#7a4a2a", hair: "afro" },
     order: { bg: "#e6f4e3", shirt: "#3f8a3a", skin: "#a0673a", hair: "bun" },
     chat: { bg: "#f8e1ee", shirt: "#8a2566", skin: "#5c3a21", hair: "long" },
+    tutor: { bg: "#dff3ef", shirt: "#0f766e", skin: "#5c3a21", hair: "bun" },
     conj: { bg: "#fde8d7", shirt: "#c2410c", skin: "#a0673a", hair: "short" },
     music: { bg: "#e8e6fb", shirt: "#4f46e5", skin: "#8d5524", hair: "afro" },
     guess: { bg: "#fff3d6", shirt: "#b45309", skin: "#e0ac69", hair: "long" },
@@ -69,6 +70,7 @@
       listen: '<path d="M30 46a18 18 0 0 1 36 0" fill="none" stroke="#c2253a" stroke-width="4" stroke-linecap="round"/><rect x="26" y="42" width="9" height="14" rx="4" fill="#c2253a"/><rect x="61" y="42" width="9" height="14" rx="4" fill="#c2253a"/><path d="M78 14v14a4 4 0 1 1-3-4V14l10-3v14a4 4 0 1 1-3-4" fill="none" stroke="#c2253a" stroke-width="2" stroke-linecap="round"/>',
       order: '<rect x="6" y="62" width="16" height="16" rx="3" fill="#3f8a3a"/><rect x="6" y="44" width="16" height="16" rx="3" fill="#fff" stroke="#3f8a3a" stroke-width="2"/><rect x="74" y="62" width="16" height="16" rx="3" fill="#fff" stroke="#3f8a3a" stroke-width="2"/><text x="14" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="sans-serif">1</text><text x="14" y="56" text-anchor="middle" font-size="10" font-weight="700" fill="#3f8a3a" font-family="sans-serif">2</text><text x="82" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#3f8a3a" font-family="sans-serif">3</text>',
       chat: '<rect x="4" y="10" width="30" height="20" rx="8" fill="#fff" stroke="#8a2566" stroke-width="2"/><circle cx="12" cy="20" r="2" fill="#8a2566"/><circle cx="19" cy="20" r="2" fill="#8a2566"/><circle cx="26" cy="20" r="2" fill="#8a2566"/><rect x="62" y="6" width="30" height="20" rx="8" fill="#8a2566"/><text x="77" y="20" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="sans-serif">Hi!</text>',
+      tutor: '<path d="M80 6l3.5 9.5L93 19l-9.5 3.5L80 32l-3.5-9.5L67 19l9.5-3.5z" fill="#0f766e"/><rect x="4" y="12" width="32" height="20" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/><text x="20" y="26" text-anchor="middle" font-size="10" font-weight="800" fill="#0f766e" font-family="sans-serif">24h</text>',
       conj: '<circle cx="80" cy="20" r="14" fill="#fff" stroke="#c2410c" stroke-width="2.5"/><path d="M80 12v8l6 4" fill="none" stroke="#c2410c" stroke-width="2.5" stroke-linecap="round"/><rect x="4" y="64" width="22" height="13" rx="3" fill="#c2410c"/><text x="15" y="73.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff" font-family="sans-serif">-ED</text><rect x="70" y="66" width="24" height="13" rx="3" fill="#fff" stroke="#c2410c" stroke-width="1.5"/><text x="82" y="75.5" text-anchor="middle" font-size="8" font-weight="700" fill="#c2410c" font-family="sans-serif">-ING</text>',
       music: '<path d="M30 46a18 18 0 0 1 36 0" fill="none" stroke="#4f46e5" stroke-width="4" stroke-linecap="round"/><rect x="26" y="42" width="9" height="14" rx="4" fill="#4f46e5"/><rect x="61" y="42" width="9" height="14" rx="4" fill="#4f46e5"/><path d="M10 30V14l12-4v16" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round"/><circle cx="8" cy="30" r="3.5" fill="#4f46e5"/><circle cx="20" cy="26" r="3.5" fill="#4f46e5"/><path d="M82 22v-12l8 3" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round"/><circle cx="80" cy="22" r="3.5" fill="#4f46e5"/>',
       guess: '<circle cx="80" cy="20" r="13" fill="#fff" stroke="#b45309" stroke-width="2"/><text x="80" y="26" text-anchor="middle" font-size="17" font-weight="800" fill="#b45309" font-family="sans-serif">?</text><rect x="6" y="70" width="10" height="12" rx="2" fill="#fff" stroke="#b45309" stroke-width="1.5"/><rect x="18" y="70" width="10" height="12" rx="2" fill="#b45309"/><text x="23" y="79.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff" font-family="sans-serif">A</text>',
@@ -108,7 +110,7 @@
   ["pointerdown", "keydown"].forEach(function (ev) { document.addEventListener(ev, function () { lastAct = Date.now(); }, { passive: true }); });
   setInterval(function () {
     var r = currentRoute();
-    if (document.visibilityState === "visible" && Date.now() - lastAct < 60000 && /^(g-|session|lesson|placement|conj-)/.test(r)) { NE.addTime(5); tick++; if (tick % 6 === 0) NE.save(); }
+    if (document.visibilityState === "visible" && Date.now() - lastAct < 60000 && /^(g-|session|lesson|placement|conj-|tutor)/.test(r)) { NE.addTime(5); tick++; if (tick % 6 === 0) NE.save(); }
   }, 5000);
   var tick = 0;
 
@@ -589,7 +591,7 @@
     bindSeg(el, "data-cm", function (v) { S().settings.chatMode = v; NE.save(); });
     $$("[data-th]", el).forEach(function (b) { b.addEventListener("click", function () { S().settings.chatTheme = b.getAttribute("data-th"); NE.save(); gChat(el); }); });
     $$("[data-d]", el).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); startSeries("chat"); runDialogue(el, byId[a.getAttribute("data-d")]); }); });
-    var fr = $("[data-free]", el); if (fr) fr.addEventListener("click", function (e) { e.preventDefault(); runFreeChat(el); });
+    var fr = $("[data-free]", el); if (fr) fr.addEventListener("click", function (e) { e.preventDefault(); location.hash = "#tutor"; });
   }
   function chatShell(el, title, lvl) {
     el.innerHTML = '<div class="ex-wrap">' + '<div class="gamehead">' + (ctxSession ? "" : '<a class="back" href="#g-chat">' + ic("back") + "Situations</a>") + '<h1 style="font-size:clamp(22px,4vw,30px);flex:1">' + h(title) + "</h1>" + (lvl ? lvlBadge(lvl) : "") + '</div><div class="card stack"><div class="chat" id="chat" aria-live="polite"></div><div id="inp" class="stack"><textarea class="field" id="ans" rows="2" placeholder="Votre réponse en anglais…" aria-label="Votre réponse"></textarea><div class="row"><button class="btn primary" id="send">Envoyer</button>' + (NE.canRecognize ? '<button class="btn soft" id="mic">' + ic("mic") + "Parler</button>" : "") + '<span class="hint" id="st"></span></div></div></div></div>';
@@ -951,6 +953,90 @@
     }
   }
 
+
+  /* ---------- Professeur IA (24 h/24) ---------- */
+  var TOPICS = ["Ta journée", "Ton travail", "Tes projets", "Un film ou une série", "Ta ville", "Les voyages", "L'actualité", "Tes objectifs en anglais", "La cuisine", "Le sport"];
+  var ROLES = ["Entretien d'embauche pour un poste commercial", "Commander au restaurant", "Consultation chez le médecin", "Réunion d'équipe : présenter un projet", "Négocier un prix avec un client", "Faire connaissance à une soirée", "Réserver un hôtel par téléphone", "Expliquer un contrat d'assurance à un client", "Se plaindre d'un produit au service client", "Demander une augmentation à son chef"];
+  function tutorState() { return S().tutor || (S().tutor = { mode: "free", scenario: "", explain: "fr", history: [], items: [] }); }
+  function tutor() {
+    var el = view, ts = tutorState();
+    var head = '<div class="gamehead">' + illus("tutor", 56) + '<div style="flex:1 1 auto"><h1 style="font-size:clamp(24px,4vw,34px)">Professeur IA</h1><span class="muted">Disponible 24 h/24 · il vous dit franchement ce qui ne va pas</span></div></div>';
+    if (!NE.aiOn()) {
+      el.innerHTML = '<div class="ex-wrap stack">' + head + '<div class="card stack"><h3>Le professeur IA n\'est pas disponible dans cette version</h3><p>Il fonctionne de deux façons :</p><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:6px"><li><b>Dans Claude</b> : ouvrez NaoEnglish depuis Claude (lien de votre version Claude, sur ordinateur ou dans l\'application Claude du téléphone). Le professeur y fonctionne sans aucune configuration.</li><li><b>Sur le site publié</b> : reliez votre propre serveur avec une clé API (Réglages → Professeur IA, guide dans server/README.md).</li></ul><p class="hint">Si vous êtes déjà dans Claude, patientez quelques secondes : le professeur se connecte.</p><a class="btn soft" href="#settings">Ouvrir les réglages</a></div></div>';
+      return;
+    }
+    el.innerHTML = '<div class="ex-wrap stack" style="max-width:860px">' + head +
+      '<div class="card stack"><div class="row between">' + seg("data-tm", [["free", "Discussion libre"], ["roleplay", "Jeu de rôle"], ["text", "Corriger mon texte"]], ts.mode) + seg("data-te", [["fr", "Explications en français"], ["en", "En anglais"]], ts.explain) + '</div><div id="tsc"></div></div>' +
+      '<div class="card stack"><div class="chat" id="chat" aria-live="polite" style="max-height:min(60vh,600px)"></div><textarea class="field" id="ans" rows="3" placeholder="' + (ts.mode === "text" ? "Collez ou écrivez votre texte en anglais…" : "Écrivez en anglais… (Entrée pour envoyer)") + '" aria-label="Votre message"></textarea><div class="row"><button class="btn primary" id="send">Envoyer</button>' + (NE.canRecognize ? '<button class="btn soft" id="mic">' + ic("mic") + "Parler</button>" : "") + '<span class="hint" id="st"></span></div><div class="row"><button class="btn teal" id="bilan">' + ic("chart") + 'Bilan honnête de la conversation</button><button class="btn ghost" id="reset">' + ic("refresh") + 'Nouvelle conversation</button></div><div id="bout" class="stack"></div></div>' +
+      '<p class="hint">' + (NE.aiSource() === "claude" ? "Le professeur utilise Claude, depuis votre compte Claude." : "Le professeur passe par votre serveur configuré dans les réglages.") + " Il peut se tromper : en cas de doute, demandez-lui de justifier sa correction.</p></div>";
+    var chat = $("#chat", el), ans = $("#ans", el);
+    function bub(cls, html) { var d = document.createElement("div"); d.className = "bub " + cls; d.innerHTML = html; chat.appendChild(d); chat.scrollTop = chat.scrollHeight; return d; }
+    function scenarioUi() {
+      var box = $("#tsc", el);
+      if (ts.mode === "roleplay") box.innerHTML = '<label class="stack" style="gap:6px"><span class="small muted">Situation</span><select class="field" id="role">' + ROLES.map(function (r) { return "<option" + (r === ts.scenario ? " selected" : "") + ">" + h(r) + "</option>"; }).join("") + "</select></label>";
+      else if (ts.mode === "free") box.innerHTML = '<div class="chips"><span class="small muted" style="align-self:center">Idées de sujets :</span>' + TOPICS.map(function (t) { return '<button class="chip" data-topic="' + h(t) + '" aria-pressed="' + (t === ts.scenario) + '">' + h(t) + "</button>"; }).join("") + "</div>";
+      else box.innerHTML = '<p class="small muted">Écrivez un e-mail, un paragraphe ou un message en anglais : le professeur corrige chaque erreur et propose une version naturelle.</p>';
+      var role = $("#role", el); if (role) { if (!ts.scenario || ROLES.indexOf(ts.scenario) < 0) { ts.scenario = ROLES[0]; } role.addEventListener("change", function () { ts.scenario = role.value; ts.history = []; ts.items = []; NE.save(); tutor(); }); }
+      $$("[data-topic]", el).forEach(function (b) { b.addEventListener("click", function () { ts.scenario = b.getAttribute("data-topic"); NE.save(); $$("[data-topic]", el).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); var q = "Let's talk about this: " + ts.scenario + ". Tell me something about it!"; ts.history.push({ role: "assistant", content: q }); NE.save(); teacher(q); }); });
+    }
+    function teacher(text) { bub("t", h(text) + ' <button type="button" data-say="' + h(text) + '" aria-label="Écouter">' + ic("speaker") + "</button>"); NE.speak(text); }
+    function feedback(r) {
+      var v = r.verdict === "correct" ? "ok" : r.verdict === "minor" ? "part" : "ko";
+      var title = v === "ok" ? "Parfait, rien à corriger" : v === "part" ? "Presque : quelques petites erreurs" : "Il y a des erreurs à corriger";
+      var errs = (r.errors || []).filter(function (e) { return e && (e.wrong || e.right); });
+      var html = '<div class="fb ' + v + '" style="padding:12px 14px"><div class="fb-h" style="font-size:15.5px">' + statusIcon(v) + h(title) + (typeof r.score === "number" ? ' <span class="badge" style="margin-left:auto">' + h(r.score) + "/10</span>" : "") + "</div>" +
+        (errs.length ? "<ul>" + errs.map(function (e) { return '<li><span class="tok sub">' + h(e.wrong || "") + "</span> → <b>" + h(e.right || "") + "</b>" + (e.why ? " : " + h(e.why) : "") + "</li>"; }).join("") + "</ul>" : "") +
+        (r.improve ? '<p class="small"><b>À améliorer :</b> ' + h(r.improve) + "</p>" : "") +
+        (r.natural && v !== "ok" ? '<p class="small"><b>Plus naturel :</b> « ' + h(r.natural) + ' » <button type="button" class="btn ghost" style="min-height:32px;padding:2px 8px" data-say="' + h(r.natural) + '" aria-label="Écouter">' + ic("speaker") + "</button></p>" : "") + "</div>";
+      var d = document.createElement("div"); d.innerHTML = html; d.style.justifySelf = "stretch"; chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
+      return v;
+    }
+    /* Réaffiche la conversation enregistrée */
+    if (!ts.history.length) { var hello = ts.mode === "text" ? "Send me any English text and I'll correct it honestly." : ts.mode === "roleplay" ? "Let's start the role-play: " + (ts.scenario || ROLES[0]) + ". You start!" : "Hi! I'm your English tutor. I'll be honest about your mistakes so you can improve fast. What would you like to talk about?"; ts.history.push({ role: "assistant", content: hello }); NE.save(); }
+    var itemIdx = 0;
+    ts.history.forEach(function (m) {
+      if (m.role === "assistant") bub("t", h(m.content) + ' <button type="button" data-say="' + h(m.content) + '" aria-label="Écouter">' + ic("speaker") + "</button>");
+      else { bub("u", h(m.content)); var it = ts.items[itemIdx++]; if (it && it.r) feedback(it.r); }
+    });
+    scenarioUi();
+    bindSeg(el, "data-tm", function (v) { ts.mode = v; ts.history = []; ts.items = []; ts.scenario = v === "roleplay" ? ROLES[0] : ""; NE.save(); tutor(); });
+    bindSeg(el, "data-te", function (v) { ts.explain = v; NE.save(); });
+    micInto($("#mic", el), ans);
+    var busy = false;
+    function send() {
+      var v = ans.value.trim(); if (!v || busy) return;
+      busy = true; ans.value = ""; bub("u", h(v));
+      var hist = ts.history.slice(); ts.history.push({ role: "user", content: v }); NE.save();
+      $("#st", el).textContent = "Le professeur lit votre message…"; $("#send", el).disabled = true;
+      NE.ai("tutor", { mode: ts.mode, scenario: ts.scenario, explain: ts.explain, history: hist, message: v }).then(function (r) {
+        var st = feedback(r);
+        ts.items.push({ msg: v, r: { verdict: r.verdict, score: r.score, errors: r.errors, improve: r.improve, natural: r.natural } });
+        var cats = st === "ok" ? null : { grammaire: (r.errors || []).map(function (e) { return e.wrong; }) };
+        afterRecord(NE.record("tutor", st, S().level, cats));
+        if (r.reply) { ts.history.push({ role: "assistant", content: r.reply }); teacher(r.reply); }
+        if (ts.history.length > 60) { ts.history = ts.history.slice(-60); }
+        if (ts.items.length > 40) ts.items = ts.items.slice(-40);
+        NE.save();
+      }).catch(function (e) {
+        ts.history.pop(); NE.save();
+        var code = e && e.code;
+        toast(code === "not_granted" ? "Autorisez NaoEnglish à utiliser Claude pour parler avec le professeur." : code === "rate_limited" ? "Le professeur est très sollicité, réessayez dans une minute." : "Le professeur n'a pas pu répondre. Réessayez.", 4200);
+        ans.value = v;
+      }).then(function () { busy = false; $("#st", el).textContent = ""; $("#send", el).disabled = false; ans.focus({ preventScroll: true }); });
+    }
+    $("#send", el).addEventListener("click", send); onEnter(ans, send);
+    $("#reset", el).addEventListener("click", function () { ts.history = []; ts.items = []; NE.save(); tutor(); });
+    $("#bilan", el).addEventListener("click", function () {
+      if (!ts.items.length) { toast("Écrivez d'abord quelques messages au professeur."); return; }
+      var b = $("#bilan", el); b.disabled = true; $("#bout", el).innerHTML = '<p class="hint">Le professeur prépare votre bilan…</p>';
+      NE.ai("summary", { items: ts.items.map(function (x) { return { message: x.msg, verdict: x.r.verdict, errors: x.r.errors }; }) }).then(function (r) {
+        $("#bout", el).innerHTML = '<div class="fb part"><div class="fb-h">' + ic("chart") + "Bilan" + (r.level ? " · niveau estimé " + h(r.level) : "") + "</div><p>" + h(r.summary || "") + "</p>" + ((r.strengths || []).length ? "<p class=\"small\"><b>Points forts :</b> " + r.strengths.map(h).join(" · ") + "</p>" : "") + ((r.recurring || []).length ? "<p class=\"small\"><b>Erreurs qui reviennent :</b></p><ul>" + r.recurring.map(function (x) { return "<li><b>" + h(x.issue || "") + "</b>" + (x.example ? " (ex. « " + h(x.example) + " »)" : "") + (x.fix ? " → " + h(x.fix) : "") + "</li>"; }).join("") + "</ul>" : "") + ((r.next || []).length ? "<p class=\"small\"><b>À travailler ensuite :</b></p><ul>" + r.next.map(function (x) { return "<li>" + h(x) + "</li>"; }).join("") + "</ul>" : "") + "</div>";
+      }).catch(function () { $("#bout", el).innerHTML = ""; toast("Le bilan n'a pas pu être généré. Réessayez."); }).then(function () { b.disabled = false; });
+    });
+    ans.focus({ preventScroll: true });
+  }
+  document.addEventListener("ne-ai-ready", function () { var r = currentRoute(); if (r === "tutor" || r === "home" || r === "settings") route(); });
+
   var GAMES = {
     translate: { t: "Traduire des phrases", d: "Du français vers l'anglais, avec correction détaillée.", i: "translate", run: gTranslate },
     words: { t: "Traduire des mots", d: "Vocabulaire dans les deux sens, avec exemples.", i: "book", run: gWords },
@@ -1050,6 +1136,8 @@
       '<div class="tiles"><div class="tile"><b class="num">' + t.words + '</b><span>mots appris</span></div><div class="tile"><b class="num">' + t.sents + '</b><span>phrases maîtrisées</span></div><div class="tile"><b class="num">' + NE.streak() + '</b><span>jours d\'affilée</span></div><div class="tile"><b class="num">' + t.min + '</b><span>minutes d\'apprentissage</span></div></div></div>' +
       '<div class="grid2"><div class="card"><div class="row between"><h3>Ma semaine</h3><span class="hint num">' + wk.reduce(function (a, d) { return a + d.xp; }, 0) + ' points</span></div><div class="week">' + wk.map(function (d) { return "<div><em class=\"num\">" + (d.xp || "") + '</em><i class="' + (d.xp ? "on" : "") + '" style="height:' + Math.max(4, Math.round(d.xp / mx * 110)) + 'px"></i><span>' + h(d.label) + "</span></div>"; }).join("") + "</div></div>" +
       '<div class="card stack"><h3>Votre professeur conseille</h3>' + (ls ? "<p>Dernière séance : <b>" + ls.ok + "/" + ls.n + "</b> réussis." + (ls.cats.length ? " À travailler : " + ls.cats.slice(0, 2).map(catName).join(", ") + "." : "") + '</p><div class="row">' + (ls.weakKeys || []).slice(0, 2).map(function (g) { return '<a class="btn soft" href="#g-' + g + '">' + ic(GAMES[g].i) + h(GAMES[g].t) + "</a>"; }).join("") + (ls.lessons || []).slice(0, 1).map(function (l) { return '<a class="btn teal" href="#lesson-' + l + '">' + ic("cap") + "Leçon</a>"; }).join("") + "</div>" : "<p>Faites votre première séance : le professeur repérera vos points forts et vos difficultés.</p>") + (dueW ? '<p class="small muted">' + dueW + " mot" + (dueW > 1 ? "s" : "") + " ou phrase" + (dueW > 1 ? "s" : "") + " à revoir aujourd'hui (révision espacée).</p>" : "") + "</div></div>" +
+      '<a class="card row" href="#tutor" style="text-decoration:none;color:inherit;gap:16px;flex-wrap:nowrap;border-color:var(--teal)">' + illus("tutor", 64) + '<div class="stack" style="gap:4px;flex:1"><b style="font-size:17px">Parler avec le professeur IA, 24 h/24</b><span class="muted small">Discussion libre, jeux de rôle ou correction de vos textes, avec une évaluation franche de chaque message.</span></div>' + ic("back").replace("<svg", '<svg style="width:22px;transform:rotate(180deg);flex:none"') + "</a>" +
+      '<div class="row" style="margin-top:4px"><a class="btn soft" href="#path">' + ic("path") + 'Mon parcours</a><a class="btn soft" href="#g-conj">' + ic("cap") + "Conjugaison</a></div>" +
       '<div class="sec-h"><h2>Les jeux</h2><a href="#games" class="small">Tout voir</a></div>' + gamesGrid() + "</div>";
   }
   function greet() { var H = new Date().getHours(); return H < 12 ? "Good morning" : H < 18 ? "Good afternoon" : "Good evening"; }
@@ -1158,10 +1246,10 @@
   }
 
   /* ---------- Navigation ---------- */
-  var NAV = [["home", "Accueil", "home"], ["session", "Séance", "play"], ["games", "Jeux", "grid"], ["path", "Parcours", "path"], ["progress", "Progrès", "chart"]];
+  var NAV = [["home", "Accueil", "home"], ["session", "Séance", "play"], ["games", "Jeux", "grid"], ["tutor", "Prof IA", "sparkle"], ["progress", "Progrès", "chart"]];
   function drawNav() {
-    var r = currentRoute(), act = r === "g-conj" || r.indexOf("conj-") === 0 ? "g-conj" : r.indexOf("g-") === 0 ? "games" : r.indexOf("lesson") === 0 ? "path" : r;
-    $("#nav").innerHTML = NAV.concat([["g-conj", "Conjugaison", "cap"], ["settings", "Réglages", "gear"]]).map(function (n) { return '<a href="#' + n[0] + '"' + (act === n[0] ? ' aria-current="page"' : "") + ">" + ic(n[2]) + n[1] + "</a>"; }).join("");
+    var r = currentRoute(), act = r === "tutor" ? "tutor" : r === "g-conj" || r.indexOf("conj-") === 0 ? "g-conj" : r.indexOf("g-") === 0 ? "games" : r.indexOf("lesson") === 0 ? "path" : r;
+    $("#nav").innerHTML = NAV.concat([["path", "Parcours", "path"], ["g-conj", "Conjugaison", "cap"], ["settings", "Réglages", "gear"]]).map(function (n) { return '<a href="#' + n[0] + '"' + (act === n[0] ? ' aria-current="page"' : "") + ">" + ic(n[2]) + n[1] + "</a>"; }).join("");
     $("#tabs").innerHTML = NAV.map(function (n) { return '<a href="#' + n[0] + '"' + (act === n[0] ? ' aria-current="page"' : "") + ">" + ic(n[2]) + n[1] + "</a>"; }).join("");
     var stk = NE.streak();
     $("#top-streak").innerHTML = ic("flame") + stk;
@@ -1192,6 +1280,7 @@
     else if (r === "path") path();
     else if (r === "progress") progress();
     else if (r === "settings") settings();
+    else if (r === "tutor") tutor();
     else if (r.indexOf("lesson-") === 0) lesson(r.slice(7));
     else if (r.indexOf("conj-") === 0) conjLesson(r.slice(5));
     else if (r.indexOf("g-") === 0 && GAMES[r.slice(2)]) { matchSeries = 1; startSeries(r.slice(2)); GAMES[r.slice(2)].run(view); }

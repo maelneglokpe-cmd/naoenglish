@@ -366,8 +366,22 @@
   /* ---------- Audio : reconnaissance vocale ---------- */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   NE.canRecognize = !!SR;
+  NE.dict = null; NE._dictCb = null;
+  function listenDict(o) {
+    return new Promise(function (res, rej) {
+      var txt = "", done = false, tm;
+      var finish = function () { if (done) return; done = true; NE._dictCb = null; clearTimeout(tm); if (txt) res([{ t: txt, c: 1 }]); else rej({ code: "no-speech" }); };
+      NE._dictCb = function (kind, e) {
+        if (kind === "final" && e && e.text) { txt += (txt ? " " : "") + e.text; clearTimeout(tm); tm = setTimeout(function () { NE.dict.stop().catch(function () {}); }, o.pause || 1300); }
+        if (kind === "state" && e && e.state === "idle") finish();
+      };
+      tm = setTimeout(function () { NE.dict.stop().catch(function () {}); }, o.timeout || 9000);
+      NE.dict.start().catch(function (e) { done = true; NE._dictCb = null; clearTimeout(tm); rej({ code: e && e.code === "not_granted" ? "not-allowed" : "error" }); });
+    });
+  }
   NE.listen = function (o) {
     o = o || {};
+    if (NE.dict) return listenDict(o);
     return new Promise(function (res, rej) {
       if (!SR) return rej({ code: "unsupported" });
       var r; try { r = new SR(); } catch (e) { return rej({ code: "unsupported" }); }
@@ -386,7 +400,7 @@
       NE._rec = r;
     });
   };
-  NE.stopListening = function () { try { NE._rec && NE._rec.stop(); } catch (e) {} };
+  NE.stopListening = function () { try { NE._rec && NE._rec.stop(); } catch (e) {} try { if (NE.dict && NE._dictCb) NE.dict.stop().catch(function () {}); } catch (e) {} };
   NE.micError = function (code) {
     return ({ "not-allowed": "Le micro est bloqué. Autorisez-le dans les réglages du navigateur (icône 🔒 à côté de l'adresse).", "service-not-allowed": "La reconnaissance vocale n'est pas autorisée sur ce navigateur.", "no-speech": "Je n'ai rien entendu. Rapprochez-vous du micro et réessayez.", "audio-capture": "Aucun micro détecté.", "network": "La reconnaissance vocale a besoin d'internet sur ce navigateur.", "unsupported": "Ce navigateur ne propose pas la reconnaissance vocale. Utilisez Chrome (ordinateur ou Android) ou Safari récent, ou le mode enregistrement ci-dessous.", "aborted": "Écoute interrompue.", "busy": "Le micro est déjà en cours d'utilisation." })[code] || "La reconnaissance vocale a échoué (" + code + ").";
   };
@@ -419,15 +433,52 @@
   };
 
   /* ---------- Professeur IA (optionnel, via serveur) ---------- */
-  NE.aiOn = function () { return !!(NE.state.settings.aiUrl || "").trim(); };
+  NE.sample = null;
+  NE.aiOn = function () { return !!NE.sample || !!(NE.state.settings.aiUrl || "").trim(); };
+  NE.aiSource = function () { return NE.sample ? "claude" : (NE.state.settings.aiUrl || "").trim() ? "server" : null; };
+  var HONEST = "Be honest and direct, like a demanding but kind private tutor. Never praise a sentence that contains a mistake. Mark a message 'correct' only if a native speaker would find nothing wrong or unnatural in it.";
+  NE.PROMPTS = {
+    check_translation: function (d, L) { return "You are an English teacher for a French speaker at CEFR level " + L + ". " + HONEST + "\nThe student translated this French sentence into English.\nFrench: " + JSON.stringify(d.french) + "\nReference answers: " + JSON.stringify(d.references) + "\nStudent: " + JSON.stringify(d.answer) + "\nDecide if the student's sentence is a correct and natural translation, even if it differs from the references.\nReply ONLY with JSON: {\"status\":\"correct\"|\"partial\"|\"incorrect\",\"corrected\":\"best corrected version of the student's sentence\",\"explanation\":\"short explanation in French (2 sentences max), naming the error type: grammaire, vocabulaire, orthographe, ou formulation moins naturelle\"}"; },
+    check_meaning: function (d, L) { return "You are an English teacher for a French speaker at CEFR level " + L + ".\nEnglish sentence heard: " + JSON.stringify(d.english) + "\nReference French: " + JSON.stringify(d.reference) + "\nStudent's French translation: " + JSON.stringify(d.answer) + "\nJudge only whether the MEANING is understood; different French wording is fine.\nReply ONLY with JSON: {\"status\":\"correct\"|\"partial\"|\"incorrect\",\"explanation\":\"short explanation in French, pointing out any misunderstood expression\"}"; },
+    chat: function (d, L) { return NE.PROMPTS.tutor({ history: d.history, message: (d.history[d.history.length - 1] || {}).content, mode: "free", explain: d.explain }, L); },
+    tutor: function (d, L) {
+      var lang = d.explain === "en" ? "English" : "French";
+      return "You are the English tutor of the NaoEnglish app, available 24/7, for a French speaker at CEFR level " + L + ". " + HONEST + "\n" +
+        (d.mode === "roleplay" ? "We are doing a role-play. Situation: " + d.scenario + ". Stay in your role in your reply.\n" : d.mode === "text" ? "The student sends you a text to correct. Correct it thoroughly.\n" : "This is a free conversation. Topic suggestion: " + (d.scenario || "anything the student wants") + ".\n") +
+        "Conversation so far (JSON): " + JSON.stringify((d.history || []).slice(-14)) + "\n" +
+        "Student's latest message: " + JSON.stringify(d.message) + "\n" +
+        "Tasks:\n1. Evaluate ONLY the student's latest message. List EVERY error (grammar, vocabulary, spelling, word order, wrong tense, false friend, unnatural phrasing). For each: the wrong fragment, the correction, and a short explanation in " + lang + ".\n2. Say clearly and concretely what the student must improve (one or two points, in " + lang + ").\n3. Give a more natural version of the whole message, the way a native speaker would say it.\n4. Then reply in English to continue the conversation (1 to 3 sentences, adapted to level " + L + ", ending with a question). In text-correction mode, the reply is one short comment in English.\n" +
+        "Reply ONLY with JSON: {\"verdict\":\"correct\"|\"minor\"|\"incorrect\",\"score\":0-10,\"errors\":[{\"wrong\":\"\",\"right\":\"\",\"why\":\"\"}],\"improve\":\"\",\"natural\":\"\",\"reply\":\"\"}";
+    },
+    summary: function (d, L) { return "You are an honest English tutor for a French speaker at CEFR level " + L + ". Here are all the messages the student wrote in English during a conversation, with the errors found: " + JSON.stringify(d.items).slice(0, 6000) + "\nWrite an honest assessment in French. Reply ONLY with JSON: {\"level\":\"estimated CEFR level\",\"summary\":\"2-3 sentences, honest\",\"strengths\":[\"...\"],\"recurring\":[{\"issue\":\"recurring problem\",\"example\":\"student's wrong example\",\"fix\":\"how to fix it\"}],\"next\":[\"concrete exercise to do next\"]}"; }
+  };
+  function parseJson(t) { var m = String(t || "").match(/\{[\s\S]*\}/); if (!m) throw new Error("bad answer"); return JSON.parse(m[0]); }
   NE.ai = function (task, payload) {
+    var L = NE.state.level || "B1";
+    if (NE.sample) {
+      if (task === "ping") return Promise.resolve({ ok: true });
+      var prompt = NE.PROMPTS[task](payload, L);
+      return NE.sample(prompt, { cache: false, modelTier: task === "summary" ? "default" : "quick" }).then(function (r) { return parseJson(r && r.text); });
+    }
     var url = (NE.state.settings.aiUrl || "").trim();
     if (!url) return Promise.reject(new Error("off"));
     var ctrl = window.AbortController ? new AbortController() : null;
-    var to = setTimeout(function () { ctrl && ctrl.abort(); }, 20000);
-    return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task: task, level: NE.state.level || "B1", data: payload }), signal: ctrl ? ctrl.signal : undefined })
+    var to = setTimeout(function () { ctrl && ctrl.abort(); }, 25000);
+    return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task: task, level: L, data: payload }), signal: ctrl ? ctrl.signal : undefined })
       .then(function (r) { clearTimeout(to); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
   };
+  /* Capacités offertes quand l'application est ouverte dans Claude */
+  if (window.claude && typeof window.claude.use === "function") {
+    try {
+      window.claude.use("sample").then(function (s) { if (s) { NE.sample = s; document.dispatchEvent(new Event("ne-ai-ready")); } }).catch(function () {});
+      window.claude.use("dictation").then(function (d) {
+        if (!d) return; NE.dict = d; NE.canRecognize = true;
+        d.onFinal(function (e) { NE._dictCb && NE._dictCb("final", e); });
+        d.onState(function (e) { NE._dictCb && NE._dictCb("state", e); });
+        document.dispatchEvent(new Event("ne-ai-ready"));
+      }).catch(function () {});
+    } catch (e) {}
+  }
 
   /* Langue des explications selon le niveau */
   NE.explainLang = function () {
