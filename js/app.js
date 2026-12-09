@@ -1,0 +1,852 @@
+/* NaoEnglish — interface, jeux, séance, progression */
+(function () {
+  "use strict";
+  var NE = window.NE, S = function () { return NE.state; };
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var h = NE.esc;
+  var view = $("#view");
+
+  /* ---------- Icônes ---------- */
+  var P = {
+    home: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
+    play: "M7 4.5v15l12-7.5z",
+    grid: "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z",
+    path: "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14",
+    chart: "M4 20h16 M7 16v-5 M12 16V7 M17 16v-8",
+    gear: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
+    speaker: "M11 5 6 9H2v6h4l5 4z M15.5 8.5a5 5 0 0 1 0 7 M19 5a10 10 0 0 1 0 14",
+    slow: "M11 5 6 9H2v6h4l5 4z M16 12h5",
+    mic: "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z M19 10v2a7 7 0 0 1-14 0v-2 M12 19v3",
+    flame: "M12 2c.8 3 4.5 5.2 4.5 9.5a4.5 4.5 0 0 1-9 0c0-2 1-3.2 1.6-4 .2 1.8 1 3 2.2 3.3-.4-3.4.2-6 .7-8.8z",
+    check: "M20 6 9 17l-5-5",
+    x: "M18 6 6 18 M6 6l12 12",
+    warn: "M12 9v4 M12 17h.01 M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z",
+    back: "M15 18l-6-6 6-6",
+    translate: "M4 5h8 M8 3v2 M5.5 9c1.5 3 4 5 7 6 M11 5c-1 4-3 7-6 9 M13 21l4-9 4 9 M14.5 18h5",
+    book: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5",
+    match: "M4 4h6v6H4z M14 14h6v6h-6z M10 7h4a2 2 0 0 1 2 2v5",
+    pen: "M12 20h9 M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z",
+    headphones: "M3 14v-2a9 9 0 0 1 18 0v2 M21 14v4a2 2 0 0 1-2 2h-1v-6h3z M3 14v4a2 2 0 0 0 2 2h1v-6H3z",
+    order: "M4 6h10 M4 12h16 M4 18h7 M17 15l3 3-3 3",
+    chat: "M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z",
+    cap: "M2 8l10-4 10 4-10 4z M6 10v5c3 2 9 2 12 0v-5 M22 8v6",
+    bulb: "M9 18h6 M10 22h4 M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z",
+    refresh: "M3 12a9 9 0 0 1 15.5-6.3L21 8 M21 3v5h-5 M21 12a9 9 0 0 1-15.5 6.3L3 16 M3 21v-5h5",
+    stop: "M6 6h12v12H6z",
+    sparkle: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 17l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"
+  };
+  function ic(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + P[n] + '"/></svg>'; }
+
+  /* ---------- Langue des explications ---------- */
+  function L(fr, en) { var m = NE.explainLang(); if (!en || m === "fr") return fr; if (m === "en") return en; return en + ' <span class="muted">(' + fr + ")</span>"; }
+  var LBL = {
+    ok: function () { return L("Correct !", "Correct!"); },
+    part: function () { return L("Presque !", "Almost there!"); },
+    ko: function () { return L("Pas encore", "Not quite"); }
+  };
+  var CATS = { grammaire: ["Grammaire", "Grammar"], vocabulaire: ["Vocabulaire", "Vocabulary"], orthographe: ["Orthographe", "Spelling"], ordre: ["Ordre des mots", "Word order"], comprehension: ["Compréhension", "Understanding"], prononciation: ["Prononciation", "Pronunciation"], naturel: ["Plus naturel", "More natural"] };
+  function catName(c) { var x = CATS[c] || [c, c]; return NE.explainLang() === "en" ? x[1] : x[0]; }
+  var RULE_LESSON = { "third-s": "g1", age: "g2", "be-hungry": "g2", "since-duration": "g5", "here-since": "g5", "did-past": "g3", "more-short": "g4", "will-after-if": "g6", born: "g3" };
+
+  /* ---------- Utilitaires d'interface ---------- */
+  function toast(msg, ms) {
+    var t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg;
+    document.body.appendChild(t); setTimeout(function () { t.remove(); }, ms || 2600);
+  }
+  function speakBtns(text, opts) {
+    opts = opts || {};
+    if (!NE.canSpeak) return '<span class="hint">Audio indisponible sur ce navigateur</span>';
+    return '<span class="audio"><button type="button" class="btn ' + (opts.primary ? "primary" : "soft") + '" data-say="' + h(text) + '">' + ic("speaker") + (opts.label || "Écouter") + '</button><button type="button" class="btn ghost" data-say-slow="' + h(text) + '">' + ic("slow") + "Ralenti</button></span>";
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-say],[data-say-slow]");
+    if (!b) return;
+    var slow = b.hasAttribute("data-say-slow");
+    NE.speak(b.getAttribute(slow ? "data-say-slow" : "data-say"), { slow: slow });
+  });
+  var lastAct = Date.now();
+  ["pointerdown", "keydown"].forEach(function (ev) { document.addEventListener(ev, function () { lastAct = Date.now(); }, { passive: true }); });
+  setInterval(function () {
+    var r = currentRoute();
+    if (document.visibilityState === "visible" && Date.now() - lastAct < 60000 && /^(g-|session|lesson|placement)/.test(r)) { NE.addTime(5); tick++; if (tick % 6 === 0) NE.save(); }
+  }, 5000);
+  var tick = 0;
+
+  var recent = [];
+  function remember(id) { recent.push(id); if (recent.length > 40) recent.shift(); }
+  function fresh(list) { var f = list.filter(function (x) { return recent.indexOf(x.id) < 0; }); return f.length ? f : list; }
+
+  function diffHtml(ops) {
+    return ops.map(function (o) {
+      if (o.t === "ok") return h(o.got);
+      if (o.t === "spell") return '<span class="tok spell" title="orthographe : ' + h(o.ref) + '">' + h(o.got) + "</span>";
+      if (o.t === "sub") return '<span class="tok sub" title="attendu : ' + h(o.ref) + '">' + h(o.got) + "</span>";
+      if (o.t === "extra") return '<span class="tok extra" title="en trop">' + h(o.got) + "</span>";
+      return '<span class="tok miss" title="manquant">+' + h(o.ref) + "</span>";
+    }).join(" ");
+  }
+  function statusIcon(st) { return ic(st === "ok" ? "check" : st === "part" ? "warn" : "x"); }
+  function fbBox(st, title, inner) { return '<div class="fb ' + st + (st === "ok" ? " pop" : "") + '" role="status"><div class="fb-h">' + statusIcon(st) + title + "</div>" + inner + "</div>"; }
+  function explainList(res) {
+    var items = [];
+    if (res.score < 0.45 && !(res.rules || []).length) return '<p class="small">' + L("Ta phrase est assez éloignée de la correction : compare-la avec la phrase ci-dessus, puis écoute-la.", "Your sentence is quite far from the answer: compare it with the sentence above and listen to it.") + "</p>";
+    if (res.score < 0.45) res = { cats: {}, rules: res.rules };
+    Object.keys(res.cats || {}).forEach(function (c) { res.cats[c].slice(0, 3).forEach(function (m) { items.push('<span class="cat">' + catName(c) + "</span>" + h(m)); }); });
+    (res.rules || []).forEach(function (r) { items.push('<span class="cat">' + catName("grammaire") + "</span>" + L(h(r.fr), h(r.en)) + (RULE_LESSON[r.id] ? ' <a href="#lesson-' + RULE_LESSON[r.id] + '">Revoir la leçon</a>' : "")); });
+    return items.length ? "<ul>" + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>" : "";
+  }
+  function gameHead(key, extra) {
+    var g = GAMES[key];
+    return '<div class="gamehead">' + (ctxSession ? "" : '<a class="back" href="#games">' + ic("back") + "Jeux</a>") + '<h1 style="font-size:clamp(24px,4vw,32px);flex:1 1 auto">' + g.t + "</h1>" + (extra || "") + "</div>";
+  }
+  function lvlBadge(l) { return '<span class="badge lvl">' + h(l) + "</span>"; }
+  function bindSeg(root, attr, cb) {
+    $$("[" + attr + "]", root).forEach(function (b) { b.addEventListener("click", function () { $$("[" + attr + "]", root).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); cb(b.getAttribute(attr)); }); });
+  }
+  function seg(attr, opts, cur) { return '<div class="seg" role="group">' + opts.map(function (o) { return '<button type="button" ' + attr + '="' + o[0] + '" aria-pressed="' + (o[0] === cur) + '">' + o[1] + "</button>"; }).join("") + "</div>"; }
+  function onEnter(input, fn) { input.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); fn(); } }); }
+  function micInto(btn, input, lang) {
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      if (btn.classList.contains("rec")) { NE.stopListening(); return; }
+      btn.classList.add("rec"); var old = btn.innerHTML; btn.innerHTML = ic("stop") + "J'écoute…";
+      NE.listen({ lang: lang }).then(function (alts) { input.value = alts[0].t; input.focus(); })
+        .catch(function (e) { toast(NE.micError(e.code), 4200); })
+        .then(function () { btn.classList.remove("rec"); btn.innerHTML = old; });
+    });
+  }
+
+  /* ---------- Contexte de jeu (libre ou séance) ---------- */
+  var ctxSession = null;
+  function report(game, st, res) { if (ctxSession) ctxSession.results.push({ game: game, st: st, cats: (res && res.cats) || {}, rules: (res && res.rules) || [] }); }
+  function afterRecord(r) { if (r && r.promo) toast("Bravo ! Vous passez au niveau " + r.promo + " 🎉", 4200); }
+  function nextRow(key, again) {
+    var row = document.createElement("div"); row.className = "row"; row.style.marginTop = "6px";
+    if (ctxSession) row.innerHTML = '<button class="btn primary block" type="button" data-next>Continuer</button>';
+    else row.innerHTML = '<button class="btn primary" type="button" data-next>Exercice suivant</button><a class="btn ghost" href="#games">Changer de jeu</a>';
+    $("[data-next]", row).addEventListener("click", function () { if (ctxSession) ctxSession.advance(); else (again || function () { GAMES[key].run(view); })(); });
+    setTimeout(function () { var b = $("[data-next]", row); if (b) b.focus({ preventScroll: true }); }, 50);
+    return row;
+  }
+
+  /* ---------- Choix adaptatifs ---------- */
+  function pickSentence(filter) {
+    var due = NE.dueItems("s").map(function (id) { return NE.sentById[id]; }).filter(Boolean).filter(function (s) { return recent.indexOf(s.id) < 0 && (!filter || filter(s)); });
+    var lvlOk = function (s) { return Math.abs(NE.lvlIndex(s.lvl) - NE.lvlIndex(S().level || "A2")) <= 1; };
+    due = due.filter(lvlOk);
+    if (due.length && Math.random() < 0.6) return due[0];
+    var pool = NE.levelPool(fresh(NE.sentences.filter(function (s) { return !filter || filter(s); })));
+    return pool[0] || NE.pick(NE.sentences);
+  }
+  function pickWord(filter) {
+    var due = NE.dueItems("w").map(function (id) { return NE.wordById[id]; }).filter(Boolean).filter(function (w) { return recent.indexOf(w.id) < 0 && (!filter || filter(w)); });
+    if (due.length && Math.random() < 0.7) return due[0];
+    var pool = NE.levelPool(fresh(NE.words.filter(function (w) { return !filter || filter(w); })));
+    return pool[0] || NE.pick(NE.words);
+  }
+  function wc(s) { return s.en[0].split(/\s+/).length; }
+
+  /* ---------- Jeu 1 : traduire des phrases ---------- */
+  function gTranslate(el) {
+    var s = pickSentence(); remember(s.id);
+    var attempts = 0, custom = S().custom[s.id] || [];
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("translate", lvlBadge(s.lvl)) + '<div class="card stack" id="box"><span class="eyebrow">' + L("Traduis en anglais", "Translate into English") + '</span><p class="prompt">' + h(s.fr) + '</p><textarea class="field" id="ans" rows="2" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Écris ta phrase en anglais…" aria-label="Ta traduction en anglais"></textarea><div class="row"><button class="btn primary" id="ok">' + ic("check") + "Valider</button>" + (NE.canRecognize ? '<button class="btn soft" id="mic">' + ic("mic") + "Répondre à l'oral</button>" : "") + '<button class="btn ghost" id="skip">Je ne sais pas</button></div><div id="out" class="stack"></div></div></div>';
+    var ans = $("#ans", el), out = $("#out", el);
+    ans.focus({ preventScroll: true });
+    micInto($("#mic", el), ans);
+    onEnter(ans, check);
+    $("#ok", el).addEventListener("click", check);
+    $("#skip", el).addEventListener("click", function () { attempts = 2; finish(NE.gradeEnglish(ans.value || "", s.en.concat(custom)), true); });
+    function check() {
+      if (!ans.value.trim()) { ans.classList.remove("shake"); void ans.offsetWidth; ans.classList.add("shake"); return; }
+      var res = NE.gradeEnglish(ans.value, s.en.concat(custom)); attempts++;
+      if (res.status !== "ok" && attempts === 1) {
+        var cats = Object.keys(res.cats).map(function (c) { return catName(c) + " (" + res.cats[c].length + ")"; }).join(", ");
+        out.innerHTML = fbBox("part", L("Pas tout à fait, essaie encore", "Not quite, try again"), "<p>" + L("Indice : vérifie", "Hint: check") + " " + h(cats || catName("grammaire")) + ". " + L("La phrase commence par", "It starts with") + " « <b>" + h(res.ref.split(" ")[0]) + "</b> ».</p>" + (res.rules[0] ? "<p>" + L(h(res.rules[0].fr), h(res.rules[0].en)) + "</p>" : "") + '<div class="row"><button class="btn primary" id="retry">Réessayer</button><button class="btn ghost" id="show">Voir la correction</button></div>');
+        $("#box", el).classList.add("shake");
+        $("#retry", el).addEventListener("click", function () { out.innerHTML = ""; ans.focus(); ans.select(); });
+        $("#show", el).addEventListener("click", function () { finish(res); });
+        return;
+      }
+      finish(res);
+    }
+    function finish(res, skipped) {
+      ans.disabled = true; $("#ok", el).disabled = true; $("#skip", el).disabled = true; if ($("#mic", el)) $("#mic", el).disabled = true;
+      var st = skipped ? "ko" : res.status === "ok" && attempts > 1 ? "part" : res.status;
+      NE.grade(s.id, st === "ok" ? 2 : st === "part" ? 1 : 0);
+      afterRecord(NE.record("translate", st, s.lvl, st === "ok" ? null : res.cats, res.rules));
+      report("translate", st, res);
+      var title = res.status === "ok" ? (attempts > 1 ? L("Correct au 2e essai !", "Correct on second try!") : LBL.ok()) : LBL[st]();
+      var also = s.en.filter(function (x) { return x !== res.ref; }).slice(0, 2);
+      var ex = NE.glossFor(res.ref)[0];
+      var inner = "<dl>" + (ans.value.trim() ? "<dt>" + L("Ta réponse", "Yours") + "</dt><dd>" + (res.status === "ok" ? h(ans.value) : diffHtml(res.ops)) + "</dd>" : "") + "<dt>" + L("Correction", "Answer") + "</dt><dd><b>" + h(res.ref) + "</b></dd>" + (also.length ? "<dt>" + L("Aussi accepté", "Also OK") + "</dt><dd>" + also.map(h).join("<br>") + "</dd>" : "") + "</dl>";
+      if (res.status === "ok" && res.variantIdx > 0) inner += '<p class="small"><span class="cat">' + catName("naturel") + "</span>" + L("Ta phrase est juste. Formulation la plus courante :", "Yours is correct. Most common wording:") + " « " + h(s.en[0]) + " »</p>";
+      if (res.status !== "ok") inner += explainList(res);
+      inner += '<p class="small"><b>' + L("Le point clé", "Key point") + " :</b> " + h(s.tip) + "</p>";
+      if (ex && res.status !== "ok") inner += '<p class="small muted">' + L("Autre exemple", "Another example") + " : <i>" + h(ex.ex) + "</i> — " + h(ex.exFr) + "</p>";
+      inner += '<div class="row">' + speakBtns(res.ref) + (res.status !== "ok" && ans.value.trim() ? '<button class="btn ghost small" id="mine">Je pense que ma réponse est correcte</button>' : "") + (res.status !== "ok" && ans.value.trim() && NE.aiOn() ? '<button class="btn teal" id="askai">' + ic("sparkle") + "Demander au professeur IA</button>" : "") + '</div><div id="aiout"></div>';
+      out.innerHTML = fbBox(st, title, inner);
+      out.appendChild(nextRow("translate"));
+      NE.speak(res.ref);
+      var mine = $("#mine", el);
+      if (mine) mine.addEventListener("click", function () {
+        (S().custom[s.id] = S().custom[s.id] || []).push(ans.value.trim()); NE.grade(s.id, 2); NE.save();
+        mine.disabled = true; mine.textContent = "Ajoutée aux réponses acceptées ✓";
+      });
+      var ask = $("#askai", el);
+      if (ask) ask.addEventListener("click", function () {
+        ask.disabled = true; ask.innerHTML = ic("sparkle") + "Le professeur réfléchit…";
+        NE.ai("check_translation", { french: s.fr, answer: ans.value, references: s.en }).then(function (r) {
+          $("#aiout", el).innerHTML = fbBox(r.status === "correct" ? "ok" : r.status === "partial" ? "part" : "ko", "Avis du professeur IA", "<p>" + h(r.explanation || "") + "</p>" + (r.corrected ? "<p><b>" + h(r.corrected) + "</b></p>" : ""));
+          if (r.status === "correct") { (S().custom[s.id] = S().custom[s.id] || []).push(ans.value.trim()); NE.grade(s.id, 2); NE.save(); }
+          ask.innerHTML = ic("sparkle") + "Réponse reçue";
+        }).catch(function () { ask.disabled = false; ask.innerHTML = ic("sparkle") + "Réessayer le professeur IA"; toast("Le professeur IA ne répond pas. Vérifiez l'adresse dans Réglages."); });
+      });
+    }
+  }
+
+  /* ---------- Jeu 2 : traduire des mots ---------- */
+  function stripFr(s) { return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9' ]/g, " ").replace(/^\s*(le|la|les|l'|un|une|des|du|se|s'|de|d')\s*/, "").replace(/\s+/g, " ").trim(); }
+  function stripEn(s) { return NE.normEn(s).filter(function (t, i) { return !(i === 0 && ["to", "a", "an", "the"].indexOf(t) >= 0); }).join(" "); }
+  function gWords(el) {
+    var st0 = S().settings, dir = st0.wordDir || "en-fr", mode = st0.wordMode || "write";
+    var w = pickWord(function (x) { return x.en.length <= 22; }); remember(w.id);
+    var q = dir === "en-fr" ? w.en : w.fr.join(" / ");
+    var opts = [];
+    if (mode === "choose") {
+      var same = NE.shuffle(NE.words.filter(function (x) { return x.id !== w.id && x.pos === w.pos && Math.abs(NE.lvlIndex(x.lvl) - NE.lvlIndex(w.lvl)) <= 1; }));
+      if (same.length < 3) same = NE.shuffle(NE.words.filter(function (x) { return x.id !== w.id; }));
+      opts = NE.shuffle([w].concat(same.slice(0, 3)));
+    }
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("words", lvlBadge(w.lvl)) + '<div class="row between" style="margin-bottom:14px">' + seg("data-dir", [["en-fr", "Anglais → français"], ["fr-en", "Français → anglais"]], dir) + seg("data-mode", [["write", "Écrire"], ["choose", "Choisir"]], mode) + '</div><div class="card stack" id="box"><span class="eyebrow">' + (dir === "en-fr" ? "Que veut dire ce mot ?" : "Comment dit-on en anglais ?") + '</span><div class="row between"><p class="prompt">' + h(q) + "</p>" + (dir === "en-fr" ? speakBtns(w.en) : "") + '</div><span class="hint">' + h(w.pos) + "</span>" +
+      (mode === "write" ? '<input class="field" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (dir === "en-fr" ? "Traduction en français" : "Traduction en anglais") + '" aria-label="Ta traduction"><div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Valider</button><button class="btn ghost" id="skip">Je ne sais pas</button></div>' : '<div class="opts">' + opts.map(function (o) { return '<button class="opt" data-id="' + o.id + '">' + h(dir === "en-fr" ? o.fr.slice(0, 2).join(" / ") : o.en) + "</button>"; }).join("") + "</div>") +
+      '<div id="out" class="stack"></div></div></div>';
+    bindSeg(el, "data-dir", function (v) { S().settings.wordDir = v; NE.save(); gWords(el); });
+    bindSeg(el, "data-mode", function (v) { S().settings.wordMode = v; NE.save(); gWords(el); });
+    if (dir === "en-fr") NE.speak(w.en);
+    var done = false;
+    function finish(st, given) {
+      if (done) return; done = true;
+      NE.grade(w.id, st === "ok" ? 2 : st === "part" ? 1 : 0);
+      var cats = st === "ok" ? null : st === "part" ? { orthographe: [given] } : { vocabulaire: [w.en] };
+      afterRecord(NE.record("words", st, w.lvl, cats)); report("words", st, { cats: cats || {} });
+      var inner = "<dl><dt>Anglais</dt><dd><b>" + h(w.en) + "</b></dd><dt>Français</dt><dd>" + h(w.fr.join(", ")) + "</dd><dt>Nature</dt><dd>" + h(w.pos) + "</dd>" + (given && st !== "ok" ? "<dt>Ta réponse</dt><dd>" + h(given) + "</dd>" : "") + "</dl>" +
+        '<p><i>' + h(w.ex) + "</i><br><span class=\"muted\">" + h(w.exFr) + "</span></p>" + (w.note ? '<p class="small"><b>À savoir :</b> ' + h(w.note) + "</p>" : "") +
+        '<div class="row">' + speakBtns(w.en, { label: "Le mot" }) + '<button class="btn ghost" data-say="' + h(w.ex) + '">' + ic("speaker") + "L'exemple</button></div>";
+      $("#out", el).innerHTML = fbBox(st, st === "part" ? L("Presque : attention à l'orthographe", "Almost: watch the spelling") : LBL[st](), inner);
+      $("#out", el).appendChild(nextRow("words"));
+      if (st !== "ok") $("#box", el).classList.add("shake");
+      NE.speak(w.en);
+    }
+    if (mode === "write") {
+      var ans = $("#ans", el); ans.focus({ preventScroll: true });
+      var check = function () {
+        var v = ans.value.trim(); if (!v) return;
+        var st;
+        if (dir === "en-fr") {
+          var a = stripFr(v), alts = w.fr.map(stripFr);
+          st = alts.some(function (x) { return x === a || (" " + a + " ").indexOf(" " + x + " ") >= 0; }) ? "ok" : alts.some(function (x) { return NE.lev(x, a) <= (x.length >= 6 ? 2 : 1); }) ? "part" : "ko";
+        } else {
+          var b = stripEn(v), t = stripEn(w.en);
+          st = b === t ? "ok" : NE.lev(b, t) <= (t.length >= 6 ? 2 : 1) ? "part" : "ko";
+        }
+        ans.disabled = true; $("#ok", el).disabled = true; $("#skip", el).disabled = true; finish(st, v);
+      };
+      onEnter(ans, check); $("#ok", el).addEventListener("click", check);
+      $("#skip", el).addEventListener("click", function () { ans.disabled = true; finish("ko", ""); });
+    } else {
+      $$(".opt", el).forEach(function (b) {
+        b.addEventListener("click", function () {
+          if (done) return;
+          var good = b.getAttribute("data-id") === w.id;
+          $$(".opt", el).forEach(function (x) { x.disabled = true; if (x.getAttribute("data-id") === w.id) x.classList.add("good"); });
+          if (!good) b.classList.add("wrong");
+          finish(good ? "ok" : "ko", b.textContent);
+        });
+      });
+    }
+  }
+
+  /* ---------- Jeu 3 : associer ---------- */
+  var matchSeries = 1;
+  function gMatch(el) {
+    var n = Math.min(5 + matchSeries - 1, 8);
+    var L0 = NE.lvlIndex(S().level || "A2"), target = Math.max(0, Math.min(4, L0 + (matchSeries === 1 ? -1 : matchSeries === 2 ? 0 : 1)));
+    var pool = NE.shuffle(fresh(NE.words.filter(function (w) { return w.en.length <= 16 && Math.abs(NE.lvlIndex(w.lvl) - target) <= (matchSeries > 3 ? 1 : 0); })));
+    var used = {}, pairs = [];
+    pool.forEach(function (w) { if (pairs.length < n && !used[w.fr[0]] && !used[w.en]) { used[w.fr[0]] = used[w.en] = 1; pairs.push(w); } });
+    pairs.forEach(function (w) { remember(w.id); });
+    var left = NE.shuffle(pairs), right = NE.shuffle(pairs);
+    var timerOn = !!S().settings.timer, t0 = Date.now(), timer = null;
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("match", '<span class="badge">Série ' + matchSeries + "</span>") + '<div class="row between" style="margin-bottom:12px"><span class="hint">Touchez un mot français puis sa traduction anglaise.</span><label class="row small" style="gap:6px"><input type="checkbox" id="tm"' + (timerOn ? " checked" : "") + '> Chronomètre</label></div><div class="card stack"><div class="row between"><b class="num" id="score">0 / ' + n + '</b><span class="num muted" id="clock"></span><span class="num muted" id="errs">0 erreur</span></div><div class="mgrid"><div class="mcol">' +
+      left.map(function (w) { return '<button class="mcard" data-side="fr" data-id="' + w.id + '">' + h(w.fr[0]) + "</button>"; }).join("") + '</div><div class="mcol">' +
+      right.map(function (w) { return '<button class="mcard" data-side="en" data-id="' + w.id + '">' + h(w.en) + "</button>"; }).join("") + '</div></div><div id="out" class="stack"></div></div></div>';
+    var sel = { fr: null, en: null }, found = 0, errs = 0, missed = {};
+    function clock() { $("#clock", el) && ($("#clock", el).textContent = timerOn ? Math.floor((Date.now() - t0) / 1000) + " s" : ""); }
+    if (timerOn) timer = setInterval(clock, 500);
+    $("#tm", el).addEventListener("change", function (e) { timerOn = e.target.checked; S().settings.timer = timerOn; NE.save(); clearInterval(timer); if (timerOn) { timer = setInterval(clock, 500); } clock(); });
+    $$(".mcard", el).forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (b.classList.contains("done")) return;
+        var side = b.getAttribute("data-side");
+        if (sel[side]) sel[side].setAttribute("aria-pressed", "false");
+        sel[side] = b; b.setAttribute("aria-pressed", "true");
+        if (side === "en") NE.speak(b.textContent);
+        if (sel.fr && sel.en) {
+          var a = sel.fr, c = sel.en; sel = { fr: null, en: null };
+          if (a.getAttribute("data-id") === c.getAttribute("data-id")) {
+            [a, c].forEach(function (x) { x.classList.add("done"); x.setAttribute("aria-pressed", "false"); x.disabled = true; });
+            found++; $("#score", el).textContent = found + " / " + n;
+            NE.speak(c.textContent);
+            if (found === n) end();
+          } else {
+            errs++; missed[a.getAttribute("data-id")] = 1;
+            $("#errs", el).textContent = errs + (errs > 1 ? " erreurs" : " erreur");
+            [a, c].forEach(function (x) { x.classList.add("bad", "shake"); x.setAttribute("aria-pressed", "false"); setTimeout(function () { x.classList.remove("bad", "shake"); }, 500); });
+          }
+        }
+      });
+    });
+    function end() {
+      clearInterval(timer);
+      var secs = Math.round((Date.now() - t0) / 1000);
+      var st = errs === 0 ? "ok" : errs <= 2 ? "part" : "ko";
+      pairs.forEach(function (w) { NE.grade(w.id, missed[w.id] ? 0 : 2); });
+      afterRecord(NE.record("match", st, NE.LVLS[target], errs ? { vocabulaire: Object.keys(missed) } : null));
+      report("match", st, { cats: errs ? { vocabulaire: Object.keys(missed) } : {} });
+      var out = $("#out", el);
+      out.innerHTML = fbBox(st, errs === 0 ? L("Parfait, aucune erreur !", "Perfect, no mistakes!") : errs + " erreur" + (errs > 1 ? "s" : "") + ", " + n + " paires trouvées", "<p>Temps : <b class=\"num\">" + secs + " s</b>." + (Object.keys(missed).length ? " À revoir : " + Object.keys(missed).map(function (id) { var w = NE.wordById[id]; return "<b>" + h(w.en) + "</b> (" + h(w.fr[0]) + ")"; }).join(", ") + "." : "") + "</p>");
+      if (!ctxSession) {
+        var row = document.createElement("div"); row.className = "row";
+        row.innerHTML = '<button class="btn primary" id="nx">Série suivante (plus difficile)</button><button class="btn ghost" id="rp">Rejouer cette difficulté</button>';
+        out.appendChild(row);
+        $("#nx", el).addEventListener("click", function () { matchSeries++; gMatch(el); });
+        $("#rp", el).addEventListener("click", function () { gMatch(el); });
+      } else out.appendChild(nextRow("match"));
+    }
+  }
+
+  /* ---------- Jeu 4 : prononciation ---------- */
+  function gSpeak(el) {
+    var mode = S().settings.speakMode || "words", item;
+    if (mode === "words") {
+      if (Math.random() < 0.5) { var p = NE.pick(fresh(NE.pron)); var w0 = NE.words.filter(function (w) { return w.en.toLowerCase() === p.w; })[0]; item = { id: p.id, text: p.w, ipa: p.ipa, syl: p.syl, tip: p.tip, fr: w0 ? w0.fr.join(", ") : "" }; }
+      else { var w = pickWord(function (x) { return !/\s/.test(x.en) && x.en.length > 3; }); item = { id: w.id, text: w.en, fr: w.fr.join(", "), lvl: w.lvl }; var pp = NE.pron.filter(function (p2) { return p2.w === w.en.toLowerCase(); })[0]; if (pp) { item.ipa = pp.ipa; item.syl = pp.syl; item.tip = pp.tip; } }
+    } else {
+      var s = pickSentence(function (x) { return wc(x) <= 7; }); item = { id: s.id, text: s.en[0], fr: s.fr, lvl: s.lvl };
+    }
+    remember(item.id);
+    var tries = 0, done = false;
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("speak", item.lvl ? lvlBadge(item.lvl) : "") + '<div class="row" style="margin-bottom:14px">' + seg("data-sm", [["words", "Mots difficiles"], ["phrases", "Phrases courtes"]], mode) + '</div><div class="card stack" id="box"><span class="eyebrow" style="text-align:center">Écoutez, puis répétez à voix haute</span><p class="' + (mode === "words" ? "bigword" : "prompt") + '" style="text-align:center">' + h(item.text) + "</p>" + (item.ipa ? '<p class="ipa">' + h(item.ipa) + "</p>" : "") + (item.syl ? '<p class="syl">' + h(item.syl) + "</p>" : "") + (item.fr ? '<p class="hint" style="text-align:center">' + h(item.fr) + "</p>" : "") +
+      '<div class="row" style="justify-content:center">' + speakBtns(item.text, { primary: false }) + "</div>" +
+      (NE.canRecognize ? '<button class="btn primary block" id="mic" style="min-height:58px;font-size:17px">' + ic("mic") + "Appuyez et répétez</button>" : '<div class="heard small"><b>Reconnaissance vocale indisponible ici.</b> ' + (NE.canRecord ? "Enregistrez-vous, puis comparez avec le modèle." : "Répétez à voix haute après le modèle, puis évaluez-vous.") + "</div>" + (NE.canRecord ? '<button class="btn primary block" id="recb">' + ic("mic") + "M'enregistrer (4 s)</button><div id=\"play\"></div>" : "") + '<div class="row"><button class="btn soft" id="selfok">C\'était bien</button><button class="btn ghost" id="selfko">À retravailler</button></div>') +
+      '<div id="out" class="stack"></div><p class="hint">La reconnaissance vocale vérifie que la machine comprend le mot prononcé. Elle ne mesure pas précisément votre accent.</p></div></div>';
+    bindSeg(el, "data-sm", function (v) { S().settings.speakMode = v; NE.save(); gSpeak(el); });
+    setTimeout(function () { NE.speak(item.text); }, 250);
+    function finish(st, heard) {
+      if (done) return; done = true;
+      if (item.id[0] === "w") NE.grade(item.id, st === "ok" ? 2 : st === "part" ? 1 : 0);
+      var cats = st === "ok" ? null : { prononciation: [item.text] };
+      afterRecord(NE.record("speak", st, item.lvl || S().level, cats)); report("speak", st, { cats: cats || {} });
+      $("#out", el).innerHTML = fbBox(st, st === "ok" ? (tries > 1 ? "Réussi après " + tries + " essais !" : L("Parfaitement reconnu !", "Clearly recognised!")) : st === "part" ? "Vous y êtes presque" : "On le retravaillera", (heard ? '<p class="heard">J\'ai compris : « ' + h(heard) + " »</p>" : "") + (item.tip ? "<p class=\"small\">" + h(item.tip) + "</p>" : ""));
+      $("#out", el).appendChild(nextRow("speak"));
+      $$("#mic,#recb,#selfok,#selfko", el).forEach(function (b) { b.disabled = true; });
+    }
+    var mic = $("#mic", el);
+    if (mic) mic.addEventListener("click", function () {
+      if (mic.classList.contains("rec")) { NE.stopListening(); return; }
+      mic.classList.add("rec"); mic.innerHTML = ic("stop") + "J'écoute… parlez maintenant";
+      NE.listen({ timeout: 6000 }).then(function (alts) {
+        tries++;
+        var m = NE.matchSpoken(alts, item.text);
+        if (m.ok) finish(tries === 1 ? "ok" : "part", m.heard);
+        else {
+          $("#box", el).classList.remove("shake"); void el.offsetWidth; $("#box", el).classList.add("shake");
+          $("#out", el).innerHTML = fbBox("ko", "Pas encore reconnu (essai " + tries + ")", '<p class="heard">J\'ai compris : « ' + h(m.heard) + " »</p><p class=\"small\">" + (item.syl ? "Découpez : <b>" + h(item.syl) + "</b> (la syllabe en majuscules porte l'accent). " : "") + (item.tip ? h(item.tip) + " " : "") + "Réécoutez au ralenti, puis réessayez.</p>" + (tries >= 3 ? '<button class="btn ghost" id="pass">Passer ce mot</button>' : ""));
+          var pass = $("#pass", el); if (pass) pass.addEventListener("click", function () { finish("ko", m.heard); });
+          NE.speak(item.text, { slow: true });
+        }
+      }).catch(function (e) { $("#out", el).innerHTML = fbBox("part", "Micro", "<p>" + h(NE.micError(e.code)) + "</p>"); })
+        .then(function () { mic.classList.remove("rec"); mic.innerHTML = ic("mic") + "Appuyez et répétez"; });
+    });
+    var recb = $("#recb", el);
+    if (recb) recb.addEventListener("click", function () {
+      recb.classList.add("rec"); recb.disabled = true; recb.innerHTML = ic("mic") + "Enregistrement…";
+      NE.record5s(4).then(function (url) {
+        $("#play", el).innerHTML = '<p class="small"><b>Votre voix :</b></p><audio controls src="' + url + '" style="width:100%"></audio>';
+      }).catch(function () { toast("Micro refusé ou indisponible."); }).then(function () { recb.classList.remove("rec"); recb.disabled = false; recb.innerHTML = ic("mic") + "M'enregistrer à nouveau"; });
+    });
+    if ($("#selfok", el)) { $("#selfok", el).addEventListener("click", function () { tries = 1; finish("ok"); }); $("#selfko", el).addEventListener("click", function () { finish("ko"); }); }
+  }
+
+  /* ---------- Jeu 5 : dictée ---------- */
+  var DICT = { courtes: function (s) { return wc(s) <= 6; }, quotidien: function (s) { return (s.topic === "quotidien" || s.topic === "voyage") && wc(s) >= 6 && wc(s) <= 10; }, longues: function (s) { return wc(s) >= 10; }, pro: function (s) { return s.topic === "pro" || s.topic === "finance"; } };
+  function gDictation(el) {
+    var lv = S().settings.dictLevel || "courtes";
+    var s = NE.pick(NE.levelPool(fresh(NE.sentences.filter(DICT[lv]))).slice(0, 6)); remember(s.id);
+    var text = s.en[0], plays = 0;
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("dictation", lvlBadge(s.lvl)) + '<div class="row" style="margin-bottom:14px">' + seg("data-dl", [["courtes", "Phrases courtes"], ["quotidien", "Quotidien"], ["longues", "Phrases longues"], ["pro", "Anglais pro"]], lv) + '</div><div class="card stack" id="box"><span class="eyebrow">Écoutez et écrivez ce que vous entendez</span><div class="row"><button class="btn primary" id="pl" style="min-height:56px">' + ic("play") + 'Écouter la phrase</button><button class="btn ghost" id="sl">' + ic("slow") + 'Ralenti</button><span class="hint num" id="pc"></span></div><textarea class="field" id="ans" rows="2" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Écrivez la phrase en anglais…" aria-label="Votre transcription"></textarea><div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Valider</button></div><div id="out" class="stack"></div></div></div>';
+    bindSeg(el, "data-dl", function (v) { S().settings.dictLevel = v; NE.save(); gDictation(el); });
+    var play = function (slow) { plays++; $("#pc", el).textContent = plays + " écoute" + (plays > 1 ? "s" : ""); NE.speak(text, { slow: slow }); };
+    $("#pl", el).addEventListener("click", function () { play(false); $("#ans", el).focus({ preventScroll: true }); });
+    $("#sl", el).addEventListener("click", function () { play(true); });
+    var ans = $("#ans", el);
+    onEnter(ans, check); $("#ok", el).addEventListener("click", check);
+    function check() {
+      if (!ans.value.trim()) { ans.classList.remove("shake"); void ans.offsetWidth; ans.classList.add("shake"); return; }
+      ans.disabled = true; $("#ok", el).disabled = true;
+      var res = NE.gradeEnglish(ans.value, [text], { rules: false });
+      var miss = res.ops.filter(function (o) { return o.t === "miss"; }).map(function (o) { return o.ref; });
+      var extra = res.ops.filter(function (o) { return o.t === "extra"; }).map(function (o) { return o.got; });
+      var wrong = res.ops.filter(function (o) { return o.t === "spell" || o.t === "sub"; }).map(function (o) { return o.got + " → " + o.ref; });
+      var st = res.status;
+      var cats = st === "ok" ? null : { comprehension: miss.concat(wrong) };
+      afterRecord(NE.record("dictation", st, s.lvl, cats)); report("dictation", st, { cats: cats || {} });
+      var small = miss.filter(function (x) { return ["a", "an", "the", "to", "of", "have", "has", "is", "are", "will", "would", "do", "does", "did", "been"].indexOf(x) >= 0; });
+      var inner = "<dl><dt>Phrase</dt><dd><b>" + h(text) + "</b></dd><dt>Vous</dt><dd>" + (st === "ok" ? h(ans.value) : diffHtml(res.ops)) + "</dd><dt>Traduction</dt><dd>" + h(s.fr) + "</dd></dl>";
+      var li = [];
+      if (miss.length) li.push("<b>Oubliés :</b> " + h(miss.join(", ")));
+      if (extra.length) li.push("<b>Ajoutés :</b> " + h(extra.join(", ")));
+      if (wrong.length) li.push("<b>Mal orthographiés ou mal entendus :</b> " + h(wrong.join(" ; ")));
+      if (small.length) li.push("Les petits mots (" + h(small.join(", ")) + ") sont souvent « avalés » à l'oral : réécoutez au ralenti en vous concentrant sur eux.");
+      if (res.score < 0.45) li = ["Votre phrase est très différente de celle entendue : réécoutez-la au ralenti, mot par mot."];
+      if (li.length) inner += "<ul>" + li.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>";
+      inner += '<p class="small"><b>Le point clé :</b> ' + h(s.tip) + '</p><div class="row">' + speakBtns(text, { label: "Réécouter" }) + "</div>";
+      $("#out", el).innerHTML = fbBox(st, LBL[st](), inner);
+      $("#out", el).appendChild(nextRow("dictation"));
+      if (st !== "ok") $("#box", el).classList.add("shake");
+    }
+  }
+
+  /* ---------- Jeu 6 : écouter et traduire en français ---------- */
+  function gListen(el) {
+    var s = pickSentence(function (x) { return wc(x) >= 4; }); remember(s.id);
+    var text = s.en[0];
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("listen", lvlBadge(s.lvl)) + '<div class="card stack" id="box"><span class="eyebrow">Écoutez la phrase anglaise, puis traduisez-la en français</span><div class="row"><button class="btn primary" id="pl" style="min-height:56px">' + ic("play") + 'Écouter</button><button class="btn ghost" data-say-slow="' + h(text) + '">' + ic("slow") + 'Ralenti</button></div><textarea class="field" id="ans" rows="2" autocomplete="off" placeholder="Votre traduction en français…" aria-label="Votre traduction en français"></textarea><div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Valider</button><button class="btn ghost" id="skip">Je n\'ai pas compris</button></div><div id="out" class="stack"></div></div></div>';
+    $("#pl", el).addEventListener("click", function () { NE.speak(text); $("#ans", el).focus({ preventScroll: true }); });
+    var ans = $("#ans", el);
+    onEnter(ans, function () { check(); }); $("#ok", el).addEventListener("click", function () { check(); });
+    $("#skip", el).addEventListener("click", function () { check(true); });
+    function check(skip) {
+      if (!skip && !ans.value.trim()) return;
+      ans.disabled = true; $("#ok", el).disabled = true; $("#skip", el).disabled = true;
+      var r = skip ? { status: "ko", missing: [] } : NE.gradeFrench(ans.value, s.fr);
+      show(r.status, r);
+      if (!skip && r.status !== "ok" && NE.aiOn()) {
+        $("#aiout", el).innerHTML = '<p class="hint">Le professeur IA vérifie le sens…</p>';
+        NE.ai("check_meaning", { english: text, answer: ans.value, reference: s.fr }).then(function (a) {
+          $("#aiout", el).innerHTML = fbBox(a.status === "correct" ? "ok" : a.status === "partial" ? "part" : "ko", "Avis du professeur IA", "<p>" + h(a.explanation || "") + "</p>");
+        }).catch(function () { $("#aiout", el).innerHTML = ""; });
+      }
+    }
+    function show(st, r) {
+      var cats = st === "ok" ? null : { comprehension: [text] };
+      afterRecord(NE.record("listen", st, s.lvl, cats)); report("listen", st, { cats: cats || {} });
+      var gl = NE.glossFor(text);
+      var inner = "<dl><dt>Anglais</dt><dd><b>" + h(text) + "</b></dd><dt>Référence</dt><dd>" + h(s.fr) + "</dd>" + (ans.value.trim() ? "<dt>Vous</dt><dd>" + h(ans.value) + "</dd>" : "") + "</dl>";
+      if (st === "ok" && r.score < 1) inner += '<p class="small">Votre traduction utilise d\'autres mots, mais le sens est bon.</p>';
+      if (r.negMismatch) inner += '<p class="small"><b>Attention au sens :</b> la phrase est ' + (/\bnot\b|n't|never/.test(text) ? "négative" : "affirmative") + ".</p>";
+      if (gl.length) inner += '<p class="small"><b>Expressions importantes :</b> ' + gl.map(function (w) { return "<b>" + h(w.en) + "</b> = " + h(w.fr[0]); }).join(" · ") + "</p>";
+      inner += '<p class="small"><b>Structure :</b> ' + h(s.tip) + '</p><div class="row">' + speakBtns(text, { label: "Réécouter" }) + (st !== "ok" && ans.value.trim() ? '<button class="btn ghost small" id="mine">Ma traduction est juste</button>' : "") + '</div><div id="aiout"></div>';
+      $("#out", el).innerHTML = fbBox(st, st === "ok" ? "Sens bien compris !" : st === "part" ? "Sens en partie compris" : "Sens à revoir", inner);
+      $("#out", el).appendChild(nextRow("listen"));
+      var mine = $("#mine", el);
+      if (mine) mine.addEventListener("click", function () { var g = S().stats.listen; if (g) { g[st]--; g.ok++; } NE.save(); mine.disabled = true; mine.textContent = "Noté comme correct ✓"; });
+    }
+  }
+
+  /* ---------- Jeu 7 : remettre dans l'ordre ---------- */
+  var ORD = { facile: function (s) { return wc(s) >= 3 && wc(s) <= 6; }, moyen: function (s) { return wc(s) >= 7 && wc(s) <= 9; }, difficile: function (s) { return wc(s) >= 10; } };
+  function gOrder(el) {
+    var lv = S().settings.orderLevel || "facile";
+    var s = NE.pick(NE.levelPool(fresh(NE.sentences.filter(ORD[lv]))).slice(0, 6)); remember(s.id);
+    var target = s.en[0].replace(/[.,!?;:]/g, "").split(/\s+/);
+    var display = target.map(function (t, i) { return i === 0 && t !== "I" && !/^[A-Z]{2,}/.test(t) && !/^(Geneva|London|Paris|Zurich|New|York|Friday|Monday|English|Marie|March)$/.test(t) ? t.toLowerCase() : t; });
+    var bank = NE.shuffle(display.map(function (t, i) { return { t: t, i: i }; }));
+    if (bank.map(function (x) { return x.i; }).join() === display.map(function (_, i) { return i; }).join() && bank.length > 1) bank.reverse();
+    var line = [], hints = 0, tries = 0;
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("order", lvlBadge(s.lvl)) + '<div class="row" style="margin-bottom:14px">' + seg("data-ol", [["facile", "Facile"], ["moyen", "Moyen"], ["difficile", "Difficile"]], lv) + '</div><div class="card stack" id="box"><span class="eyebrow">Remettez les mots dans l\'ordre</span><p class="muted">' + h(s.fr) + '</p><div class="answerline" id="line" aria-label="Votre phrase"></div><div class="chips" id="bank"></div><div class="row"><button class="btn primary" id="ok" disabled>' + ic("check") + 'Valider</button><button class="btn ghost" id="hint">' + ic("bulb") + 'Indice</button><button class="btn ghost" id="clr">Effacer</button></div><div id="out" class="stack"></div></div></div>';
+    bindSeg(el, "data-ol", function (v) { S().settings.orderLevel = v; NE.save(); gOrder(el); });
+    function draw() {
+      $("#line", el).innerHTML = line.map(function (x, k) { return '<button class="wchip" data-k="' + k + '">' + h(x.t) + "</button>"; }).join("");
+      $("#bank", el).innerHTML = bank.map(function (x, k) { return '<button class="wchip" data-b="' + k + '">' + h(x.t) + "</button>"; }).join("");
+      $("#ok", el).disabled = bank.length > 0;
+      $$("[data-k]", el).forEach(function (b) { b.addEventListener("click", function () { bank.push(line.splice(+b.getAttribute("data-k"), 1)[0]); draw(); }); });
+      $$("[data-b]", el).forEach(function (b) { b.addEventListener("click", function () { line.push(bank.splice(+b.getAttribute("data-b"), 1)[0]); draw(); }); });
+    }
+    draw();
+    $("#clr", el).addEventListener("click", function () { bank = bank.concat(line); line = []; draw(); });
+    $("#hint", el).addEventListener("click", function () {
+      var k = 0; while (k < line.length && line[k].t.toLowerCase() === display[k].toLowerCase()) k++;
+      bank = bank.concat(line.splice(k)); var j = -1;
+      bank.forEach(function (x, i) { if (j < 0 && x.t.toLowerCase() === display[k].toLowerCase()) j = i; });
+      if (j >= 0) { line.push(bank.splice(j, 1)[0]); hints++; } draw();
+    });
+    $("#ok", el).addEventListener("click", function () {
+      var got = line.map(function (x) { return x.t; }).join(" ");
+      var gotN = NE.normEn(got).join(" ");
+      var good = s.en.some(function (v) { return NE.normEn(v).join(" ") === gotN; });
+      tries++;
+      if (!good && tries === 1) {
+        var k = 0; while (k < line.length && line[k].t.toLowerCase() === display[k].toLowerCase()) k++;
+        $("#out", el).innerHTML = fbBox("part", "Pas encore", "<p>" + (k ? "Les <b>" + k + "</b> premiers mots sont bien placés. " : "Le début n'est pas encore bon. ") + "Rappel : en anglais, l'ordre de base est <b>sujet + verbe + complément</b>, et les indications de temps se placent souvent en fin de phrase.</p><button class=\"btn primary\" id=\"again\">Corriger ma phrase</button>");
+        $("#box", el).classList.add("shake");
+        $("#again", el).addEventListener("click", function () { $("#out", el).innerHTML = ""; });
+        return;
+      }
+      var st = good ? (hints === 0 && tries === 1 ? "ok" : "part") : "ko";
+      var cats = good ? null : { ordre: [s.en[0]] };
+      afterRecord(NE.record("order", st, s.lvl, cats)); report("order", st, { cats: cats || {} });
+      $$("#ok,#hint,#clr", el).forEach(function (b) { b.disabled = true; });
+      $$(".wchip", el).forEach(function (b) { b.disabled = true; });
+      $("#out", el).innerHTML = fbBox(st, good ? (st === "ok" ? LBL.ok() : "Correct" + (hints ? " (avec " + hints + " indice" + (hints > 1 ? "s" : "") + ")" : " au 2e essai")) : LBL.ko(), "<dl><dt>Phrase</dt><dd><b>" + h(s.en[0]) + "</b></dd>" + (good ? "" : "<dt>Vous</dt><dd>" + h(got) + "</dd>") + "</dl><p class=\"small\"><b>Le point clé :</b> " + h(s.tip) + '</p><div class="row">' + speakBtns(s.en[0]) + "</div>");
+      $("#out", el).appendChild(nextRow("order"));
+      NE.speak(s.en[0]);
+    });
+  }
+
+  /* ---------- Jeu 8 : conversations ---------- */
+  function gChat(el) {
+    var mode = S().settings.chatMode || "fr";
+    var list = NE.dialogues.slice().sort(function (a, b) { return NE.lvlIndex(a.lvl) - NE.lvlIndex(b.lvl); });
+    el.innerHTML = '<div class="ex-wrap" style="max-width:860px">' + gameHead("chat") + '<div class="row between" style="margin-bottom:16px"><span class="hint">Le professeur parle, vous répondez à l\'oral ou à l\'écrit. Il vous laisse finir avant de corriger.</span>' + seg("data-cm", [["fr", "Avec aide en français"], ["en", "Tout en anglais"]], mode) + '</div><div class="games">' +
+      (NE.aiOn() ? '<a class="gcard" href="#" data-free style="border-color:var(--teal)"><span class="gi" style="background:var(--teal-soft);color:var(--teal)">' + ic("sparkle") + "</span><b>Conversation libre</b><span>Discutez de ce que vous voulez avec le professeur IA.</span></a>" : "") +
+      list.map(function (d) { var r = S().stats["chat-" + d.id]; return '<a class="gcard" href="#" data-d="' + d.id + '"><span class="gi">' + ic("chat") + "</span><b>" + h(d.t) + "</b><span>" + d.turns.length + " échanges · " + lvlBadge(d.lvl) + "</span>" + (r ? '<span class="rate">Fait ' + r.n + " fois</span>" : "") + "</a>"; }).join("") + "</div></div>";
+    bindSeg(el, "data-cm", function (v) { S().settings.chatMode = v; NE.save(); });
+    $$("[data-d]", el).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); runDialogue(el, NE.dialogues.filter(function (d) { return d.id === a.getAttribute("data-d"); })[0]); }); });
+    var fr = $("[data-free]", el); if (fr) fr.addEventListener("click", function (e) { e.preventDefault(); runFreeChat(el); });
+  }
+  function chatShell(el, title, lvl) {
+    el.innerHTML = '<div class="ex-wrap">' + '<div class="gamehead">' + (ctxSession ? "" : '<a class="back" href="#g-chat">' + ic("back") + "Situations</a>") + '<h1 style="font-size:clamp(22px,4vw,30px);flex:1">' + h(title) + "</h1>" + (lvl ? lvlBadge(lvl) : "") + '</div><div class="card stack"><div class="chat" id="chat" aria-live="polite"></div><div id="inp" class="stack"><textarea class="field" id="ans" rows="2" placeholder="Votre réponse en anglais…" aria-label="Votre réponse"></textarea><div class="row"><button class="btn primary" id="send">Envoyer</button>' + (NE.canRecognize ? '<button class="btn soft" id="mic">' + ic("mic") + "Parler</button>" : "") + '<span class="hint" id="st"></span></div></div></div></div>';
+    var chat = $("#chat", el);
+    return {
+      chat: chat,
+      add: function (cls, html) { var d = document.createElement("div"); d.className = "bub " + cls; d.innerHTML = html; chat.appendChild(d); chat.scrollTop = chat.scrollHeight; return d; }
+    };
+  }
+  function runDialogue(el, d) {
+    var mode = S().settings.chatMode || "fr", i = 0, retry = 0, okTurns = 0, corrections = 0;
+    var ui = chatShell(el, d.t, d.lvl), ans = $("#ans", el);
+    micInto($("#mic", el), ans);
+    function teacher(text, tr) {
+      ui.add("t", h(text) + ' <button type="button" data-say="' + h(text) + '" aria-label="Réécouter">' + ic("speaker") + "</button>" + (mode === "fr" && tr ? '<span class="tr">' + h(tr) + "</span>" : ""));
+      NE.speak(text);
+    }
+    function ask() { var t = d.turns[i]; retry = 0; teacher(t[0], t[1]); $("#st", el).textContent = "Échange " + (i + 1) + " / " + d.turns.length; ans.focus({ preventScroll: true }); }
+    function send() {
+      var v = ans.value.trim(); if (!v) return; ans.value = "";
+      ui.add("u", h(v));
+      var t = d.turns[i], joined = " " + NE.normEn(v).join(" ") + " ";
+      var kws = t[2].split("/").map(function (k) { return NE.normEn(k).join(" "); }).filter(Boolean);
+      var relevant = kws.some(function (k) { return joined.indexOf(" " + k + " ") >= 0; }) || NE.normEn(v).length >= 6;
+      var rules = NE.checkRules(v);
+      if (!relevant && retry === 0) {
+        retry++;
+        var again = "Sorry, I'm not sure I understood. Could you say that again?";
+        ui.add("t", h(again) + (mode === "fr" ? '<span class="tr">Je n\'ai pas bien compris. Piste : ' + h(t[4]) + "</span>" : '<span class="tr">Hint: ' + h(t[4]) + "</span>"));
+        NE.speak(again); return;
+      }
+      var st = rules.length ? "part" : relevant ? "ok" : "part";
+      if (st === "ok") okTurns++; else corrections++;
+      afterRecord(NE.record("chat", st, d.lvl, rules.length ? { grammaire: rules.map(function (r) { return r.id; }) } : null, rules));
+      var c = rules.length ? "<b>" + (mode === "fr" ? "Petite correction" : "Quick correction") + " :</b> " + rules.map(function (r) { return mode === "fr" ? h(r.fr) : h(r.en); }).join(" ") + "<br>" : "";
+      c += "<b>" + (mode === "fr" ? (rules.length ? "Plus naturel" : "Une autre façon de dire") : rules.length ? "More natural" : "Another way to say it") + " :</b> « " + h(t[3]) + " » " + '<button type="button" data-say="' + h(t[3]) + '" aria-label="Écouter">' + ic("speaker") + "</button>" + (NE.canRecognize && rules.length ? ' <button type="button" class="rep">' + ic("mic") + " Répéter</button>" : "");
+      var cb = ui.add("c", c);
+      var rep = $(".rep", cb);
+      if (rep) rep.addEventListener("click", function () {
+        rep.disabled = true; NE.speak(t[3]).then(function () {
+          return NE.listen({ timeout: 8000 });
+        }).then(function (alts) {
+          var m = NE.matchSpoken(alts, t[3]);
+          ui.add("c", m.sc >= 0.75 ? "✓ Bien répété !" : "J'ai compris : « " + h(m.heard) + " ». Réécoutez et réessayez.");
+        }).catch(function (e) { e && e.code && toast(NE.micError(e.code)); }).then(function () { rep.disabled = false; });
+      });
+      i++;
+      setTimeout(function () {
+        if (i < d.turns.length) ask();
+        else {
+          var fin = "That was great! Thanks for the chat.";
+          ui.add("t", h(fin)); NE.speak(fin);
+          var sc = S().stats["chat-" + d.id] || (S().stats["chat-" + d.id] = { n: 0 }); sc.n++; NE.save();
+          var tot = d.turns.length, stt = corrections === 0 ? "ok" : corrections <= Math.ceil(tot / 2) ? "part" : "ko";
+          report("chat", stt, {});
+          $("#inp", el).innerHTML = fbBox(stt, "Conversation terminée", "<p>" + okTurns + " réponse" + (okTurns > 1 ? "s" : "") + " sans correction sur " + tot + ". " + (corrections ? "Relisez les corrections en orange, puis rejouez la situation." : "Excellent travail !") + "</p>");
+          var row = document.createElement("div"); row.className = "row";
+          if (ctxSession) row.appendChild(nextRow("chat"));
+          else { row.innerHTML = '<button class="btn primary" id="again">Rejouer</button><a class="btn ghost" href="#g-chat">Autre situation</a>'; }
+          $("#inp", el).appendChild(row);
+          var ag = $("#again", el); if (ag) ag.addEventListener("click", function () { runDialogue(el, d); });
+        }
+      }, 700);
+    }
+    $("#send", el).addEventListener("click", send); onEnter(ans, send);
+    ask();
+  }
+  function runFreeChat(el) {
+    var ui = chatShell(el, "Conversation libre", null), ans = $("#ans", el), hist = [];
+    micInto($("#mic", el), ans);
+    var hello = "Hi! I'm your English teacher. What would you like to talk about today?";
+    ui.add("t", h(hello)); NE.speak(hello); hist.push({ role: "assistant", content: hello });
+    function send() {
+      var v = ans.value.trim(); if (!v) return; ans.value = ""; ui.add("u", h(v)); hist.push({ role: "user", content: v });
+      $("#st", el).textContent = "Le professeur réfléchit…";
+      NE.ai("chat", { history: hist.slice(-12), explain: S().settings.chatMode || "fr" }).then(function (r) {
+        $("#st", el).textContent = "";
+        if (r.correction) ui.add("c", "<b>Correction :</b> " + h(r.correction) + (r.explanation ? "<br>" + h(r.explanation) : ""));
+        ui.add("t", h(r.reply || "…") + ' <button type="button" data-say="' + h(r.reply || "") + '">' + ic("speaker") + "</button>");
+        NE.speak(r.reply || ""); hist.push({ role: "assistant", content: r.reply || "" });
+        afterRecord(NE.record("chat", r.correction ? "part" : "ok", S().level, null));
+      }).catch(function () { $("#st", el).textContent = ""; toast("Le professeur IA ne répond pas. Vérifiez l'adresse dans Réglages."); });
+    }
+    $("#send", el).addEventListener("click", send); onEnter(ans, send);
+  }
+
+  var GAMES = {
+    translate: { t: "Traduire des phrases", d: "Du français vers l'anglais, avec correction détaillée.", i: "translate", run: gTranslate },
+    words: { t: "Traduire des mots", d: "Vocabulaire dans les deux sens, avec exemples.", i: "book", run: gWords },
+    match: { t: "Associer les mots", d: "Reliez les paires français–anglais, séries croissantes.", i: "match", run: gMatch },
+    speak: { t: "Prononcer", d: "Écoutez, répétez au micro, recommencez jusqu'à réussir.", i: "mic", run: gSpeak },
+    dictation: { t: "Dictée", d: "Écoutez une phrase et écrivez-la.", i: "pen", run: gDictation },
+    listen: { t: "Écouter et traduire", d: "Comprendre l'oral et traduire en français.", i: "headphones", run: gListen },
+    order: { t: "Remettre dans l'ordre", d: "Construisez la phrase avec les mots mélangés.", i: "order", run: gOrder },
+    chat: { t: "Conversations", d: "10 situations avec un professeur virtuel.", i: "chat", run: gChat }
+  };
+
+  /* ---------- Séance du jour ---------- */
+  function buildSession() {
+    var goal = S().goal, q = ["words", "words", "match", "translate", "order", "translate", "dictation", "words", "listen", "speak", "translate"];
+    if (goal === "pro") q.splice(5, 0, "translate");
+    if (goal === "voyage" || goal === "quotidien") q.splice(7, 0, "listen");
+    return q;
+  }
+  function runSession() {
+    var q = buildSession(), k = 0;
+    ctxSession = { results: [], q: q, advance: function () { k++; step(); } };
+    function step() {
+      if (k >= q.length) return summary();
+      view.innerHTML = '<div class="ex-wrap"><div class="sessbar"><a class="back" href="#home" id="quit">' + ic("x") + 'Quitter</a><div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + q.length + '" aria-valuenow="' + k + '"><i style="width:' + Math.round(k / q.length * 100) + '%"></i></div><b class="num small">' + (k + 1) + "/" + q.length + '</b></div><div id="sv"></div></div>';
+      GAMES[q[k]].run($("#sv"));
+      window.scrollTo(0, 0);
+    }
+    step();
+    function summary() {
+      var r = ctxSession.results; ctxSession = null;
+      var ok = r.filter(function (x) { return x.st === "ok"; }).length, part = r.filter(function (x) { return x.st === "part"; }).length;
+      var byGame = {}, cats = {}, rules = {};
+      r.forEach(function (x) { var g = byGame[x.game] || (byGame[x.game] = { n: 0, s: 0 }); g.n++; g.s += x.st === "ok" ? 1 : x.st === "part" ? 0.5 : 0; Object.keys(x.cats).forEach(function (c) { cats[c] = (cats[c] || 0) + 1; }); x.rules.forEach(function (ru) { rules[ru.id] = ru; }); });
+      var strong = Object.keys(byGame).filter(function (g) { return byGame[g].s / byGame[g].n >= 0.8; }).map(function (g) { return GAMES[g].t; });
+      var weak = Object.keys(byGame).sort(function (a, b) { return byGame[a].s / byGame[a].n - byGame[b].s / byGame[b].n; }).filter(function (g) { return byGame[g].s / byGame[g].n < 0.8; });
+      var topCats = Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; });
+      var lessons = Object.keys(rules).map(function (id) { return RULE_LESSON[id]; }).filter(Boolean);
+      var sum = { date: Date.now(), ok: ok, part: part, n: r.length, strong: strong, weak: weak.map(function (g) { return GAMES[g].t; }), weakKeys: weak, cats: topCats, lessons: lessons };
+      S().lastSummary = sum; S().sessions++; NE.save(); drawNav();
+      var xp = 0; r.forEach(function (x) { xp += x.st === "ok" ? 10 : x.st === "part" ? 5 : 1; });
+      view.innerHTML = '<div class="ex-wrap stack"><div class="card today"><span class="eyebrow" style="color:#fff;opacity:.85">Séance terminée</span><h1>' + (ok >= r.length * 0.8 ? "Superbe séance !" : ok >= r.length / 2 ? "Belle progression !" : "Chaque séance compte.") + '</h1><div class="meta num"><span><b>' + ok + "</b> réussis</span><span><b>" + part + "</b> presque</span><span><b>+" + xp + "</b> points</span><span><b>" + NE.streak() + "</b> jour" + (NE.streak() > 1 ? "s" : "") + " d'affilée</span></div></div>" +
+        '<div class="grid2"><div class="card stack"><h3>Points forts</h3><p>' + (strong.length ? h(strong.join(", ")) : "Pas encore de point fort net : c'est normal au début, la régularité fait la différence.") + '</p></div><div class="card stack"><h3>Difficultés</h3><p>' + (topCats.length ? topCats.map(function (c) { return "<b>" + catName(c) + "</b> (" + cats[c] + ")"; }).join(", ") : "Aucune difficulté marquée.") + "</p>" + (Object.keys(rules).length ? "<ul class=\"small\" style=\"margin:0;padding-left:18px\">" + Object.keys(rules).map(function (id) { return "<li>" + h(rules[id].fr) + "</li>"; }).join("") + "</ul>" : "") + "</div></div>" +
+        '<div class="card stack"><h3>Recommandé pour la prochaine séance</h3><div class="row">' + (weak.slice(0, 2).map(function (g) { return '<a class="btn soft" href="#g-' + g + '">' + ic(GAMES[g].i) + h(GAMES[g].t) + "</a>"; }).join("")) + lessons.slice(0, 2).map(function (l) { var g = NE.grammar.filter(function (x) { return x.id === l; })[0]; return g ? '<a class="btn teal" href="#lesson-' + l + '">' + ic("cap") + "Leçon : " + h(g.t) + "</a>" : ""; }).join("") + (!weak.length && !lessons.length ? '<a class="btn soft" href="#g-chat">' + ic("chat") + "Une conversation pour pratiquer à l'oral</a>" : "") + '</div></div><div class="row"><a class="btn primary" href="#home">Retour à l\'accueil</a><a class="btn ghost" href="#progress">Voir ma progression</a></div></div>';
+    }
+  }
+
+  /* ---------- Test de niveau ---------- */
+  function placement() {
+    var items = NE.placement.map(function (p) { return { lvl: p[0], q: p[1], good: p[2], opts: NE.shuffle(p.slice(2)) }; });
+    function listenItem(lvl) {
+      var c = NE.shuffle(NE.sentences.filter(function (s) { return s.lvl === lvl && wc(s) >= 5; }));
+      return { lvl: lvl, listen: c[0].en[0], q: "Écoutez la phrase. Que signifie-t-elle ?", good: c[0].fr, opts: NE.shuffle([c[0].fr, c[1].fr, c[2].fr]) };
+    }
+    items.splice(6, 0, listenItem("A2")); items.splice(15, 0, listenItem("B2"));
+    var k = 0, score = {};
+    function q() {
+      if (k >= items.length) return result();
+      var it = items[k];
+      view.innerHTML = '<div class="ex-wrap"><div class="sessbar"><a class="back" href="#welcome">' + ic("x") + 'Quitter</a><div class="pbar"><i style="width:' + Math.round(k / items.length * 100) + '%"></i></div><b class="num small">' + (k + 1) + "/" + items.length + '</b></div><div class="card stack"><span class="eyebrow">Test de niveau</span>' + (it.listen ? '<button class="btn primary" data-say="' + h(it.listen) + '">' + ic("play") + "Écouter</button>" : "") + '<p class="prompt">' + h(it.q) + '</p><div class="opts">' + it.opts.map(function (o) { return '<button class="opt">' + h(o) + "</button>"; }).join("") + '</div><button class="btn ghost" id="dk">Je ne sais pas</button></div></div>';
+      if (it.listen) setTimeout(function () { NE.speak(it.listen); }, 300);
+      function go(ok) { var s = score[it.lvl] || (score[it.lvl] = { ok: 0, n: 0 }); s.n++; if (ok) s.ok++; k++; setTimeout(q, ok === null ? 0 : 450); }
+      $$(".opt").forEach(function (b) { b.addEventListener("click", function () { var ok = b.textContent === it.good; b.classList.add(ok ? "good" : "wrong"); $$(".opt").forEach(function (x) { x.disabled = true; }); go(ok); }); });
+      $("#dk").addEventListener("click", function () { go(false); });
+    }
+    function result() {
+      var lvl = "C1";
+      for (var i = 0; i < NE.LVLS.length; i++) { var s = score[NE.LVLS[i]] || { ok: 0, n: 1 }; if (s.ok / s.n < 0.6) { lvl = NE.LVLS[i]; break; } }
+      S().level = lvl; S().placement = { date: Date.now(), score: score }; NE.save();
+      var desc = { A1: "Vous démarrez : on construit les bases solides (présent, vocabulaire essentiel).", A2: "Vous comprenez des phrases simples : on travaille les temps du passé et les échanges courants.", B1: "Vous êtes autonome au quotidien : on vise la fluidité, les conditionnels et les phrasal verbs.", B2: "Bon niveau : on affine l'anglais professionnel, les nuances et les expressions naturelles.", C1: "Niveau avancé : on travaille le style, les tournures soutenues et le vocabulaire précis." }[lvl];
+      view.innerHTML = '<div class="ex-wrap stack"><div class="card today"><span class="eyebrow" style="color:#fff;opacity:.85">Résultat du test</span><h1>Votre niveau de travail : ' + lvl + '</h1><p>' + desc + '</p><div class="meta num">' + NE.LVLS.map(function (l) { var s = score[l]; return s ? "<span>" + l + " : <b>" + s.ok + "/" + s.n + "</b></span>" : ""; }).join("") + "</div></div>" + goalPicker() + "</div>";
+      bindGoal();
+    }
+    q();
+  }
+  function goalPicker() {
+    var G = [["quotidien", "Parler au quotidien", "Conversations, sorties, vie courante"], ["pro", "Progresser au travail", "E-mails, réunions, finance, entretiens"], ["voyage", "Voyager", "Hôtel, restaurant, transports"], ["general", "Anglais général", "Un peu de tout, équilibré"]];
+    return '<div class="card stack"><h2>Quel est votre objectif ?</h2><div class="grid2">' + G.map(function (g) { return '<button class="opt" data-goal="' + g[0] + '"' + (S().goal === g[0] ? ' style="border-color:var(--brand)"' : "") + "><b>" + g[1] + '</b><br><span class="hint">' + g[2] + "</span></button>"; }).join("") + "</div></div>";
+  }
+  function bindGoal() { $$("[data-goal]").forEach(function (b) { b.addEventListener("click", function () { S().goal = b.getAttribute("data-goal"); NE.save(); toast("Objectif enregistré"); location.hash = "#home"; }); }); }
+
+  function welcome() {
+    view.innerHTML = '<div class="ex-wrap stack"><div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">Bienvenue sur NaoEnglish</span><h1>Votre professeur d\'anglais, tous les jours, 15 minutes.</h1><p>Un test de 10 minutes pour connaître votre niveau, puis un parcours qui s\'adapte à vos erreurs : vocabulaire, traduction, écoute, prononciation au micro et conversations.</p><div class="row"><a class="btn primary" href="#placement">' + ic("play") + 'Commencer le test de niveau</a></div></div><div class="card stack"><h3>Ou choisissez directement votre niveau</h3><div class="row">' + NE.LVLS.map(function (l) { return '<button class="btn soft" data-lv="' + l + '">' + l + "</button>"; }).join("") + '</div><p class="hint">A1 débutant · A2 élémentaire · B1 intermédiaire · B2 intermédiaire avancé · C1 avancé</p></div></div>';
+    $$("[data-lv]").forEach(function (b) { b.addEventListener("click", function () { S().level = b.getAttribute("data-lv"); NE.save(); view.innerHTML = '<div class="ex-wrap stack">' + goalPicker() + "</div>"; bindGoal(); }); });
+  }
+
+  /* ---------- Accueil / tableau de bord ---------- */
+  function home() {
+    var s = S(), t = NE.totals(), wk = NE.week(), mx = Math.max.apply(null, wk.map(function (d) { return d.xp; }).concat([20]));
+    var dueW = NE.dueItems("w").length + NE.dueItems("s").length;
+    var rate = Math.round(NE.recentRate(s.level) * 100);
+    var todayXp = (s.days[NE.today()] || { xp: 0 }).xp;
+    var ls = s.lastSummary;
+    view.innerHTML = '<div class="stack"><div class="hero"><div class="card today"><div class="row between" style="align-items:flex-start"><div class="stack" style="gap:8px"><span class="eyebrow" style="color:#fff;opacity:.85">' + greet() + '</span><h1>Séance du jour</h1><p style="opacity:.92">' + (dueW ? dueW + " élément" + (dueW > 1 ? "s" : "") + " à réviser, puis de nouveaux mots et phrases." : "Nouveaux mots, phrases, écoute et prononciation.") + ' Environ 12 minutes.</p></div><div class="ring" style="--p:' + Math.min(100, Math.round(todayXp / 100 * 100)) + '" title="Objectif du jour : 100 points"><b class="num">' + todayXp + '</b></div></div><div class="row"><a class="btn primary" href="#session">' + ic("play") + 'Commencer</a><a class="btn ghost" href="#games" style="color:#fff;border-color:rgba(255,255,255,.5)">Mode libre</a></div><div class="meta num"><span>Niveau <b>' + h(s.level) + "</b>" + (rate ? " · " + rate + " % de réussite récente" : "") + '</span><span>Objectif : <b>' + goalName(s.goal) + "</b></span></div></div>" +
+      '<div class="tiles"><div class="tile"><b class="num">' + t.words + '</b><span>mots appris</span></div><div class="tile"><b class="num">' + t.sents + '</b><span>phrases maîtrisées</span></div><div class="tile"><b class="num">' + NE.streak() + '</b><span>jours d\'affilée</span></div><div class="tile"><b class="num">' + t.min + '</b><span>minutes d\'apprentissage</span></div></div></div>' +
+      '<div class="grid2"><div class="card"><div class="row between"><h3>Ma semaine</h3><span class="hint num">' + wk.reduce(function (a, d) { return a + d.xp; }, 0) + ' points</span></div><div class="week">' + wk.map(function (d) { return "<div><em class=\"num\">" + (d.xp || "") + '</em><i class="' + (d.xp ? "on" : "") + '" style="height:' + Math.max(4, Math.round(d.xp / mx * 110)) + 'px"></i><span>' + h(d.label) + "</span></div>"; }).join("") + "</div></div>" +
+      '<div class="card stack"><h3>Votre professeur conseille</h3>' + (ls ? "<p>Dernière séance : <b>" + ls.ok + "/" + ls.n + "</b> réussis." + (ls.cats.length ? " À travailler : " + ls.cats.slice(0, 2).map(catName).join(", ") + "." : "") + '</p><div class="row">' + (ls.weakKeys || []).slice(0, 2).map(function (g) { return '<a class="btn soft" href="#g-' + g + '">' + ic(GAMES[g].i) + h(GAMES[g].t) + "</a>"; }).join("") + (ls.lessons || []).slice(0, 1).map(function (l) { return '<a class="btn teal" href="#lesson-' + l + '">' + ic("cap") + "Leçon</a>"; }).join("") + "</div>" : "<p>Faites votre première séance : le professeur repérera vos points forts et vos difficultés.</p>") + (dueW ? '<p class="small muted">' + dueW + " mot" + (dueW > 1 ? "s" : "") + " ou phrase" + (dueW > 1 ? "s" : "") + " à revoir aujourd'hui (révision espacée).</p>" : "") + "</div></div>" +
+      '<div class="sec-h"><h2>Les jeux</h2><a href="#games" class="small">Tout voir</a></div>' + gamesGrid() + "</div>";
+  }
+  function greet() { var H = new Date().getHours(); return H < 12 ? "Good morning" : H < 18 ? "Good afternoon" : "Good evening"; }
+  function goalName(g) { return { quotidien: "parler au quotidien", pro: "anglais professionnel", voyage: "voyager", general: "anglais général" }[g] || "à définir"; }
+  function gamesGrid() {
+    return '<div class="games">' + Object.keys(GAMES).map(function (k) {
+      var g = GAMES[k], st = S().stats[k], n = st ? st.ok + st.part + st.ko : 0;
+      return '<a class="gcard" href="#g-' + k + '"><span class="gi">' + ic(g.i) + "</span><b>" + g.t + "</b><span>" + g.d + "</span>" + (n ? '<span class="rate num">' + Math.round((st.ok + st.part / 2) / n * 100) + " % de réussite · " + n + " exercices</span>" : "") + "</a>";
+    }).join("") + "</div>";
+  }
+  function games() { view.innerHTML = '<div class="stack"><h1>Mode libre</h1><p class="muted">Choisissez directement le jeu à pratiquer. Le contenu s\'adapte à votre niveau (' + h(S().level) + ") et à vos erreurs.</p>" + gamesGrid() + "</div>"; }
+
+  /* ---------- Parcours et leçons ---------- */
+  function path() {
+    var s = S(), cur = NE.lvlIndex(s.level);
+    var info = { A1: "Bases, vocabulaire essentiel, phrases simples", A2: "Conversations courantes, grammaire fondamentale", B1: "Autonomie, phrases plus complexes", B2: "Anglais professionnel, fluidité, expressions naturelles", C1: "Vocabulaire avancé, contenus complexes, style" };
+    view.innerHTML = '<div class="stack"><div class="row between"><h1>Mon parcours</h1><div class="row"><a class="btn soft" href="#placement">Refaire le test</a><button class="btn ghost" id="goal">Objectif : ' + goalName(s.goal) + '</button></div></div><div class="levels">' + NE.LVLS.map(function (l, i) {
+      var ws = NE.words.filter(function (w) { return w.lvl === l; }), known = ws.filter(function (w) { return NE.isKnown(w.id); }).length;
+      var gs = NE.grammar.filter(function (g) { return g.lvl === l; });
+      return '<div class="lv card ' + (i === cur ? "cur" : i < cur ? "done" : "") + '"><div class="dot">' + l + '</div><div class="stack" style="gap:10px"><div class="row between"><b>' + info[l] + "</b>" + (i === cur ? '<span class="badge lvl">Niveau actuel</span>' : "") + '</div><div class="hbar"><span class="small muted">Vocabulaire</span><span class="t"><i style="width:' + Math.round(known / ws.length * 100) + '%"></i></span><b class="num small">' + known + "/" + ws.length + '</b></div><div class="row">' + gs.map(function (g) { var st = s.stats["lesson-" + g.id]; return '<a class="btn ' + (st && st.ok ? "teal" : "soft") + '" href="#lesson-' + g.id + '">' + ic("cap") + h(g.t) + (st && st.ok ? " ✓" : "") + "</a>"; }).join("") + "</div>" + (i !== cur ? '<button class="btn ghost small" data-set="' + l + '" style="justify-self:start">Travailler au niveau ' + l + "</button>" : "") + "</div></div>";
+    }).join("") + "</div></div>";
+    $$("[data-set]").forEach(function (b) { b.addEventListener("click", function () { S().level = b.getAttribute("data-set"); NE.save(); toast("Niveau de travail : " + S().level); path(); }); });
+    $("#goal").addEventListener("click", function () { view.innerHTML = '<div class="ex-wrap stack">' + goalPicker() + "</div>"; bindGoal(); });
+  }
+  function lesson(id) {
+    var g = NE.grammar.filter(function (x) { return x.id === id; })[0];
+    if (!g) { location.hash = "#path"; return; }
+    var k = 0, good = 0;
+    view.innerHTML = '<div class="ex-wrap stack"><a class="back" href="#path">' + ic("back") + 'Parcours</a><div class="card stack lesson"><div class="row between"><h1 style="font-size:clamp(24px,4vw,32px)">' + h(g.t) + "</h1>" + lvlBadge(g.lvl) + "</div><p>" + h(g.fr) + "</p><ul>" + g.ex.map(function (e) { return "<li><i>" + h(e) + '</i> <button class="btn ghost" style="min-height:36px;padding:4px 10px" data-say="' + h(e) + '" aria-label="Écouter">' + ic("speaker") + "</button></li>"; }).join("") + '</ul></div><div class="card stack" id="qz"></div></div>';
+    function qn() {
+      if (k >= g.q.length) {
+        var st = good === g.q.length ? "ok" : good >= 2 ? "part" : "ko";
+        var ls = S().stats["lesson-" + g.id] || (S().stats["lesson-" + g.id] = { ok: 0, part: 0, ko: 0 }); ls[st]++;
+        afterRecord(NE.record("grammar", st, g.lvl, st === "ok" ? null : { grammaire: [g.t] }));
+        $("#qz").innerHTML = fbBox(st, good + " / " + g.q.length + " bonnes réponses", "<p>" + (st === "ok" ? "Leçon validée." : "Relisez l'explication et refaites l'exercice.") + '</p><div class="row"><button class="btn primary" id="rd">Refaire</button><a class="btn ghost" href="#path">Autres leçons</a><a class="btn soft" href="#g-translate">Pratiquer en traduction</a></div>');
+        $("#rd").addEventListener("click", function () { k = 0; good = 0; qn(); });
+        return;
+      }
+      var it = g.q[k], opts = NE.shuffle(it.slice(1));
+      $("#qz").innerHTML = '<span class="eyebrow">Exercice ' + (k + 1) + "/" + g.q.length + '</span><p class="prompt" style="font-size:24px">' + h(it[0]) + '</p><div class="opts">' + opts.map(function (o) { return '<button class="opt">' + h(o) + "</button>"; }).join("") + "</div><div id=\"qo\"></div>";
+      $$("#qz .opt").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var ok = b.textContent === it[1]; if (ok) good++;
+          $$("#qz .opt").forEach(function (x) { x.disabled = true; if (x.textContent === it[1]) x.classList.add("good"); });
+          if (!ok) b.classList.add("wrong");
+          var full = it[0].replace("___", it[1]);
+          $("#qo").innerHTML = '<div class="row" style="margin-top:6px">' + speakBtns(full) + '<button class="btn primary" id="nq">Suivant</button></div>';
+          NE.speak(full);
+          $("#nq").addEventListener("click", function () { k++; qn(); });
+        });
+      });
+    }
+    qn();
+  }
+
+  /* ---------- Progression ---------- */
+  function progress() {
+    var s = S(), t = NE.totals(), wk = NE.week(), mx = Math.max.apply(null, wk.map(function (d) { return d.min; }).concat([10]));
+    var due = NE.dueItems("w").map(function (id) { return NE.wordById[id]; }).filter(Boolean);
+    var hard = Object.keys(s.srs).filter(function (id) { return id[0] === "w" && s.srs[id].ko > 0; }).sort(function (a, b) { return s.srs[b].ko - s.srs[a].ko; }).slice(0, 12).map(function (id) { return NE.wordById[id]; }).filter(Boolean);
+    var rev = due.concat(hard.filter(function (w) { return due.indexOf(w) < 0; })).slice(0, 14);
+    var cats = Object.keys(s.errors).sort(function (a, b) { return s.errors[b] - s.errors[a]; });
+    var maxC = Math.max.apply(null, cats.map(function (c) { return s.errors[c]; }).concat([1]));
+    var rl = Object.keys(s.ruleHits).sort(function (a, b) { return s.ruleHits[b].n - s.ruleHits[a].n; }).slice(0, 5);
+    view.innerHTML = '<div class="stack"><h1>Ma progression</h1><div class="grid3"><div class="tile"><b>' + h(s.level || "–") + '</b><span>niveau actuel</span></div><div class="tile"><b class="num">' + t.words + '</b><span>mots appris</span></div><div class="tile"><b class="num">' + t.sents + '</b><span>phrases maîtrisées</span></div><div class="tile"><b class="num">' + NE.streak() + '</b><span>jours consécutifs</span></div><div class="tile"><b class="num">' + t.min + '</b><span>minutes au total</span></div><div class="tile"><b class="num">' + t.xp + '</b><span>points</span></div></div>' +
+      '<div class="grid2"><div class="card stack"><h3>Réussite par type d\'exercice</h3>' + Object.keys(GAMES).concat(["grammar"]).map(function (k) { var st = s.stats[k]; var n = st ? st.ok + st.part + st.ko : 0; var p = n ? Math.round((st.ok + st.part / 2) / n * 100) : 0; return '<div class="hbar"><span class="small">' + (GAMES[k] ? GAMES[k].t : "Leçons de grammaire") + '</span><span class="t"><i style="width:' + p + '%"></i></span><b class="num small">' + (n ? p + " %" : "–") + "</b></div>"; }).join("") + "</div>" +
+      '<div class="card stack"><h3>Progression de la semaine</h3><div class="week">' + wk.map(function (d) { return "<div><em class=\"num\">" + (d.min ? d.min + " min" : "") + '</em><i class="' + (d.min ? "on" : "") + '" style="height:' + Math.max(4, Math.round(d.min / mx * 110)) + 'px"></i><span>' + h(d.label) + "</span></div>"; }).join("") + '</div><p class="hint num">' + wk.reduce(function (a, d) { return a + d.xp; }, 0) + " points cette semaine</p></div></div>" +
+      '<div class="grid2"><div class="card stack"><h3>Mes erreurs les plus fréquentes</h3>' + (cats.length ? cats.map(function (c) { return '<div class="hbar"><span class="small">' + catName(c) + '</span><span class="t"><i style="width:' + Math.round(s.errors[c] / maxC * 100) + '%;background:var(--brand)"></i></span><b class="num small">' + s.errors[c] + "</b></div>"; }).join("") : '<p class="muted">Pas encore d\'erreurs enregistrées.</p>') + (rl.length ? '<ul class="small" style="margin:0;padding-left:18px;display:grid;gap:6px">' + rl.map(function (id) { return "<li><b>×" + s.ruleHits[id].n + "</b> " + h(s.ruleHits[id].fr) + (RULE_LESSON[id] ? ' <a href="#lesson-' + RULE_LESSON[id] + '">Leçon</a>' : "") + "</li>"; }).join("") + "</ul>" : "") + "</div>" +
+      '<div class="card stack"><div class="row between"><h3>Mots à réviser</h3>' + (rev.length ? '<a class="btn soft" href="#g-words">Réviser</a>' : "") + "</div>" + (rev.length ? '<table class="list">' + rev.map(function (w) { return "<tr><td><b>" + h(w.en) + '</b> <span class="muted">' + h(w.fr[0]) + '</span></td><td><button class="btn ghost" style="min-height:36px;padding:4px 10px" data-say="' + h(w.en) + '" aria-label="Écouter ' + h(w.en) + '">' + ic("speaker") + "</button></td></tr>"; }).join("") + "</table>" : '<p class="muted">Rien à réviser pour l\'instant.</p>') + "</div></div></div>";
+  }
+
+  /* ---------- Réglages ---------- */
+  function settings() {
+    var st = S().settings;
+    view.innerHTML = '<div class="ex-wrap stack"><h1>Réglages</h1>' +
+      '<div class="card stack"><h3>Voix et audio</h3><div class="row">' + seg("data-acc", [["en-GB", "Anglais britannique"], ["en-US", "Anglais américain"]], st.accent) + '</div><label class="stack" style="gap:6px"><span class="small muted">Vitesse de lecture : <b id="rv" class="num">' + st.rate + '</b></span><input type="range" id="rate" min="0.6" max="1.2" step="0.05" value="' + st.rate + '"></label><div class="row">' + speakBtns("Hello! This is how I sound. Let's practise together.", { label: "Tester la voix" }) + '</div><p class="hint" id="vinfo"></p></div>' +
+      '<div class="card stack"><h3>Explications</h3>' + seg("data-exp", [["auto", "Selon mon niveau"], ["fr", "Français"], ["both", "Les deux"], ["en", "Anglais"]], st.explain) + '<p class="hint">« Selon mon niveau » : français jusqu\'au B1, bilingue en B2, anglais en C1.</p></div>' +
+      '<div class="card stack"><h3>Apparence</h3>' + seg("data-th", [["auto", "Automatique"], ["light", "Clair"], ["dark", "Sombre"]], st.theme) + "</div>" +
+      '<div class="card stack"><h3>Professeur IA (optionnel)</h3><p class="small">Sans configuration, l\'application corrige avec son propre moteur (réponses acceptées, règles de grammaire, comparaison mot à mot). Pour accepter toutes les formulations libres et discuter librement, reliez un petit serveur qui garde votre clé API secrète (voir le fichier <b>server/README.md</b>).</p><input class="field" id="ai" placeholder="https://naoenglish-prof.votre-compte.workers.dev" value="' + h(st.aiUrl || "") + '" aria-label="Adresse du serveur du professeur IA"><div class="row"><button class="btn soft" id="aisave">Enregistrer</button><button class="btn ghost" id="aitest">Tester la connexion</button><span class="hint" id="aist"></span></div></div>' +
+      '<div class="card stack"><h3>Mes données</h3><p class="small">Votre progression est enregistrée sur cet appareil uniquement. Copiez-la pour la transférer sur un autre appareil.</p><div class="row"><button class="btn soft" id="exp">Copier ma progression</button><button class="btn ghost" id="imp">Coller une progression</button><button class="btn ghost" id="rst" style="color:var(--ko)">Tout réinitialiser</button></div><div id="dataout"></div></div>' +
+      '<div class="card stack"><h3>Compatibilité de cet appareil</h3><ul class="small" style="margin:0;padding-left:18px"><li>Synthèse vocale : <b>' + (NE.canSpeak ? "oui" : "non") + "</b></li><li>Reconnaissance vocale : <b>" + (NE.canRecognize ? "oui" : "non (solution de repli : enregistrement et auto-évaluation)") + "</b></li><li>Enregistrement audio : <b>" + (NE.canRecord ? "oui" : "non") + "</b></li></ul></div></div>";
+    var v = NE.voiceFor(st.accent); $("#vinfo").textContent = v ? "Voix utilisée : " + v.name : "Les voix se chargent… (si rien ne change, votre appareil utilisera sa voix anglaise par défaut)";
+    bindSeg(view, "data-acc", function (x) { st.accent = x; NE.save(); var vv = NE.voiceFor(x); $("#vinfo").textContent = vv ? "Voix utilisée : " + vv.name : ""; });
+    bindSeg(view, "data-exp", function (x) { st.explain = x; NE.save(); });
+    bindSeg(view, "data-th", function (x) { st.theme = x; NE.save(); applyTheme(); });
+    $("#rate").addEventListener("input", function (e) { st.rate = +e.target.value; $("#rv").textContent = st.rate; NE.save(); });
+    $("#aisave").addEventListener("click", function () { st.aiUrl = $("#ai").value.trim(); NE.save(); toast(st.aiUrl ? "Adresse enregistrée" : "Professeur IA désactivé"); });
+    $("#aitest").addEventListener("click", function () {
+      st.aiUrl = $("#ai").value.trim(); NE.save(); $("#aist").textContent = "Test…";
+      NE.ai("ping", {}).then(function (r) { $("#aist").textContent = r && r.ok ? "Connecté ✓" : "Réponse inattendue"; }).catch(function (e) { $("#aist").textContent = "Échec : " + (e.message || "pas de réponse"); });
+    });
+    $("#exp").addEventListener("click", function () {
+      var txt = NE.exportData();
+      $("#dataout").innerHTML = '<textarea class="field" rows="4" readonly>' + h(txt) + "</textarea>";
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast("Progression copiée"); }, function () { toast("Sélectionnez le texte et copiez-le"); });
+    });
+    $("#imp").addEventListener("click", function () {
+      $("#dataout").innerHTML = '<textarea class="field" rows="4" id="impt" placeholder="Collez ici le texte copié depuis l\'autre appareil"></textarea><button class="btn primary" id="impgo">Importer</button>';
+      $("#impgo").addEventListener("click", function () { try { NE.importData($("#impt").value); toast("Progression importée"); location.hash = "#home"; } catch (e) { toast("Texte invalide"); } });
+    });
+    $("#rst").addEventListener("click", function () {
+      $("#dataout").innerHTML = '<div class="fb ko"><p>Effacer toute la progression de cet appareil ?</p><div class="row"><button class="btn primary" id="rsty" style="background:var(--ko);border-color:var(--ko)">Oui, tout effacer</button><button class="btn ghost" id="rstn">Annuler</button></div></div>';
+      $("#rstn").addEventListener("click", function () { $("#dataout").innerHTML = ""; });
+      $("#rsty").addEventListener("click", function () { NE.reset(); applyTheme(); location.hash = "#welcome"; });
+    });
+  }
+
+  /* ---------- Navigation ---------- */
+  var NAV = [["home", "Accueil", "home"], ["session", "Séance", "play"], ["games", "Jeux", "grid"], ["path", "Parcours", "path"], ["progress", "Progrès", "chart"]];
+  function drawNav() {
+    var r = currentRoute(), act = r.indexOf("g-") === 0 ? "games" : r.indexOf("lesson") === 0 ? "path" : r;
+    $("#nav").innerHTML = NAV.concat([["settings", "Réglages", "gear"]]).map(function (n) { return '<a href="#' + n[0] + '"' + (act === n[0] ? ' aria-current="page"' : "") + ">" + ic(n[2]) + n[1] + "</a>"; }).join("");
+    $("#tabs").innerHTML = NAV.map(function (n) { return '<a href="#' + n[0] + '"' + (act === n[0] ? ' aria-current="page"' : "") + ">" + ic(n[2]) + n[1] + "</a>"; }).join("");
+    var stk = NE.streak();
+    $("#top-streak").innerHTML = ic("flame") + stk;
+    $("#top-streak").title = stk + " jour(s) d'affilée";
+    $("#top-set").innerHTML = ic("gear");
+    $("#side-foot").innerHTML = S().level ? '<span class="chipstat num">' + ic("flame") + stk + " j</span><br><br>Niveau " + h(S().level) : "";
+  }
+  function currentRoute() { return (location.hash || "#home").slice(1) || "home"; }
+  function applyTheme() {
+    var t = S().settings.theme, dark = t === "dark" || (t === "auto" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  }
+  if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener && matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+  function route() {
+    try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
+    NE.stopListening();
+    var r = currentRoute();
+    if (r !== "session") ctxSession = null;
+    if (!S().level && ["placement", "settings", "welcome"].indexOf(r) < 0) r = "welcome";
+    if (S().level && !S().goal && r === "home") { view.innerHTML = '<div class="ex-wrap stack">' + goalPicker() + "</div>"; bindGoal(); drawNav(); return; }
+    drawNav();
+    if (r === "home") home();
+    else if (r === "welcome") welcome();
+    else if (r === "placement") placement();
+    else if (r === "session") runSession();
+    else if (r === "games") games();
+    else if (r === "path") path();
+    else if (r === "progress") progress();
+    else if (r === "settings") settings();
+    else if (r.indexOf("lesson-") === 0) lesson(r.slice(7));
+    else if (r.indexOf("g-") === 0 && GAMES[r.slice(2)]) { matchSeries = 1; GAMES[r.slice(2)].run(view); }
+    else home();
+    window.scrollTo(0, 0);
+    view.focus({ preventScroll: true });
+  }
+  window.addEventListener("hashchange", route);
+  applyTheme();
+  route();
+  window.NEApp = { GAMES: GAMES, route: route };
+})();

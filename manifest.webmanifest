@@ -1,0 +1,15 @@
+{
+  "name": "NaoEnglish",
+  "short_name": "NaoEnglish",
+  "description": "Apprendre l'anglais du niveau A1 au C1 avec un professeur virtuel",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf6f1",
+  "theme_color": "#b8448c",
+  "lang": "fr",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
