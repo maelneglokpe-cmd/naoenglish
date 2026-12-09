@@ -221,10 +221,10 @@
   /* ---------- Stockage ---------- */
   var KEY = "naoenglish-v1";
   function blank() {
-    return { v: 1, created: Date.now(), level: null, goal: null, placement: null, srs: {}, stats: {}, errors: {}, ruleHits: {}, days: {}, recent: [], custom: {}, settings: { accent: "en-GB", rate: 0.95, explain: "auto", theme: "auto", timer: false, aiUrl: "" }, sessions: 0, lastSummary: null };
+    return { v: 1, created: Date.now(), level: null, goal: null, placement: null, srs: {}, stats: {}, errors: {}, ruleHits: {}, days: {}, recent: [], custom: {}, settings: { accent: "en-GB", rate: 0.95, explain: "auto", theme: "light", timer: false, aiUrl: "" }, sessions: 0, lastSummary: null };
   }
   NE.load = function () {
-    try { var raw = localStorage.getItem(KEY); if (raw) { var s = JSON.parse(raw); var b = blank(); for (var k in b) if (s[k] === undefined) s[k] = b[k]; for (var k2 in b.settings) if (s.settings[k2] === undefined) s.settings[k2] = b.settings[k2]; return s; } } catch (e) {}
+    try { var raw = localStorage.getItem(KEY); if (raw) { var s = JSON.parse(raw); var b = blank(); for (var k in b) if (s[k] === undefined) s[k] = b[k]; for (var k2 in b.settings) if (s.settings[k2] === undefined) s.settings[k2] = b.settings[k2]; if (!s.settings.themeV2) { s.settings.theme = "light"; s.settings.themeV2 = true; } return s; } } catch (e) {}
     return blank();
   };
   NE.state = NE.load();
