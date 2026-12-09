@@ -9,6 +9,10 @@
 
   /* ---------- Icônes ---------- */
   var P = {
+    send: "M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z",
+    sun: "M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4",
+    briefcase: "M3 7h18v13H3zM8 7V4h8v3M3 13h18",
+    globe: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2c3 3 4 6.5 4 10s-1 7-4 10M12 2c-3 3-4 6.5-4 10s1 7 4 10",
     home: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
     play: "M7 4.5v15l12-7.5z",
     grid: "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z",
@@ -967,8 +971,18 @@
 
 
   /* ---------- Naomie, professeure IA (24 h/24) ---------- */
-  var TOPICS = ["Ta journée", "Ton travail", "Tes projets", "Un film ou une série", "Ta ville", "Les voyages", "L'actualité", "Tes objectifs en anglais", "La cuisine", "Le sport"];
-  var ROLES = ["Entretien d'embauche pour un poste commercial", "Commander au restaurant", "Consultation chez le médecin", "Réunion d'équipe : présenter un projet", "Négocier un prix avec un client", "Faire connaissance à une soirée", "Réserver un hôtel par téléphone", "Expliquer un contrat d'assurance à un client", "Se plaindre d'un produit au service client", "Demander une augmentation à son chef"];
+  var TOPIC_GROUPS = [
+    { t: "Au quotidien", i: "sun", c: "amber", items: ["Ta journée", "Ta ville", "La cuisine", "Le sport"] },
+    { t: "Travail et ambitions", i: "briefcase", c: "brand", items: ["Ton travail", "Tes projets", "Tes objectifs en anglais", "Un défi au travail"] },
+    { t: "Culture et monde", i: "globe", c: "teal", items: ["Un film ou une série", "Les voyages", "L'actualité", "La musique"] }
+  ];
+  var TOPICS = TOPIC_GROUPS.reduce(function (a, g) { return a.concat(g.items); }, []);
+  var ROLE_GROUPS = [
+    { t: "Au travail", i: "briefcase", c: "brand", items: ["Entretien d'embauche pour un poste commercial", "Réunion d'équipe : présenter un projet", "Négocier un prix avec un client", "Expliquer un contrat d'assurance à un client", "Demander une augmentation à son chef"] },
+    { t: "Vie quotidienne", i: "sun", c: "amber", items: ["Commander au restaurant", "Consultation chez le médecin", "Réserver un hôtel par téléphone", "Se plaindre d'un produit au service client", "Faire connaissance à une soirée"] }
+  ];
+  var ROLES = ROLE_GROUPS.reduce(function (a, g) { return a.concat(g.items); }, []);
+  var TMODES = [["free", "chat", "Discussion libre", "Parlez de ce que vous voulez"], ["roleplay", "cap", "Jeu de rôle", "Entraînez-vous à une situation réelle"], ["text", "pen", "Corriger mon texte", "E-mail, message, paragraphe…"]];
   function tutorState() { return S().tutor || (S().tutor = { mode: "free", scenario: "", explain: "fr", history: [], items: [] }); }
   function tutor() {
     var el = view, ts = tutorState();
@@ -977,19 +991,39 @@
       el.innerHTML = '<div class="ex-wrap stack">' + head + '<div class="card stack"><h3>Naomie n\'est pas disponible dans cette version</h3><p>Elle fonctionne de deux façons :</p><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:6px"><li><b>Dans Claude</b> : ouvrez NaoEnglish depuis Claude (lien de votre version Claude, sur ordinateur ou dans l\'application Claude du téléphone). Naomie y fonctionne sans aucune configuration.</li><li><b>Sur le site publié</b> : reliez votre propre serveur avec une clé API (Réglages → Naomie, guide dans server/README.md).</li></ul><p class="hint">Si vous êtes déjà dans Claude, patientez quelques secondes : Naomie se connecte.</p><a class="btn soft" href="#settings">Ouvrir les réglages</a></div></div>';
       return;
     }
-    el.innerHTML = '<div class="ex-wrap stack" style="max-width:860px">' + head +
-      '<div class="card stack"><div class="row between">' + seg("data-tm", [["free", "Discussion libre"], ["roleplay", "Jeu de rôle"], ["text", "Corriger mon texte"]], ts.mode) + seg("data-te", [["fr", "Explications en français"], ["en", "En anglais"]], ts.explain) + '</div><div id="tsc"></div></div>' +
-      '<div class="card stack"><div class="chat" id="chat" aria-live="polite" style="max-height:min(60vh,600px)"></div><textarea class="field" id="ans" rows="3" placeholder="' + (ts.mode === "text" ? "Collez ou écrivez votre texte en anglais…" : "Écrivez en anglais… (Entrée pour envoyer)") + '" aria-label="Votre message"></textarea><div class="row"><button class="btn primary" id="send">Envoyer</button>' + (NE.canRecognize ? '<button class="btn soft" id="mic">' + ic("mic") + "Parler</button>" : "") + '<span class="hint" id="st"></span></div><div class="row"><button class="btn teal" id="bilan">' + ic("chart") + 'Bilan honnête de la conversation</button><button class="btn ghost" id="reset">' + ic("refresh") + 'Nouvelle conversation</button></div><div id="bout" class="stack"></div></div>' +
-      '<p class="hint">' + (NE.aiSource() === "claude" ? "Naomie utilise Claude, depuis votre compte Claude." : "Naomie passe par votre serveur configuré dans les réglages.") + " Il peut se tromper : en cas de doute, demandez-lui de justifier sa correction.</p></div>";
+    if (ts.mode === "roleplay" && ROLES.indexOf(ts.scenario) < 0) ts.scenario = ROLES[0];
+    var wide = window.innerWidth >= 1100;
+    var sub = ts.mode === "roleplay" ? "Jeu de rôle · " + ts.scenario : ts.mode === "text" ? "Correction de texte" : ts.scenario ? "Sujet : " + ts.scenario : "Discussion libre";
+    el.innerHTML = '<div class="tutor-wrap">' +
+      '<aside class="tutor-side">' +
+        '<div class="card tprofile">' + illus("tutor", 64) + '<div class="stack" style="gap:2px"><h1>Naomie</h1><span class="online"><i></i>En ligne · 24 h/24</span></div>' +
+          '<p class="small muted" style="grid-column:1/-1;margin:0">Votre professeure d\'anglais IA. Elle vous dit franchement ce qui ne va pas, et comment progresser.</p>' +
+          '<div class="stack" style="grid-column:1/-1;gap:6px"><span class="tlabel">Explications</span>' + seg("data-te", [["fr", "En français"], ["en", "En anglais"]], ts.explain) + "</div></div>" +
+        '<div class="card tmodes"><span class="tlabel">Que voulez-vous faire ?</span>' + TMODES.map(function (m) { return '<button type="button" class="tmode" data-tm="' + m[0] + '" aria-pressed="' + (m[0] === ts.mode) + '"><span class="ti">' + ic(m[1]) + '</span><span><b>' + m[2] + '</b><span>' + m[3] + "</span></span></button>"; }).join("") + "</div>" +
+        (ts.mode === "text" ? "" : '<details class="card ttopics"' + (wide ? " open" : "") + '><summary><span class="tlabel">' + (ts.mode === "roleplay" ? "Choisir une situation" : "Idées de sujets") + '</span><span class="tcur">' + h(ts.mode === "roleplay" ? ts.scenario : ts.scenario || "Au choix") + "</span></summary>" +
+          (ts.mode === "roleplay" ? ROLE_GROUPS : TOPIC_GROUPS).map(function (g) {
+            return '<div class="tgroup tg-' + g.c + '"><div class="tgh"><span class="ti">' + ic(g.i) + "</span>" + h(g.t) + '</div><div class="tlist">' + g.items.map(function (t) { return '<button type="button" class="topt" ' + (ts.mode === "roleplay" ? "data-role" : "data-topic") + '="' + h(t) + '" aria-pressed="' + (t === ts.scenario) + '">' + h(t) + "</button>"; }).join("") + "</div></div>";
+          }).join("") + "</details>") +
+      "</aside>" +
+      '<section class="card tchat">' +
+        '<header class="tchat-h">' + '<span class="tav">N</span><div class="stack" style="gap:0;min-width:0"><b>Naomie</b><span class="small muted tsub">' + h(sub) + "</span></div>" +
+          '<div class="tchat-act"><button class="btn ghost small" id="bilan" title="Bilan honnête de la conversation">' + ic("chart") + '<span>Bilan</span></button><button class="btn ghost small" id="reset" title="Nouvelle conversation">' + ic("refresh") + "<span>Nouvelle</span></button></div></header>" +
+        '<div class="chat" id="chat" aria-live="polite"></div><div id="bout" class="stack"></div>' +
+        '<div class="composer"><textarea class="field" id="ans" rows="1" placeholder="' + (ts.mode === "text" ? "Collez ou écrivez votre texte en anglais…" : "Écrivez en anglais…") + '" aria-label="Votre message"></textarea>' +
+          (NE.canRecognize ? '<button class="btn soft ibtn" id="mic" aria-label="Parler">' + ic("mic") + "</button>" : "") + '<button class="btn primary ibtn" id="send" aria-label="Envoyer">' + ic("send") + "</button></div>" +
+        '<span class="hint" id="st" style="min-height:18px"></span>' +
+      "</section></div>" +
+      '<p class="hint" style="margin-top:12px">' + (NE.aiSource() === "claude" ? "Naomie utilise Claude, depuis votre compte Claude." : "Naomie passe par votre serveur configuré dans les réglages.") + " Elle peut se tromper : en cas de doute, demandez-lui de justifier sa correction.</p>";
     var chat = $("#chat", el), ans = $("#ans", el);
-    function bub(cls, html) { var d = document.createElement("div"); d.className = "bub " + cls; d.innerHTML = html; chat.appendChild(d); chat.scrollTop = chat.scrollHeight; return d; }
+    function bub(cls, html) {
+      var d = document.createElement("div"); d.className = "bub " + cls; d.innerHTML = html;
+      if (cls === "t") { var row = document.createElement("div"); row.className = "trow"; row.innerHTML = '<span class="tav sm">N</span>'; row.appendChild(d); chat.appendChild(row); }
+      else chat.appendChild(d);
+      chat.scrollTop = chat.scrollHeight; return d;
+    }
     function scenarioUi() {
-      var box = $("#tsc", el);
-      if (ts.mode === "roleplay") box.innerHTML = '<label class="stack" style="gap:6px"><span class="small muted">Situation</span><select class="field" id="role">' + ROLES.map(function (r) { return "<option" + (r === ts.scenario ? " selected" : "") + ">" + h(r) + "</option>"; }).join("") + "</select></label>";
-      else if (ts.mode === "free") box.innerHTML = '<div class="chips"><span class="small muted" style="align-self:center">Idées de sujets :</span>' + TOPICS.map(function (t) { return '<button class="chip" data-topic="' + h(t) + '" aria-pressed="' + (t === ts.scenario) + '">' + h(t) + "</button>"; }).join("") + "</div>";
-      else box.innerHTML = '<p class="small muted">Écrivez un e-mail, un paragraphe ou un message en anglais : Naomie corrige chaque erreur et propose une version naturelle.</p>';
-      var role = $("#role", el); if (role) { if (!ts.scenario || ROLES.indexOf(ts.scenario) < 0) { ts.scenario = ROLES[0]; } role.addEventListener("change", function () { ts.scenario = role.value; ts.history = []; ts.items = []; NE.save(); tutor(); }); }
-      $$("[data-topic]", el).forEach(function (b) { b.addEventListener("click", function () { ts.scenario = b.getAttribute("data-topic"); NE.save(); $$("[data-topic]", el).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); var q = "Let's talk about this: " + ts.scenario + ". Tell me something about it!"; ts.history.push({ role: "assistant", content: q }); NE.save(); teacher(q); }); });
+      $$("[data-role]", el).forEach(function (b) { b.addEventListener("click", function () { ts.scenario = b.getAttribute("data-role"); ts.history = []; ts.items = []; NE.save(); tutor(); }); });
+      $$("[data-topic]", el).forEach(function (b) { b.addEventListener("click", function () { ts.scenario = b.getAttribute("data-topic"); NE.save(); $$("[data-topic]", el).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); $(".tsub", el).textContent = "Sujet : " + ts.scenario; var cur = $(".tcur", el); if (cur) cur.textContent = ts.scenario; if (window.innerWidth < 1100) { var d = $(".ttopics", el); if (d) d.open = false; } var q = "Let's talk about this: " + ts.scenario + ". Tell me something about it!"; ts.history.push({ role: "assistant", content: q }); NE.save(); teacher(q); ans.focus({ preventScroll: true }); }); });
     }
     function teacher(text) { bub("t", h(text) + ' <button type="button" data-say="' + h(text) + '" aria-label="Écouter">' + ic("speaker") + "</button>"); NE.speak(text); }
     function feedback(r) {
@@ -1004,7 +1038,7 @@
       return v;
     }
     /* Réaffiche la conversation enregistrée */
-    if (!ts.history.length) { var hello = ts.mode === "text" ? "Send me any English text and I'll correct it honestly." : ts.mode === "roleplay" ? "Let's start the role-play: " + (ts.scenario || ROLES[0]) + ". You start!" : "Hi! I'm your English tutor. I'll be honest about your mistakes so you can improve fast. What would you like to talk about?"; ts.history.push({ role: "assistant", content: hello }); NE.save(); }
+    if (!ts.history.length) { var hello = ts.mode === "text" ? "Send me any English text and I'll correct it honestly." : ts.mode === "roleplay" ? "Let's start the role-play: " + (ts.scenario || ROLES[0]) + ". You start!" : "Hi! I'm Naomie, your English tutor. I'll be honest about your mistakes so you can improve fast. What would you like to talk about?"; ts.history.push({ role: "assistant", content: hello }); NE.save(); }
     var itemIdx = 0;
     ts.history.forEach(function (m) {
       if (m.role === "assistant") bub("t", h(m.content) + ' <button type="button" data-say="' + h(m.content) + '" aria-label="Écouter">' + ic("speaker") + "</button>");
@@ -1014,10 +1048,12 @@
     bindSeg(el, "data-tm", function (v) { ts.mode = v; ts.history = []; ts.items = []; ts.scenario = v === "roleplay" ? ROLES[0] : ""; NE.save(); tutor(); });
     bindSeg(el, "data-te", function (v) { ts.explain = v; NE.save(); });
     micInto($("#mic", el), ans);
+    function grow() { ans.style.height = "auto"; ans.style.height = Math.min(ans.scrollHeight, 180) + "px"; }
+    ans.addEventListener("input", grow);
     var busy = false;
     function send() {
       var v = ans.value.trim(); if (!v || busy) return;
-      busy = true; ans.value = ""; bub("u", h(v));
+      busy = true; ans.value = ""; grow(); bub("u", h(v));
       var hist = ts.history.slice(); ts.history.push({ role: "user", content: v }); NE.save();
       $("#st", el).textContent = "Naomie lit votre message…"; $("#send", el).disabled = true;
       NE.ai("tutor", { mode: ts.mode, scenario: ts.scenario, explain: ts.explain, history: hist, message: v }).then(function (r) {
