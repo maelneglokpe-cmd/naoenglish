@@ -229,6 +229,20 @@ button{cursor:pointer}
 table.list{width:100%;border-collapse:collapse;font-size:15px}
 table.list td{padding:9px 6px;border-top:1px solid var(--line);vertical-align:middle}
 table.list td:last-child{text-align:right;white-space:nowrap}
+.slots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 0}
+.slot{width:clamp(30px,8vw,44px);height:clamp(40px,10vw,54px);border-bottom:3px solid var(--line);display:grid;place-content:center;font-family:var(--display);font-size:clamp(22px,5vw,30px);font-weight:700}
+.slot.on{border-color:var(--brand);color:var(--brand-ink)}
+.lives{display:inline-flex;gap:5px}.lives i{width:14px;height:14px;border-radius:50%;background:var(--sunk);border:2px solid var(--line)}.lives i.on{background:var(--ko);border-color:var(--ko)}
+.kbd{display:grid;gap:6px}.krow{display:flex;gap:5px;justify-content:center}
+.key{flex:1 1 0;max-width:44px;min-width:0;height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);font-weight:700;font-size:16px;padding:0}
+.key:hover{border-color:var(--brand)}.key.good{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}.key.bad{background:var(--ko-soft);border-color:var(--ko);color:var(--ko);opacity:.6}
+.score{display:grid;gap:14px;justify-items:stretch}
+.bigscore{text-align:center;font-family:var(--display);font-size:clamp(56px,12vw,88px);font-weight:700;line-height:1;color:var(--brand-ink)}
+.bigscore small{font-size:.35em;color:var(--muted)}
+.stars{display:flex;justify-content:center;gap:8px}.stars svg{width:40px;height:40px;fill:var(--sunk);stroke:var(--line);stroke-width:1}.stars svg.on{fill:#f2b33d;stroke:#d99a1f}
+.scoregrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.scoregrid div{background:var(--sunk);border-radius:14px;padding:12px;display:grid;gap:2px;text-align:center}
+.scoregrid b{font-family:var(--display);font-size:22px}.scoregrid span{font-size:12.5px;color:var(--muted);font-weight:600}
 .sessbar{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 .sessbar .pbar{flex:1}
 </style>

@@ -49,6 +49,7 @@
     listen: { bg: "#fde6e9", shirt: "#c2253a", skin: "#7a4a2a", hair: "afro" },
     order: { bg: "#e6f4e3", shirt: "#3f8a3a", skin: "#a0673a", hair: "bun" },
     chat: { bg: "#f8e1ee", shirt: "#8a2566", skin: "#5c3a21", hair: "long" },
+    guess: { bg: "#fff3d6", shirt: "#b45309", skin: "#e0ac69", hair: "long" },
     session: { bg: "rgba(255,255,255,.18)", shirt: "#ffffff", skin: "#8d5524", hair: "afro" }
   };
   var illN = 0;
@@ -66,6 +67,7 @@
       listen: '<path d="M30 46a18 18 0 0 1 36 0" fill="none" stroke="#c2253a" stroke-width="4" stroke-linecap="round"/><rect x="26" y="42" width="9" height="14" rx="4" fill="#c2253a"/><rect x="61" y="42" width="9" height="14" rx="4" fill="#c2253a"/><path d="M78 14v14a4 4 0 1 1-3-4V14l10-3v14a4 4 0 1 1-3-4" fill="none" stroke="#c2253a" stroke-width="2" stroke-linecap="round"/>',
       order: '<rect x="6" y="62" width="16" height="16" rx="3" fill="#3f8a3a"/><rect x="6" y="44" width="16" height="16" rx="3" fill="#fff" stroke="#3f8a3a" stroke-width="2"/><rect x="74" y="62" width="16" height="16" rx="3" fill="#fff" stroke="#3f8a3a" stroke-width="2"/><text x="14" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="sans-serif">1</text><text x="14" y="56" text-anchor="middle" font-size="10" font-weight="700" fill="#3f8a3a" font-family="sans-serif">2</text><text x="82" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#3f8a3a" font-family="sans-serif">3</text>',
       chat: '<rect x="4" y="10" width="30" height="20" rx="8" fill="#fff" stroke="#8a2566" stroke-width="2"/><circle cx="12" cy="20" r="2" fill="#8a2566"/><circle cx="19" cy="20" r="2" fill="#8a2566"/><circle cx="26" cy="20" r="2" fill="#8a2566"/><rect x="62" y="6" width="30" height="20" rx="8" fill="#8a2566"/><text x="77" y="20" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="sans-serif">Hi!</text>',
+      guess: '<circle cx="80" cy="20" r="13" fill="#fff" stroke="#b45309" stroke-width="2"/><text x="80" y="26" text-anchor="middle" font-size="17" font-weight="800" fill="#b45309" font-family="sans-serif">?</text><rect x="6" y="70" width="10" height="12" rx="2" fill="#fff" stroke="#b45309" stroke-width="1.5"/><rect x="18" y="70" width="10" height="12" rx="2" fill="#b45309"/><text x="23" y="79.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff" font-family="sans-serif">A</text>',
       session: '<path d="M78 10l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd166"/><path d="M16 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/>'
     }[k] || "";
     return '<svg class="illus" width="' + sz + '" height="' + sz + '" viewBox="0 0 96 96" aria-hidden="true"><defs><clipPath id="' + id + '"><circle cx="48" cy="48" r="47"/></clipPath></defs><circle cx="48" cy="48" r="47" fill="' + c.bg + '"/><g clip-path="url(#' + id + ')">' + back + '<path d="M22 100c0-22 12-32 26-32s26 10 26 32z" fill="' + c.shirt + '"/><rect x="44" y="56" width="8" height="12" rx="3" fill="' + c.skin + '"/><circle cx="48" cy="45" r="14" fill="' + c.skin + '"/>' + front + '<circle cx="43" cy="45" r="1.7" fill="#21160f"/><circle cx="53" cy="45" r="1.7" fill="#21160f"/><path d="M43.5 50.5q4.5 3.5 9 0" fill="none" stroke="#21160f" stroke-width="1.6" stroke-linecap="round"/>' + "</g>" + prop + "</svg>";
@@ -131,7 +133,11 @@
   }
   function gameHead(key, extra) {
     var g = GAMES[key];
-    return '<div class="gamehead">' + (ctxSession ? "" : '<a class="back" href="#games">' + ic("back") + "Jeux</a>") + illus(key, 52) + '<h1 style="font-size:clamp(24px,4vw,32px);flex:1 1 auto">' + g.t + "</h1>" + (extra || "") + "</div>";
+    var bar = "";
+    if (!ctxSession && series && series.game === key) {
+      bar = '<div class="sessbar"><span class="small muted num">Exercice ' + Math.min(series.k + 1, series.n) + " / " + series.n + '</span><div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + series.n + '" aria-valuenow="' + series.k + '"><i style="width:' + Math.round(series.k / series.n * 100) + '%"></i></div><b class="num small" style="color:var(--brand-ink)">' + (series.base + series.bonus) + " pts</b></div>";
+    }
+    return bar + '<div class="gamehead">' + (ctxSession ? "" : '<a class="back" href="#games">' + ic("back") + "Jeux</a>") + illus(key, 52) + '<h1 style="font-size:clamp(24px,4vw,32px);flex:1 1 auto">' + g.t + "</h1>" + (extra || "") + "</div>";
   }
   function lvlBadge(l) { return '<span class="badge lvl">' + h(l) + "</span>"; }
   function bindSeg(root, attr, cb) {
@@ -152,13 +158,43 @@
 
   /* ---------- Contexte de jeu (libre ou séance) ---------- */
   var ctxSession = null;
-  function report(game, st, res) { if (ctxSession) ctxSession.results.push({ game: game, st: st, cats: (res && res.cats) || {}, rules: (res && res.rules) || [] }); }
+  var series = null;
+  var SERIES_LEN = { translate: 8, words: 10, match: 3, speak: 6, dictation: 6, listen: 6, order: 8, chat: 1, guess: 6 };
+  function startSeries(game) { series = { game: game, n: SERIES_LEN[game] || 8, k: 0, base: 0, bonus: 0, max: 0, ok: 0, part: 0, ko: 0, combo: 0, best: 0, t0: Date.now() }; }
+  function report(game, st, res, pts, max) {
+    if (ctxSession) ctxSession.results.push({ game: game, st: st, cats: (res && res.cats) || {}, rules: (res && res.rules) || [] });
+    else if (series && series.game === game) {
+      var p = pts !== undefined ? pts : st === "ok" ? 10 : st === "part" ? 5 : 0;
+      series.base += p; series.max += max !== undefined ? max : 10; series[st]++; series.k++;
+      if (st === "ok") { series.combo++; if (series.combo >= 3) series.bonus += 2; } else series.combo = 0;
+      series.best = Math.max(series.best, series.combo);
+      var b = $(".sessbar b", view); if (b) b.textContent = (series.base + series.bonus) + " pts";
+      var bi = $(".sessbar .pbar i", view); if (bi) bi.style.width = Math.round(series.k / series.n * 100) + "%";
+      if (series.combo >= 3) toast("Série de " + series.combo + " bonnes réponses : +2 points bonus", 1800);
+    }
+  }
+  function stars(pct) { var n = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0; return '<span class="stars" aria-label="' + n + ' étoile(s) sur 3">' + [0, 1, 2].map(function (i) { return '<svg viewBox="0 0 24 24" class="' + (i < n ? "on" : "") + '"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>'; }).join("") + "</span>"; }
+  function showScore() {
+    var sr = series, g = GAMES[sr.game], total = sr.base + sr.bonus, pct = sr.max ? Math.round(sr.base / sr.max * 100) : 0;
+    var secs = Math.round((Date.now() - sr.t0) / 1000), best = S().best || (S().best = {}), prev = best[sr.game];
+    var record = !prev || pct > prev.pct || (pct === prev.pct && total > prev.pts);
+    if (record) best[sr.game] = { pct: pct, pts: total, date: Date.now() };
+    NE.save();
+    var msg = pct >= 90 ? "Excellent !" : pct >= 70 ? "Très bien !" : pct >= 40 ? "Bon travail, continuez !" : "Ça viendra avec la pratique.";
+    view.innerHTML = '<div class="ex-wrap stack"><div class="card score pop"><div class="row" style="gap:16px;flex-wrap:nowrap">' + illus(sr.game, 76) + '<div class="stack" style="gap:4px"><span class="eyebrow">Fin de la série · ' + h(g.t) + "</span><h1>" + msg + "</h1></div></div>" + '<div class="bigscore num">' + total + "<small> pts</small></div>" + stars(pct) + (record ? '<span class="badge ok" style="justify-self:center">Nouveau record personnel !</span>' : '<span class="hint" style="text-align:center">Record : ' + prev.pct + " % (" + prev.pts + " pts)</span>") +
+      '<div class="scoregrid num"><div><b>' + pct + ' %</b><span>précision</span></div><div><b>' + sr.ok + '</b><span>réussis</span></div><div><b>' + sr.part + '</b><span>presque</span></div><div><b>' + sr.ko + '</b><span>ratés</span></div><div><b>' + sr.best + '</b><span>meilleure série</span></div><div><b>' + (secs >= 60 ? Math.floor(secs / 60) + " min " + (secs % 60) + " s" : secs + " s") + "</b><span>durée</span></div></div>" +
+      '<p class="hint" style="text-align:center">Barème : ' + ({ guess: "jusqu'à 10 points par mot (−1 par erreur, −2 par indice)", chat: "10 points par réponse sans correction, 5 avec correction", match: "10 points par manche sans erreur, 5 avec 1 ou 2 erreurs" }[sr.game] || "10 points par bonne réponse, 5 si presque") + ", +2 de bonus à partir de 3 bonnes réponses d\'affilée.</p></div><div class="row"><button class="btn primary" id="again">' + ic("refresh") + 'Rejouer une série</button><a class="btn soft" href="#games">Changer de jeu</a><a class="btn ghost" href="#progress">Ma progression</a></div></div>';
+    $("#again").addEventListener("click", function () { startSeries(sr.game); matchSeries = 1; GAMES[sr.game].run(view); });
+    window.scrollTo(0, 0);
+  }
   function afterRecord(r) { if (r && r.promo) toast("Bravo ! Vous passez au niveau " + r.promo + " 🎉", 4200); }
   function nextRow(key, again) {
     var row = document.createElement("div"); row.className = "row"; row.style.marginTop = "6px";
+    var done = !ctxSession && series && series.game === key && series.k >= series.n;
     if (ctxSession) row.innerHTML = '<button class="btn primary block" type="button" data-next>Continuer</button>';
+    else if (done) row.innerHTML = '<button class="btn primary" type="button" data-next>Voir mon score</button>';
     else row.innerHTML = '<button class="btn primary" type="button" data-next>Exercice suivant</button><a class="btn ghost" href="#games">Changer de jeu</a>';
-    $("[data-next]", row).addEventListener("click", function () { if (ctxSession) ctxSession.advance(); else (again || function () { GAMES[key].run(view); })(); });
+    $("[data-next]", row).addEventListener("click", function () { if (ctxSession) ctxSession.advance(); else if (done) showScore(); else (again || function () { GAMES[key].run(view); })(); });
     setTimeout(function () { var b = $("[data-next]", row); if (b) b.focus({ preventScroll: true }); }, 50);
     return row;
   }
@@ -312,7 +348,7 @@
     pairs.forEach(function (w) { remember(w.id); });
     var left = NE.shuffle(pairs), right = NE.shuffle(pairs);
     var timerOn = !!S().settings.timer, t0 = Date.now(), timer = null;
-    el.innerHTML = '<div class="ex-wrap">' + gameHead("match", '<span class="badge">Série ' + matchSeries + "</span>") + '<div class="row between" style="margin-bottom:12px"><span class="hint">Touchez un mot français puis sa traduction anglaise.</span><label class="row small" style="gap:6px"><input type="checkbox" id="tm"' + (timerOn ? " checked" : "") + '> Chronomètre</label></div><div class="card stack"><div class="row between"><b class="num" id="score">0 / ' + n + '</b><span class="num muted" id="clock"></span><span class="num muted" id="errs">0 erreur</span></div><div class="mgrid"><div class="mcol">' +
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("match", '<span class="badge">Manche ' + matchSeries + "</span>") + '<div class="row between" style="margin-bottom:12px"><span class="hint">Touchez un mot français puis sa traduction anglaise.</span><label class="row small" style="gap:6px"><input type="checkbox" id="tm"' + (timerOn ? " checked" : "") + '> Chronomètre</label></div><div class="card stack"><div class="row between"><b class="num" id="score">0 / ' + n + '</b><span class="num muted" id="clock"></span><span class="num muted" id="errs">0 erreur</span></div><div class="mgrid"><div class="mcol">' +
       left.map(function (w) { return '<button class="mcard" data-side="fr" data-id="' + w.id + '">' + h(w.fr[0]) + "</button>"; }).join("") + '</div><div class="mcol">' +
       right.map(function (w) { return '<button class="mcard" data-side="en" data-id="' + w.id + '">' + h(w.en) + "</button>"; }).join("") + '</div></div><div id="out" class="stack"></div></div></div>';
     var sel = { fr: null, en: null }, found = 0, errs = 0, missed = {};
@@ -350,13 +386,9 @@
       report("match", st, { cats: errs ? { vocabulaire: Object.keys(missed) } : {} });
       var out = $("#out", el);
       out.innerHTML = fbBox(st, errs === 0 ? L("Parfait, aucune erreur !", "Perfect, no mistakes!") : errs + " erreur" + (errs > 1 ? "s" : "") + ", " + n + " paires trouvées", "<p>Temps : <b class=\"num\">" + secs + " s</b>." + (Object.keys(missed).length ? " À revoir : " + Object.keys(missed).map(function (id) { var w = NE.wordById[id]; return "<b>" + h(w.en) + "</b> (" + h(w.fr[0]) + ")"; }).join(", ") + "." : "") + "</p>");
-      if (!ctxSession) {
-        var row = document.createElement("div"); row.className = "row";
-        row.innerHTML = '<button class="btn primary" id="nx">Série suivante (plus difficile)</button><button class="btn ghost" id="rp">Rejouer cette difficulté</button>';
-        out.appendChild(row);
-        $("#nx", el).addEventListener("click", function () { matchSeries++; gMatch(el); });
-        $("#rp", el).addEventListener("click", function () { gMatch(el); });
-      } else out.appendChild(nextRow("match"));
+      var nr = nextRow("match", function () { matchSeries++; gMatch(el); });
+      var nb = $("[data-next]", nr); if (nb && !ctxSession && nb.textContent === "Exercice suivant") nb.textContent = "Manche suivante (plus difficile)";
+      out.appendChild(nr);
     }
   }
 
@@ -547,7 +579,7 @@
       (NE.aiOn() ? '<a class="gcard" href="#" data-free style="border-color:var(--teal)"><span class="gi" style="background:var(--teal-soft);color:var(--teal)">' + ic("sparkle") + "</span><b>Conversation libre</b><span>Discutez de ce que vous voulez avec le professeur IA.</span></a>" : "") +
       list.map(function (d) { var r = S().stats["chat-" + d.id]; return '<a class="gcard" href="#" data-d="' + d.id + '">' + illus("chat", 56) + "<b>" + h(d.t) + "</b><span>" + d.turns.length + " échanges · " + lvlBadge(d.lvl) + "</span>" + (r ? '<span class="rate">Fait ' + r.n + " fois</span>" : "") + "</a>"; }).join("") + "</div></div>";
     bindSeg(el, "data-cm", function (v) { S().settings.chatMode = v; NE.save(); });
-    $$("[data-d]", el).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); runDialogue(el, NE.dialogues.filter(function (d) { return d.id === a.getAttribute("data-d"); })[0]); }); });
+    $$("[data-d]", el).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); startSeries("chat"); runDialogue(el, NE.dialogues.filter(function (d) { return d.id === a.getAttribute("data-d"); })[0]); }); });
     var fr = $("[data-free]", el); if (fr) fr.addEventListener("click", function (e) { e.preventDefault(); runFreeChat(el); });
   }
   function chatShell(el, title, lvl) {
@@ -603,13 +635,14 @@
           ui.add("t", h(fin)); NE.speak(fin);
           var sc = S().stats["chat-" + d.id] || (S().stats["chat-" + d.id] = { n: 0 }); sc.n++; NE.save();
           var tot = d.turns.length, stt = corrections === 0 ? "ok" : corrections <= Math.ceil(tot / 2) ? "part" : "ko";
-          report("chat", stt, {});
+          report("chat", stt, {}, okTurns * 10 + corrections * 5, tot * 10);
           $("#inp", el).innerHTML = fbBox(stt, "Conversation terminée", "<p>" + okTurns + " réponse" + (okTurns > 1 ? "s" : "") + " sans correction sur " + tot + ". " + (corrections ? "Relisez les corrections en orange, puis rejouez la situation." : "Excellent travail !") + "</p>");
           var row = document.createElement("div"); row.className = "row";
           if (ctxSession) row.appendChild(nextRow("chat"));
-          else { row.innerHTML = '<button class="btn primary" id="again">Rejouer</button><a class="btn ghost" href="#g-chat">Autre situation</a>'; }
+          else { row.innerHTML = '<button class="btn primary" id="sc">Voir mon score</button><button class="btn soft" id="again">Rejouer</button><a class="btn ghost" href="#g-chat">Autre situation</a>'; }
           $("#inp", el).appendChild(row);
-          var ag = $("#again", el); if (ag) ag.addEventListener("click", function () { runDialogue(el, d); });
+          var ag = $("#again", el); if (ag) ag.addEventListener("click", function () { startSeries("chat"); runDialogue(el, d); });
+          var sc2 = $("#sc", el); if (sc2) sc2.addEventListener("click", showScore);
         }
       }, 700);
     }
@@ -635,6 +668,66 @@
     $("#send", el).addEventListener("click", send); onEnter(ans, send);
   }
 
+
+  /* ---------- Jeu 9 : devine le mot ---------- */
+  var guessKey = null;
+  function gGuess(el) {
+    var w = pickWord(function (x) { return /^[a-z]{4,10}$/i.test(x.en); }); remember(w.id);
+    var word = w.en.toLowerCase(), shown = {}, wrong = [], hints = 0, lives = 6, done = false;
+    var exMasked = w.ex.replace(new RegExp("\\b" + word.slice(0, Math.max(3, word.length - 2)) + "\\w*", "gi"), "_____");
+    if (guessKey) document.removeEventListener("keydown", guessKey);
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("guess", lvlBadge(w.lvl)) + '<div class="card stack" id="box"><span class="eyebrow">Trouvez le mot anglais, lettre par lettre</span><div class="row between"><p class="prompt" style="font-size:clamp(20px,3.6vw,26px)">Indice : « ' + h(w.fr.join(" / ")) + ' »</p><span class="badge">' + h(w.pos) + " · " + word.length + ' lettres</span></div><div class="slots" id="slots" aria-live="polite"></div><div class="row between"><span class="lives" id="lives" aria-label="Vies restantes"></span><span class="hint" id="wr"></span></div><div class="kbd" id="kbd"></div><div class="row"><button class="btn ghost" id="hint">' + ic("bulb") + 'Indice</button><input class="field" id="full" style="flex:1 1 180px;font-size:16px;padding:10px 12px" placeholder="Ou tapez le mot entier" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Proposer le mot entier"><button class="btn soft" id="try">Proposer</button></div><div id="hintout" class="small"></div><div id="out" class="stack"></div></div></div>';
+    $("#kbd", el).innerHTML = "qwertyuiop|asdfghjkl|zxcvbnm".split("|").map(function (r) { return '<div class="krow">' + r.split("").map(function (c) { return '<button type="button" class="key" data-k="' + c + '">' + c.toUpperCase() + "</button>"; }).join("") + "</div>"; }).join("");
+    function draw() {
+      $("#slots", el).innerHTML = word.split("").map(function (c) { return '<span class="slot' + (shown[c] ? " on" : "") + '">' + (shown[c] || done ? c.toUpperCase() : "") + "</span>"; }).join("");
+      $("#lives", el).innerHTML = Array.apply(null, Array(6)).map(function (_, i) { return '<i class="' + (i < lives ? "on" : "") + '"></i>'; }).join("");
+      $("#wr", el).textContent = wrong.length ? "Pas dans le mot : " + wrong.join(" ").toUpperCase() : "";
+    }
+    function won() { return word.split("").every(function (c) { return shown[c]; }); }
+    function press(c) {
+      if (done || shown[c] || wrong.indexOf(c) >= 0) return;
+      var k = $('[data-k="' + c + '"]', el);
+      if (word.indexOf(c) >= 0) { shown[c] = 1; if (k) k.classList.add("good"); }
+      else { wrong.push(c); lives--; if (k) k.classList.add("bad"); $("#slots", el).classList.remove("shake"); void el.offsetWidth; $("#slots", el).classList.add("shake"); }
+      if (k) k.disabled = true;
+      draw();
+      if (won()) finish(true); else if (lives <= 0) finish(false);
+    }
+    function finish(win) {
+      done = true; draw();
+      document.removeEventListener("keydown", guessKey); guessKey = null;
+      $$(".key,#hint,#try,#full", el).forEach(function (b) { b.disabled = true; });
+      var st = !win ? "ko" : hints === 0 && wrong.length <= 3 ? "ok" : "part";
+      var pts = !win ? 0 : Math.max(4, 10 - wrong.length - hints * 2);
+      NE.grade(w.id, st === "ok" ? 2 : st === "part" ? 1 : 0);
+      var cats = st === "ok" ? null : { vocabulaire: [w.en] };
+      afterRecord(NE.record("guess", st, w.lvl, cats)); report("guess", st, { cats: cats || {} }, pts, 10);
+      $("#out", el).innerHTML = fbBox(st, win ? (st === "ok" ? "Trouvé ! +" + pts + " points" : "Trouvé avec de l'aide : +" + pts + " points") : "Perdu : le mot était « " + h(w.en) + " »", "<dl><dt>Mot</dt><dd><b>" + h(w.en) + "</b></dd><dt>Sens</dt><dd>" + h(w.fr.join(", ")) + "</dd></dl><p><i>" + h(w.ex) + '</i><br><span class="muted">' + h(w.exFr) + "</span></p>" + (w.note ? '<p class="small"><b>À savoir :</b> ' + h(w.note) + "</p>" : "") + '<div class="row">' + speakBtns(w.en, { label: "Le mot" }) + "</div>");
+      $("#out", el).appendChild(nextRow("guess"));
+      NE.speak(w.en);
+    }
+    $$(".key", el).forEach(function (b) { b.addEventListener("click", function () { press(b.getAttribute("data-k")); }); });
+    guessKey = function (e) { if (e.target && e.target.id === "full") return; if (/^[a-z]$/i.test(e.key) && !e.ctrlKey && !e.metaKey) press(e.key.toLowerCase()); };
+    document.addEventListener("keydown", guessKey);
+    $("#hint", el).addEventListener("click", function () {
+      hints++;
+      if (hints === 1) $("#hintout", el).innerHTML = "<b>Indice 1 :</b> <i>" + h(exMasked) + "</i>";
+      else {
+        var hid = word.split("").filter(function (c) { return !shown[c]; });
+        if (hid.length > 1) { press(hid[0]); $("#hintout", el).innerHTML += "<br><b>Indice " + hints + " :</b> une lettre révélée."; }
+        else $("#hintout", el).innerHTML += "<br>Plus d'indice : à vous de jouer !";
+      }
+    });
+    var full = $("#full", el);
+    var tryFull = function () {
+      var v = full.value.trim().toLowerCase(); if (!v || done) return;
+      if (v === word) { word.split("").forEach(function (c) { shown[c] = 1; }); finish(true); }
+      else { lives = Math.max(0, lives - 1); full.value = ""; full.classList.remove("shake"); void full.offsetWidth; full.classList.add("shake"); draw(); if (lives <= 0) finish(false); }
+    };
+    onEnter(full, tryFull); $("#try", el).addEventListener("click", tryFull);
+    draw();
+  }
+
   var GAMES = {
     translate: { t: "Traduire des phrases", d: "Du français vers l'anglais, avec correction détaillée.", i: "translate", run: gTranslate },
     words: { t: "Traduire des mots", d: "Vocabulaire dans les deux sens, avec exemples.", i: "book", run: gWords },
@@ -643,12 +736,13 @@
     dictation: { t: "Dictée", d: "Écoutez une phrase et écrivez-la.", i: "pen", run: gDictation },
     listen: { t: "Écouter et traduire", d: "Comprendre l'oral et traduire en français.", i: "headphones", run: gListen },
     order: { t: "Remettre dans l'ordre", d: "Construisez la phrase avec les mots mélangés.", i: "order", run: gOrder },
-    chat: { t: "Conversations", d: "10 situations avec un professeur virtuel.", i: "chat", run: gChat }
+    chat: { t: "Conversations", d: "10 situations avec un professeur virtuel.", i: "chat", run: gChat },
+    guess: { t: "Devine le mot", d: "Trouvez le mot anglais lettre par lettre, avec 6 vies.", i: "bulb", run: gGuess }
   };
 
   /* ---------- Séance du jour ---------- */
   function buildSession() {
-    var goal = S().goal, q = ["words", "words", "match", "translate", "order", "translate", "dictation", "words", "listen", "speak", "translate"];
+    var goal = S().goal, q = ["words", "guess", "match", "translate", "order", "translate", "dictation", "words", "listen", "speak", "translate"];
     if (goal === "pro") q.splice(5, 0, "translate");
     if (goal === "voyage" || goal === "quotidien") q.splice(7, 0, "listen");
     return q;
@@ -738,7 +832,7 @@
   function gamesGrid() {
     return '<div class="games">' + Object.keys(GAMES).map(function (k) {
       var g = GAMES[k], st = S().stats[k], n = st ? st.ok + st.part + st.ko : 0;
-      return '<a class="gcard" href="#g-' + k + '">' + illus(k, 64) + "<b>" + g.t + "</b><span>" + g.d + "</span>" + (n ? '<span class="rate num">' + Math.round((st.ok + st.part / 2) / n * 100) + " % de réussite · " + n + " exercices</span>" : "") + "</a>";
+      return '<a class="gcard" href="#g-' + k + '">' + illus(k, 64) + "<b>" + g.t + "</b><span>" + g.d + "</span>" + (n ? '<span class="rate num">' + Math.round((st.ok + st.part / 2) / n * 100) + " % de réussite · " + n + " exercices</span>" : "") + ((S().best || {})[k] ? '<span class="rate num" style="color:var(--amber)">Record : ' + S().best[k].pct + " % · " + S().best[k].pts + " pts</span>" : "") + "</a>";
     }).join("") + "</div>";
   }
   function games() { view.innerHTML = '<div class="stack"><h1>Mode libre</h1><p class="muted">Choisissez directement le jeu à pratiquer. Le contenu s\'adapte à votre niveau (' + h(S().level) + ") et à vos erreurs.</p>" + gamesGrid() + "</div>"; }
@@ -861,6 +955,7 @@
     NE.stopListening();
     var r = currentRoute();
     if (r !== "session") ctxSession = null;
+    if (guessKey) { document.removeEventListener("keydown", guessKey); guessKey = null; }
     if (!S().level && ["placement", "settings", "welcome"].indexOf(r) < 0) r = "welcome";
     if (S().level && !S().goal && r === "home") { view.innerHTML = '<div class="ex-wrap stack">' + goalPicker() + "</div>"; bindGoal(); drawNav(); return; }
     drawNav();
@@ -873,7 +968,7 @@
     else if (r === "progress") progress();
     else if (r === "settings") settings();
     else if (r.indexOf("lesson-") === 0) lesson(r.slice(7));
-    else if (r.indexOf("g-") === 0 && GAMES[r.slice(2)]) { matchSeries = 1; GAMES[r.slice(2)].run(view); }
+    else if (r.indexOf("g-") === 0 && GAMES[r.slice(2)]) { matchSeries = 1; startSeries(r.slice(2)); GAMES[r.slice(2)].run(view); }
     else home();
     window.scrollTo(0, 0);
     view.focus({ preventScroll: true });
