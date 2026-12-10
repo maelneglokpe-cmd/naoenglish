@@ -167,7 +167,7 @@
     var rubrics = ["oral", "findword", "translate", "dictation", "speak", "listen", "conj", "describe"];
     var all = '<button type="button" class="vcard all" data-vocab="both" aria-pressed="' + (cur === "both") + '"><span class="vi">' + ic("sparkle") + '</span><span class="stack" style="gap:2px"><b>Toutes les rubriques</b><span class="small" style="color:var(--muted)">Séance mixte, un peu de tout</span></span></button>';
     var cards = rubrics.map(function (k) { var g = GAMES[k]; return '<button type="button" class="vcard" data-vocab="' + k + '" aria-pressed="' + (cur === k) + '">' + illus(k, 48) + "<b>" + g.t + "</b></button>"; }).join("");
-    return '<div class="vocab-grid" role="group">' + all + cards + "</div>";
+    return '<div class="vocab-grid" role="group">' + cards + all + "</div>";
   }
   function onEnter(input, fn) { input.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); fn(); } }); }
   function micInto(btn, input, lang) {
