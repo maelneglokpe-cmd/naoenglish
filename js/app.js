@@ -1013,6 +1013,8 @@
   function tutor() {
     var el = view, ts = tutorState();
     if (ts.mode === "roleplay") { ts.mode = "free"; ts.scenario = ""; NE.save(); }
+    var OLD_HELLOS = ["Hi! I'm Naomie, your English tutor. I'll be honest about your mistakes so you can improve fast. What would you like to talk about?", "Hi! I'm your English teacher. What would you like to talk about today?"];
+    if (ts.history.length === 1 && ts.history[0].role === "assistant" && OLD_HELLOS.indexOf(ts.history[0].content) !== -1) { ts.history = []; NE.save(); }
     var head = '<div class="gamehead">' + illus("tutor", 56) + '<div style="flex:1 1 auto"><h1 style="font-size:clamp(24px,4vw,34px)">Naomie</h1><span class="muted">Votre professeure d\'anglais IA · disponible 24 h/24 · elle vous dit franchement ce qui ne va pas</span></div></div>';
     if (!NE.aiOn()) {
       el.innerHTML = '<div class="ex-wrap stack">' + head + '<div class="card stack"><h3>Naomie n\'est pas disponible dans cette version</h3><p>Elle fonctionne de deux façons :</p><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:6px"><li><b>Dans Claude</b> : ouvrez NaoEnglish depuis Claude (lien de votre version Claude, sur ordinateur ou dans l\'application Claude du téléphone). Naomie y fonctionne sans aucune configuration.</li><li><b>Sur le site publié</b> : reliez votre propre serveur avec une clé API (Réglages → Naomie, guide dans server/README.md).</li></ul><p class="hint">Si vous êtes déjà dans Claude, patientez quelques secondes : Naomie se connecte.</p><a class="btn soft" href="#settings">Ouvrir les réglages</a></div></div>';
