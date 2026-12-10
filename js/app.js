@@ -1483,10 +1483,10 @@
   }
 
   /* ---------- Navigation ---------- */
-  var NAV = [["home", "Accueil", "home"], ["session", "Séance", "play"], ["games", "Jeux", "grid"], ["tutor", "Naomie", "sparkle"], ["progress", "Progrès", "chart"]];
+  var NAV = [["home", "Accueil", "home"], ["session", "Séance", "play"], ["games", "Jeux", "grid"], ["path", "Parcours", "path"], ["progress", "Progrès", "chart"]];
   function drawNav() {
     var r = currentRoute(), act = r === "tutor" ? "tutor" : r === "g-mywords" ? "g-mywords" : r === "g-conj" || r.indexOf("conj-") === 0 ? "g-conj" : r.indexOf("g-") === 0 ? "games" : r.indexOf("lesson") === 0 ? "path" : r;
-    $("#nav").innerHTML = NAV.concat([["path", "Parcours", "path"], ["g-conj", "Conjugaison", "cap"], ["g-mywords", "Mes mots", "book"], ["settings", "Réglages", "gear"]]).map(function (n) { return '<a href="#' + n[0] + '"' + (act === n[0] ? ' aria-current="page"' : "") + ">" + ic(n[2]) + n[1] + "</a>"; }).join("");
+    $("#nav").innerHTML = NAV.concat([["g-conj", "Conjugaison", "cap"], ["g-mywords", "Mes mots", "book"], ["settings", "Réglages", "gear"]]).map(function (n) { return '<a href="#' + n[0] + '"' + (act === n[0] ? ' aria-current="page"' : "") + ">" + ic(n[2]) + n[1] + "</a>"; }).join("");
     $("#tabs").innerHTML = NAV.map(function (n) { return '<a href="#' + n[0] + '"' + (act === n[0] ? ' aria-current="page"' : "") + ">" + ic(n[2]) + n[1] + "</a>"; }).join("");
     var stk = NE.streak();
     $("#top-streak").innerHTML = ic("flame") + stk;
