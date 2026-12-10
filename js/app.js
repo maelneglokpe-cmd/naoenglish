@@ -458,7 +458,7 @@
     setTimeout(function () { NE.speak(item.text); }, 250);
     function finish(st, heard) {
       if (done) return; done = true;
-      if (item.id[0] === "w") NE.grade(item.id, st === "ok" ? 2 : st === "part" ? 1 : 0);
+      if (item.id[0] === "w" || mode !== "words") NE.grade(item.id, st === "ok" ? 2 : st === "part" ? 1 : 0);
       var cats = st === "ok" ? null : { prononciation: [item.text] };
       afterRecord(NE.record("speak", st, item.lvl || S().level, cats)); report("speak", st, { cats: cats || {} });
       $("#out", el).innerHTML = fbBox(st, st === "ok" ? (tries > 1 ? "Réussi après " + tries + " essais !" : L("Parfaitement reconnu !", "Clearly recognised!")) : st === "part" ? "Vous y êtes presque" : "On le retravaillera", (heard ? '<p class="heard">J\'ai compris : « ' + h(heard) + " »</p>" : "") + (item.tip ? "<p class=\"small\">" + h(item.tip) + "</p>" : ""));
@@ -513,6 +513,7 @@
       var extra = res.ops.filter(function (o) { return o.t === "extra"; }).map(function (o) { return o.got; });
       var wrong = res.ops.filter(function (o) { return o.t === "spell" || o.t === "sub"; }).map(function (o) { return o.got + " → " + o.ref; });
       var st = res.status;
+      NE.grade(s.id, st === "ok" ? 2 : st === "part" ? 1 : 0);
       var cats = st === "ok" ? null : { comprehension: miss.concat(wrong) };
       afterRecord(NE.record("dictation", st, s.lvl, cats)); report("dictation", st, { cats: cats || {} });
       var small = miss.filter(function (x) { return ["a", "an", "the", "to", "of", "have", "has", "is", "are", "will", "would", "do", "does", "did", "been"].indexOf(x) >= 0; });
@@ -553,6 +554,7 @@
       }
     }
     function show(st, r) {
+      NE.grade(s.id, st === "ok" ? 2 : st === "part" ? 1 : 0);
       var cats = st === "ok" ? null : { comprehension: [text] };
       afterRecord(NE.record("listen", st, s.lvl, cats)); report("listen", st, { cats: cats || {} });
       var gl = NE.glossFor(text);
@@ -564,7 +566,7 @@
       $("#out", el).innerHTML = fbBox(st, st === "ok" ? "Sens bien compris !" : st === "part" ? "Sens en partie compris" : "Sens à revoir", inner);
       $("#out", el).appendChild(nextRow("listen"));
       var mine = $("#mine", el);
-      if (mine) mine.addEventListener("click", function () { var g = S().stats.listen; if (g) { g[st]--; g.ok++; } NE.save(); mine.disabled = true; mine.textContent = "Noté comme correct ✓"; });
+      if (mine) mine.addEventListener("click", function () { var g = S().stats.listen; if (g) { g[st]--; g.ok++; } NE.grade(s.id, 2); NE.save(); mine.disabled = true; mine.textContent = "Noté comme correct ✓"; });
     }
   }
 
@@ -608,6 +610,7 @@
         return;
       }
       var st = good ? (hints === 0 && tries === 1 ? "ok" : "part") : "ko";
+      NE.grade(s.id, st === "ok" ? 2 : st === "part" ? 1 : 0);
       var cats = good ? null : { ordre: [s.en[0]] };
       afterRecord(NE.record("order", st, s.lvl, cats)); report("order", st, { cats: cats || {} });
       $$("#ok,#hint,#clr", el).forEach(function (b) { b.disabled = true; });
