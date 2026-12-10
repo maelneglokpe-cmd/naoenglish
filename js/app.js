@@ -1183,7 +1183,7 @@
     dictation: { t: "Dictée", d: "Écoutez une phrase et écrivez-la.", i: "pen", run: gDictation },
     listen: { t: "Écouter et traduire", d: "Comprendre l'oral et traduire en français.", i: "headphones", run: gListen },
     order: { t: "Remettre dans l'ordre", d: "Construisez la phrase avec les mots mélangés.", i: "order", run: gOrder },
-    chat: { t: "Conversations", d: "44 situations classées par thème avec un professeur virtuel.", i: "chat", run: gChat },
+    chat: { t: "Jeu de rôle", d: "44 situations classées par thème avec un professeur virtuel.", i: "chat", run: gChat },
     guess: { t: "Devine le mot", d: "Trouvez le mot anglais lettre par lettre, avec 6 vies.", i: "bulb", run: gGuess },
     mywords: { t: "Mes mots acquis", d: "Tous vos mots appris, leur niveau de maîtrise, et des exercices pour vérifier que vous les savez toujours.", i: "book", run: myWords },
     conj: { t: "Conjugaison", d: "Les 14 temps de l'anglais expliqués, tableaux, atelier de phrases, verbes irréguliers et exercices corrigés.", i: "cap", run: gConj },
@@ -1418,7 +1418,7 @@
   }
   function greet() { var H = new Date().getHours(); return H < 12 ? "Good morning" : H < 18 ? "Good afternoon" : "Good evening"; }
   function goalName(g) { return { quotidien: "parler au quotidien", pro: "anglais professionnel", voyage: "voyager", general: "anglais général" }[g] || "à définir"; }
-  var JEUX_HIDDEN = { translate: 1, oral: 1, findword: 1, dictation: 1, speak: 1, listen: 1, conj: 1, describe: 1 };
+  var JEUX_HIDDEN = { translate: 1, oral: 1, findword: 1, dictation: 1, speak: 1, listen: 1, conj: 1, describe: 1, mywords: 1 };
   function gamesGrid() {
     return '<div class="games">' + Object.keys(GAMES).filter(function (k) { return !JEUX_HIDDEN[k]; }).map(function (k) {
       var g = GAMES[k], st = S().stats[k], n = st ? st.ok + st.part + st.ko : 0;
