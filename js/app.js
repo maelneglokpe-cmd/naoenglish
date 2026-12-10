@@ -239,6 +239,7 @@
     var done = !ctxSession && series && series.game === key && series.k >= series.n;
     if (ctxSession) row.innerHTML = '<button class="btn primary block" type="button" data-next>Continuer</button>';
     else if (done) row.innerHTML = '<button class="btn primary" type="button" data-next>Voir mon score</button>';
+    else if (key === "conj") row.innerHTML = '<button class="btn primary" type="button" data-next>Question suivante</button><a class="btn ghost" href="' + (series && series.lesson ? "#conj-" + series.lesson : "#g-conj") + '">' + ic("back") + 'Retour</a>';
     else row.innerHTML = '<button class="btn primary" type="button" data-next>Question suivante</button><a class="btn ghost" href="#games">Changer de jeu</a>';
     $("[data-next]", row).addEventListener("click", function () { if (ctxSession) ctxSession.advance(); else if (done) showScore(); else (again || function () { GAMES[key].run(view); })(); });
     setTimeout(function () { var b = $("[data-next]", row); if (b) b.focus({ preventScroll: true }); }, 50);
