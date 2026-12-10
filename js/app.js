@@ -1464,7 +1464,7 @@
       '<div class="tiles"><div class="tile"><b class="num">' + t.words + '</b><span>mots acquis</span></div><div class="tile"><b class="num">' + t.sents + '</b><span>phrases maîtrisées</span></div><div class="tile"><b class="num">' + NE.streak() + '</b><span>jours d\'affilée</span></div><div class="tile"><b class="num">' + t.min + '</b><span>minutes d\'apprentissage</span></div></div></div>' +
       '<div class="grid2"><div class="card"><div class="row between"><h3>Ma semaine</h3><span class="hint num">' + wk.reduce(function (a, d) { return a + d.xp; }, 0) + ' points</span></div><div class="week">' + wk.map(function (d) { return "<div><em class=\"num\">" + (d.xp || "") + '</em><i class="' + (d.xp ? "on" : "") + '" style="height:' + Math.max(4, Math.round(d.xp / mx * 110)) + 'px"></i><span>' + h(d.label) + "</span></div>"; }).join("") + "</div></div>" +
       '<div class="card stack"><h3>Votre professeur conseille</h3>' + (ls ? "<p>Dernière séance : <b>" + ls.ok + "/" + ls.n + "</b> réussis." + (ls.cats.length ? " À travailler : " + ls.cats.slice(0, 2).map(catName).join(", ") + "." : "") + '</p><div class="row">' + (ls.weakKeys || []).slice(0, 2).map(function (g) { return '<a class="btn soft" href="#g-' + g + '">' + ic(GAMES[g].i) + h(GAMES[g].t) + "</a>"; }).join("") + (ls.lessons || []).slice(0, 1).map(function (l) { return '<a class="btn teal" href="#lesson-' + l + '">' + ic("cap") + "Leçon</a>"; }).join("") + "</div>" : "<p>Faites votre première séance : le professeur repérera vos points forts et vos difficultés.</p>") + (dueW ? '<p class="small muted">' + dueW + " mot" + (dueW > 1 ? "s" : "") + " ou phrase" + (dueW > 1 ? "s" : "") + " à revoir aujourd'hui (révision espacée).</p>" : "") + "</div></div>" +
-      '<div class="sec-h"><h2>Les jeux</h2><a href="#games" class="small">Tout voir</a></div>' + gamesGrid() +
+      '<div class="sec-h"><h2>Les jeux</h2><a href="#games" class="small">Tout voir</a></div>' + gamesGrid(3) +
       dailyExprCard() + "</div>";
   }
   function dayOfYear(d) { var start = new Date(d.getFullYear(), 0, 0); return Math.floor((d - start) / 864e5); }
@@ -1477,8 +1477,10 @@
   function greet() { var H = new Date().getHours(); return H < 12 ? "Good morning" : H < 18 ? "Good afternoon" : "Good evening"; }
   function goalName(g) { return { quotidien: "parler au quotidien", pro: "anglais professionnel", voyage: "voyager", general: "anglais général" }[g] || "à définir"; }
   var JEUX_HIDDEN = { translate: 1, oral: 1, findword: 1, dictation: 1, speak: 1, listen: 1, conj: 1, describe: 1, mywords: 1 };
-  function gamesGrid() {
-    return '<div class="games">' + Object.keys(GAMES).filter(function (k) { return !JEUX_HIDDEN[k]; }).map(function (k) {
+  function gamesGrid(limit) {
+    var keys = Object.keys(GAMES).filter(function (k) { return !JEUX_HIDDEN[k]; });
+    if (limit) keys = keys.slice(0, limit);
+    return '<div class="games">' + keys.map(function (k) {
       var g = GAMES[k], st = S().stats[k], n = st ? st.ok + st.part + st.ko : 0;
       return '<a class="gcard" href="#g-' + k + '">' + illus(k, 64) + "<b>" + g.t + "</b><span>" + g.d + "</span>" + (n ? '<span class="rate num">' + Math.round((st.ok + st.part / 2) / n * 100) + " % de réussite · " + n + " exercices</span>" : "") + ((S().best || {})[k] ? '<span class="rate num" style="color:var(--amber)">Record : ' + S().best[k].pct + " % · " + S().best[k].pts + " pts</span>" : "") + "</a>";
     }).join("") + "</div>";
