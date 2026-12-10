@@ -397,9 +397,10 @@ table.list td:last-child{text-align:right;white-space:nowrap}
 .dring b{font-size:20px;color:var(--ink)}.dring span{font-size:10.5px;color:var(--muted);margin-top:-14px}
 .dring{grid-template-rows:auto auto;align-content:center;row-gap:16px}
 
-.dmic{width:46px;height:46px;border-radius:50%;border:0;background:var(--brand-soft);color:var(--brand-ink);display:grid;place-items:center;cursor:pointer;flex:none}
-.dmic svg{width:22px;height:22px}
-.dmic.rec{background:#dc2626;color:#fff;animation:micpulse 1.2s infinite}
+.dmic{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px 0 6px;border-radius:999px;border:2px solid var(--brand);background:var(--surface);color:var(--brand-ink);font:inherit;font-weight:700;cursor:pointer}
+.dmic svg{width:18px;height:18px;padding:8px;box-sizing:content-box;border-radius:50%;background:var(--brand);color:#fff}
+.dmic:hover{background:var(--brand-soft)}
+.dmic.rec{border-color:#dc2626;color:#b91c1c;background:#fef2f2}.dmic.rec svg{background:#dc2626;animation:micpulse 1.2s infinite}
 </style>
 
 <script src="js/data-words.js"></script>

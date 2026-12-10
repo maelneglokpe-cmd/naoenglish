@@ -1190,7 +1190,7 @@
       '<div id="zone" class="stack">' +
         '<p class="dq">' + L("Décris en anglais ce qui se passe sur l'image.", "Describe what is happening in the picture.") + "</p>" +
         '<textarea class="field" id="ans" rows="4"></textarea>' +
-        '<div class="row between"><div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Corriger</button>' + (NE.canRecognize ? '<button type="button" class="dmic" id="bigmic" aria-label="Dicter" title="Dicter">' + ic("mic") + "</button>" : "") + '<button class="btn ghost" id="hlp" aria-expanded="false">' + ic("bulb") + 'Aide</button></div><span class="small muted num" id="wc"></span></div>' +
+        '<div class="row between"><div class="row">' + (NE.canRecognize ? '<button type="button" class="dmic" id="bigmic" aria-label="Dicter">' + ic("mic") + "<span>Dicter</span></button>" : "") + '<button class="btn primary" id="ok">' + ic("check") + 'Corriger</button>' + '<button class="btn ghost" id="hlp" aria-expanded="false">' + ic("bulb") + 'Aide</button></div><span class="small muted num" id="wc"></span></div>' +
         '<div id="help" class="dhelp" hidden><p class="small muted">Where? · Who? · What are they doing? · What are they wearing? · How do they feel?</p><div class="tlist">' +
           NE.imagePhrases.reduce(function (acc, g) { return acc.concat(g[1]); }, []).map(function (p) { return '<button type="button" class="topt" data-ins="' + h(p) + '">' + h(p) + "</button>"; }).join("") +
         '</div><button type="button" class="linkbtn" id="skip">Je ne sais pas : voir un exemple</button></div>' +
@@ -1204,13 +1204,13 @@
     $$("[data-ins]", el).forEach(function (b) { b.addEventListener("click", function () { var t = b.getAttribute("data-ins").replace(/…$/, " ").replace(/ \/ .*$/, " "); var v = ans.value; ans.value = v + (v && !/\s$/.test(v) ? " " : "") + t; ans.focus(); wc(); }); });
     if (bm) bm.addEventListener("click", function () {
       if (bm.classList.contains("rec")) { NE.stopListening(); return; }
-      bm.classList.add("rec"); bm.innerHTML = ic("stop");
+      bm.classList.add("rec"); bm.innerHTML = ic("stop") + "<span>Stop</span>";
       NE.listen({ timeout: 60000, pause: 2600 }).then(function (alts) {
         var t = (alts[0].t || "").trim(); if (!t) return;
         t = t.charAt(0).toUpperCase() + t.slice(1); if (!/[.!?]$/.test(t)) t += ".";
         ans.value = ans.value.trim() ? ans.value.trim() + " " + t : t; spoken = true; wc();
       }).catch(function (e) { toast(NE.micError(e.code), 4200); })
-        .then(function () { bm.classList.remove("rec"); bm.innerHTML = ic("mic"); });
+        .then(function () { bm.classList.remove("rec"); bm.innerHTML = ic("mic") + "<span>Dicter</span>"; });
     });
     $("#ok", el).addEventListener("click", function () { if (!ans.value.trim()) { ans.classList.remove("shake"); void ans.offsetWidth; ans.classList.add("shake"); return; } finish(false); });
     $("#skip", el).addEventListener("click", function () { finish(true); });
