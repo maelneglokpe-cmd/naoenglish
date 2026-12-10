@@ -785,13 +785,31 @@
 
   /* ---------- Jeu 9 : devine le mot ---------- */
   var guessKey = null;
+  var JOKER_MS = 24 * 60 * 60 * 1000;
+  function jokerState() {
+    var last = S().guessJoker || 0, left = JOKER_MS - (Date.now() - last);
+    if (left <= 0) return { ready: true };
+    var h2 = Math.floor(left / 3600000), m2 = Math.max(1, Math.floor((left % 3600000) / 60000));
+    return { ready: false, label: h2 > 0 ? h2 + " h " + m2 + " min" : m2 + " min" };
+  }
   function gGuess(el) {
     var w = pickWord(function (x) { return /^[a-z]{4,10}$/i.test(x.en); }); remember(w.id);
     var word = w.en.toLowerCase(), shown = {}, wrong = [], hints = 0, lives = 6, done = false;
     var exMasked = w.ex.replace(new RegExp("\\b" + word.slice(0, Math.max(3, word.length - 2)) + "\\w*", "gi"), "_____");
+    var ALPHA = "abcdefghijklmnopqrstuvwxyz".split("");
+    var wordLetters = NE.shuffle(ALPHA.filter(function (c) { return word.indexOf(c) >= 0; }));
+    var decoys = NE.shuffle(ALPHA.filter(function (c) { return word.indexOf(c) < 0; })).slice(0, Math.min(5, 26 - wordLetters.length));
+    var kbLetters = NE.shuffle(wordLetters.concat(decoys));
+    var js0 = jokerState();
     if (guessKey) document.removeEventListener("keydown", guessKey);
-    el.innerHTML = '<div class="ex-wrap">' + gameHead("guess", lvlBadge(w.lvl)) + timerRow() + '<div class="card stack" id="box"><span class="eyebrow">Trouvez le mot anglais, lettre par lettre</span><div class="row between"><p class="prompt" style="font-size:clamp(20px,3.6vw,26px)">Indice : « ' + h(w.fr.join(" / ")) + ' »</p><span class="badge">' + h(w.pos) + " · " + word.length + ' lettres</span></div><div class="slots" id="slots" aria-live="polite"></div><div class="row between"><span class="lives" id="lives" aria-label="Vies restantes"></span><span class="hint" id="wr"></span></div><div class="kbd" id="kbd"></div><div class="row"><button class="btn ghost" id="hint">' + ic("bulb") + 'Indice</button><input class="field" id="full" style="flex:1 1 180px;font-size:16px;padding:10px 12px" placeholder="Ou tapez le mot entier" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Proposer le mot entier"><button class="btn soft" id="try">Proposer</button></div><div id="hintout" class="small"></div><div id="out" class="stack"></div></div></div>';
-    $("#kbd", el).innerHTML = "qwertyuiop|asdfghjkl|zxcvbnm".split("|").map(function (r) { return '<div class="krow">' + r.split("").map(function (c) { return '<button type="button" class="key" data-k="' + c + '">' + c.toUpperCase() + "</button>"; }).join("") + "</div>"; }).join("");
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("guess", lvlBadge(w.lvl)) + timerRow() + '<div class="card stack" id="box"><span class="eyebrow">Trouvez le mot anglais, lettre par lettre</span><div class="row between"><span class="badge">' + h(w.pos) + " · " + word.length + ' lettres</span></div><div class="slots" id="slots" aria-live="polite"></div><div class="row between"><span class="lives" id="lives" aria-label="Vies restantes"></span><span class="hint" id="wr"></span></div><div class="kbd" id="kbd"></div><div class="row"><button class="btn ghost" id="hint">' + ic("bulb") + 'Indice</button><input class="field" id="full" style="flex:1 1 180px;font-size:16px;padding:10px 12px" placeholder="Ou tapez le mot entier" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Proposer le mot entier"><button class="btn soft" id="try">Proposer</button></div><div id="hintout" class="small"></div><div class="row" style="margin-top:4px"><button type="button" class="btn ghost" id="joker"' + (js0.ready ? "" : " disabled") + ">" + ic("sparkle") + (js0.ready ? "Joker : voir la traduction" : "Joker indisponible (" + js0.label + ")") + '</button></div><div id="jokerout" class="small"></div><div id="out" class="stack"></div></div></div>';
+    $("#kbd", el).innerHTML = '<div class="krow" style="flex-wrap:wrap">' + kbLetters.map(function (c) { return '<button type="button" class="key" data-k="' + c + '">' + c.toUpperCase() + "</button>"; }).join("") + "</div>";
+    $("#joker", el).addEventListener("click", function () {
+      if (!jokerState().ready) return;
+      $("#jokerout", el).innerHTML = "<b>Traduction :</b> « " + h(w.fr.join(" / ")) + " »";
+      S().guessJoker = Date.now(); NE.save();
+      var jb = $("#joker", el); jb.disabled = true; jb.innerHTML = ic("sparkle") + "Joker indisponible (24 h)";
+    });
     function draw() {
       $("#slots", el).innerHTML = word.split("").map(function (c) { return '<span class="slot' + (shown[c] ? " on" : "") + '">' + (shown[c] || done ? c.toUpperCase() : "") + "</span>"; }).join("");
       $("#lives", el).innerHTML = Array.apply(null, Array(6)).map(function (_, i) { return '<i class="' + (i < lives ? "on" : "") + '"></i>'; }).join("");
