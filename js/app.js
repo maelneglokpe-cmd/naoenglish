@@ -1459,13 +1459,14 @@
     if (acquired(2).length >= 4) q.splice(3, 0, "review");
     return q;
   }
+  function sessionMinutes(q) { return Math.max(1, Math.round(q.length * 12 / 13)); }
   function runSession() {
     var vocab = "both", q = buildSession(vocab), k = 0, started = false;
     ctxSession = { results: [], q: q, advance: function () { k++; step(); } };
     intro();
     function intro() {
       var dueW = NE.dueItems("w").length + NE.dueItems("s").length;
-      var desc = vocab === "both" ? q.length + ' exercices : ' + (dueW ? dueW + " révision" + (dueW > 1 ? "s" : "") + ", " : "") + 'vocabulaire, traduction, écoute et prononciation. Environ 12 minutes.' : q.length + " exercices de « " + GAMES[vocab].t + " », uniquement.";
+      var desc = vocab === "both" ? q.length + ' exercices : ' + (dueW ? dueW + " révision" + (dueW > 1 ? "s" : "") + ", " : "") + 'vocabulaire, traduction, écoute et prononciation. Environ ' + sessionMinutes(q) + ' minutes.' : q.length + " exercices de « " + GAMES[vocab].t + " », uniquement.";
       view.innerHTML = '<div class="ex-wrap stack"><div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">' + greet() + '</span><h1>Séance du jour</h1><p style="opacity:.92">' + desc + '</p></div><div class="card stack"><h3>Exercices de vocabulaire</h3><p class="hint">Comment voulez-vous travailler le vocabulaire aujourd\'hui ? En choisissant une rubrique, la séance ne contient que cet exercice, sans mélange avec les autres.</p>' + vocabGrid(vocab) + '</div><div class="row"><button class="btn primary" id="startSess">' + ic("play") + 'Commencer</button><a class="btn ghost" href="#home">Annuler</a></div></div>';
       bindSeg(view, "data-vocab", function (v) { vocab = v; q = buildSession(vocab); ctxSession.q = q; intro(); });
       $("#startSess").addEventListener("click", function () { started = true; step(); });
@@ -1548,12 +1549,13 @@
   function home() {
     var s = S(), t = NE.totals(), wk = NE.week(), mx = Math.max.apply(null, wk.map(function (d) { return d.xp; }).concat([20]));
     var dueW = NE.dueItems("w").length + NE.dueItems("s").length;
+    var estMin = sessionMinutes(buildSession("both"));
     var rate = Math.round(NE.recentRate(s.level) * 100);
     var todayXp = (s.days[NE.today()] || { xp: 0 }).xp;
     var ls = s.lastSummary;
     view.innerHTML = '<div class="stack"><div class="hero"><div class="card today stack">' +
       '<div class="row" style="gap:12px;align-items:center;flex-wrap:nowrap">' + illus("session", 56) + '<div class="stack" style="gap:2px"><span class="eyebrow" style="color:#fff;opacity:.85">' + greet() + '</span><h1 style="margin:0">Séance du jour</h1></div></div>' +
-      '<div class="row" style="gap:8px"><span class="heropill">' + ic("book") + 'Vocabulaire</span><span class="heropill">' + ic("headphones") + 'Écoute</span><span class="heropill">' + ic("mic") + 'Prononciation</span><span class="heropill">~12 min</span></div>' +
+      '<div class="row" style="gap:8px"><span class="heropill">' + ic("book") + 'Vocabulaire</span><span class="heropill">' + ic("headphones") + 'Écoute</span><span class="heropill">' + ic("mic") + 'Prononciation</span><span class="heropill">~' + estMin + ' min</span></div>' +
       '<div class="row" style="gap:12px;align-items:center;flex-wrap:nowrap"><div class="ring" style="--p:' + Math.min(100, Math.round(todayXp / 100 * 100)) + '"><b class="num">' + todayXp + '</b></div><span class="small" style="opacity:.92;line-height:1.3">Objectif du jour<br><b>' + todayXp + '</b> / 100 points</span></div>' +
       '<div class="meta num"><span>Niveau <b>' + h(s.level) + "</b>" + (rate ? " · " + rate + " % de réussite récente" : "") + '</span><span>Objectif : <b>' + goalName(s.goal) + "</b></span></div></div>" +
       '<div class="tiles"><a class="tile" href="#g-mywords" id="tileWords" style="text-decoration:none;color:inherit"><b class="num">' + t.words + '</b><span>mots acquis</span></a><a class="tile" href="#g-mywords" id="tileSents" style="text-decoration:none;color:inherit"><b class="num">' + t.sents + '</b><span>phrases maîtrisées</span></a><div class="tile"><b class="num">' + NE.streak() + '</b><span>jours d\'affilée</span></div><div class="tile"><b class="num">' + t.min + '</b><span>minutes d\'apprentissage</span></div></div></div>' +
