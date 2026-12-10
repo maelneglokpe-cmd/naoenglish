@@ -1589,6 +1589,7 @@
       '<div class="grid2"><div class="card"><div class="row between"><h3>Ma semaine</h3><span class="hint num">' + wk.reduce(function (a, d) { return a + d.xp; }, 0) + ' points</span></div><div class="week">' + wk.map(function (d) { return "<div><em class=\"num\">" + (d.xp || "") + '</em><i class="' + (d.xp ? "on" : "") + '" style="height:' + Math.max(4, Math.round(d.xp / mx * 110)) + 'px"></i><span>' + h(d.label) + "</span></div>"; }).join("") + "</div></div>" +
       '<div class="card stack"><h3>Votre professeur conseille</h3>' + (ls ? "<p>Dernière séance : <b>" + ls.ok + "/" + ls.n + "</b> réussis." + (ls.cats.length ? " À travailler : " + ls.cats.slice(0, 2).map(catName).join(", ") + "." : "") + '</p><div class="row">' + (ls.weakKeys || []).slice(0, 2).map(function (g) { return '<a class="btn soft" href="#g-' + g + '">' + ic(GAMES[g].i) + h(GAMES[g].t) + "</a>"; }).join("") + (ls.lessons || []).slice(0, 1).map(function (l) { return '<a class="btn teal" href="#lesson-' + l + '">' + ic("cap") + "Leçon</a>"; }).join("") + "</div>" : "<p>Faites votre première séance : le professeur repérera vos points forts et vos difficultés.</p>") + (dueW ? '<p class="small muted">' + dueW + " mot" + (dueW > 1 ? "s" : "") + " ou phrase" + (dueW > 1 ? "s" : "") + " à revoir aujourd'hui (révision espacée).</p>" : "") + "</div></div>" +
       '<div class="sec-h"><h2>Conjugaison</h2></div><div class="card stack"><p class="muted" style="margin:0">Toutes les règles de conjugaison, temps par temps, et la liste complète des verbes irréguliers.</p><div class="row"><a class="btn primary" href="#g-conj">' + ic("cap") + 'Cours de conjugaison</a></div></div>' +
+      '<div class="sec-h"><h2>Conseils</h2></div><div class="card stack"><p class="muted" style="margin:0">Les règles essentielles pour construire des phrases, poser des questions et répondre correctement en anglais.</p><div class="row"><a class="btn primary" href="#conseils">' + ic("bulb") + 'Conseils essentiels</a></div></div>' +
       '<div class="sec-h"><h2>Les jeux</h2><a href="#games" class="small">Tout voir</a></div>' + gamesGrid(3) +
       dailyExprCard() + "</div>";
     $("#tileWords").addEventListener("click", function () { s.settings.mwKind = "words"; s.settings.mwTab = "acq"; NE.save(); });
@@ -1613,6 +1614,21 @@
     }).join("") + "</div>";
   }
   function games() { view.innerHTML = '<div class="stack"><h1>Mode libre</h1><p class="muted">Choisissez directement le jeu à pratiquer. Le contenu s\'adapte à votre niveau (' + h(S().level) + ") et à vos erreurs.</p>" + gamesGrid() + "</div>"; }
+
+  /* ---------- Conseils essentiels ---------- */
+  function conseils() {
+    var cats = window.NE_TIPS_CATS || [], tips = window.NE_TIPS || [];
+    view.innerHTML = '<div class="stack"><h1>Conseils essentiels</h1><p class="muted">Les règles de base pour construire des phrases, poser des questions et répondre correctement en anglais.</p>' +
+      cats.map(function (c) {
+        var items = tips.filter(function (t) { return t.cat === c[0]; });
+        if (!items.length) return "";
+        return '<div class="sec-h" style="margin-top:18px"><h2>' + h(c[1]) + '</h2></div>' + items.map(function (t) {
+          return '<div class="card stack"><h3 style="margin:0">' + h(t.t) + '</h3><p class="small" style="margin:0">' + h(t.fr) + '</p><table class="list">' + t.ex.map(function (e) {
+            return "<tr><td><b>" + h(e[0]) + '</b><br><span class="muted small">' + h(e[1]) + '</span></td><td><button class="btn ghost" style="min-height:34px;padding:4px 8px" data-say="' + h(e[0]) + '" aria-label="Écouter">' + ic("speaker") + "</button></td></tr>";
+          }).join("") + "</table></div>";
+        }).join("");
+      }).join("") + "</div>";
+  }
 
   /* ---------- Parcours et leçons ---------- */
   function path() {
@@ -1715,7 +1731,7 @@
   var NAV = [["home", "Accueil", "home"], ["session", "Séance", "play"], ["games", "Jeux", "grid"], ["path", "Parcours", "path"], ["progress", "Progrès", "chart"]];
   function drawNav() {
     var r = currentRoute(), act = r === "tutor" ? "tutor" : r === "g-mywords" ? "g-mywords" : r === "g-conj" || r.indexOf("conj-") === 0 ? "g-conj" : r.indexOf("g-") === 0 ? "games" : r.indexOf("lesson") === 0 ? "path" : r;
-    $("#nav").innerHTML = NAV.concat([["g-conj", "Conjugaison", "cap"], ["g-mywords", "Mes mots", "book"], ["settings", "Réglages", "gear"]]).map(function (n) { return '<a href="#' + n[0] + '"' + (act === n[0] ? ' aria-current="page"' : "") + ">" + ic(n[2]) + n[1] + "</a>"; }).join("");
+    $("#nav").innerHTML = NAV.concat([["g-conj", "Conjugaison", "cap"], ["conseils", "Conseils", "bulb"], ["g-mywords", "Mes mots", "book"], ["settings", "Réglages", "gear"]]).map(function (n) { return '<a href="#' + n[0] + '"' + (act === n[0] ? ' aria-current="page"' : "") + ">" + ic(n[2]) + n[1] + "</a>"; }).join("");
     $("#tabs").innerHTML = NAV.map(function (n) { return '<a href="#' + n[0] + '"' + (act === n[0] ? ' aria-current="page"' : "") + ">" + ic(n[2]) + n[1] + "</a>"; }).join("");
     var stk = NE.streak();
     $("#top-streak").innerHTML = ic("flame") + stk;
@@ -1753,6 +1769,7 @@
     else if (r === "progress") progress();
     else if (r === "settings") settings();
     else if (r === "tutor") tutor();
+    else if (r === "conseils") conseils();
     else if (r.indexOf("lesson-") === 0) lesson(r.slice(7));
     else if (r.indexOf("conj-") === 0) conjLesson(r.slice(5));
     else if (r.indexOf("g-") === 0 && GAMES[r.slice(2)]) { matchSeries = 1; startSeries(r.slice(2)); GAMES[r.slice(2)].run(view); }
