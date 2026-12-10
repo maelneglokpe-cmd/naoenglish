@@ -1554,7 +1554,7 @@
     q();
   }
   function goalPicker(backHref) {
-    var G = [["quotidien", "Parler au quotidien", "Conversations, sorties, vie courante"], ["pro", "Progresser au travail", "E-mails, réunions, finance, entretiens"], ["voyage", "Voyager", "Hôtel, restaurant, transports"], ["general", "Anglais général", "Un peu de tout, équilibré"]];
+    var G = [["quotidien", "Parler au quotidien", "Conversations, sorties, vie courante"], ["pro", "Progresser au travail", "E-mails, réunions, finance, entretiens"], ["voyage", "Voyager", "Hôtel, restaurant, transports"], ["examen", "Réussir un examen", "TOEFL, IELTS, Cambridge, concours"], ["culture", "Suivre films, séries, musique", "Comprendre sans sous-titres, paroles, dialogues"]];
     return (backHref ? '<a class="back" href="' + backHref + '">' + ic("back") + "Retour</a>" : "") + '<div class="card stack"><h2>Quel est votre objectif ?</h2><div class="grid2">' + G.map(function (g) { return '<button class="opt" data-goal="' + g[0] + '"' + (S().goal === g[0] ? ' style="border-color:var(--brand)"' : "") + "><b>" + g[1] + '</b><br><span class="hint">' + g[2] + "</span></button>"; }).join("") + "</div></div>";
   }
   function bindGoal() { $$("[data-goal]").forEach(function (b) { b.addEventListener("click", function () { S().goal = b.getAttribute("data-goal"); NE.save(); toast("Objectif enregistré"); location.hash = "#home"; }); }); }
@@ -1604,7 +1604,7 @@
     return '<div class="sec-h" style="margin-top:4px"><h2>Expression du jour</h2></div><div class="card stack" style="border-color:var(--brand)"><div class="row between" style="align-items:flex-start"><div class="stack" style="gap:4px"><p class="prompt" style="margin:0">' + h(x.en) + '</p><p class="muted" style="margin:0">' + h(x.fr) + "</p></div>" + illus("session", 44) + '</div><div class="row">' + speakBtns(x.en) + "</div></div>";
   }
   function greet() { var H = new Date().getHours(), g = H < 12 ? "Good morning" : H < 18 ? "Good afternoon" : "Good evening"; return S().name ? g + ", " + S().name : g; }
-  function goalName(g) { return { quotidien: "parler au quotidien", pro: "anglais professionnel", voyage: "voyager", general: "anglais général" }[g] || "à définir"; }
+  function goalName(g) { return { quotidien: "parler au quotidien", pro: "anglais professionnel", voyage: "voyager", examen: "réussir un examen", culture: "films, séries, musique", general: "anglais général" }[g] || "à définir"; }
   var JEUX_HIDDEN = { translate: 1, oral: 1, findword: 1, dictation: 1, speak: 1, listen: 1, conj: 1, describe: 1, mywords: 1 };
   function gamesGrid(limit) {
     var keys = Object.keys(GAMES).filter(function (k) { return !JEUX_HIDDEN[k]; });
