@@ -1465,7 +1465,15 @@
       '<div class="grid2"><div class="card"><div class="row between"><h3>Ma semaine</h3><span class="hint num">' + wk.reduce(function (a, d) { return a + d.xp; }, 0) + ' points</span></div><div class="week">' + wk.map(function (d) { return "<div><em class=\"num\">" + (d.xp || "") + '</em><i class="' + (d.xp ? "on" : "") + '" style="height:' + Math.max(4, Math.round(d.xp / mx * 110)) + 'px"></i><span>' + h(d.label) + "</span></div>"; }).join("") + "</div></div>" +
       '<div class="card stack"><h3>Votre professeur conseille</h3>' + (ls ? "<p>Dernière séance : <b>" + ls.ok + "/" + ls.n + "</b> réussis." + (ls.cats.length ? " À travailler : " + ls.cats.slice(0, 2).map(catName).join(", ") + "." : "") + '</p><div class="row">' + (ls.weakKeys || []).slice(0, 2).map(function (g) { return '<a class="btn soft" href="#g-' + g + '">' + ic(GAMES[g].i) + h(GAMES[g].t) + "</a>"; }).join("") + (ls.lessons || []).slice(0, 1).map(function (l) { return '<a class="btn teal" href="#lesson-' + l + '">' + ic("cap") + "Leçon</a>"; }).join("") + "</div>" : "<p>Faites votre première séance : le professeur repérera vos points forts et vos difficultés.</p>") + (dueW ? '<p class="small muted">' + dueW + " mot" + (dueW > 1 ? "s" : "") + " ou phrase" + (dueW > 1 ? "s" : "") + " à revoir aujourd'hui (révision espacée).</p>" : "") + "</div></div>" +
       '<div class="row" style="margin-top:4px"><a class="btn soft" href="#path">' + ic("path") + 'Mon parcours</a><a class="btn soft" href="#g-conj">' + ic("cap") + 'Conjugaison</a><a class="btn soft" href="#g-mywords">' + ic("book") + "Mes mots acquis (" + acquired(2).length + ")</a></div>" +
-      '<div class="sec-h"><h2>Les jeux</h2><a href="#games" class="small">Tout voir</a></div>' + gamesGrid() + "</div>";
+      '<div class="sec-h"><h2>Les jeux</h2><a href="#games" class="small">Tout voir</a></div>' + gamesGrid() +
+      dailyExprCard() + "</div>";
+  }
+  function dayOfYear(d) { var start = new Date(d.getFullYear(), 0, 0); return Math.floor((d - start) / 864e5); }
+  function dailyExprCard() {
+    var list = window.NE_DAILY_EXPR || [];
+    if (!list.length) return "";
+    var x = list[dayOfYear(new Date()) % list.length];
+    return '<div class="sec-h" style="margin-top:4px"><h2>Expression du jour</h2></div><div class="card stack" style="border-color:var(--brand)"><div class="row between" style="align-items:flex-start"><div class="stack" style="gap:4px"><p class="prompt" style="margin:0">' + h(x.en) + '</p><p class="muted" style="margin:0">' + h(x.fr) + "</p></div>" + illus("session", 44) + '</div><div class="row">' + speakBtns(x.en) + "</div></div>";
   }
   function greet() { var H = new Date().getHours(); return H < 12 ? "Good morning" : H < 18 ? "Good afternoon" : "Good evening"; }
   function goalName(g) { return { quotidien: "parler au quotidien", pro: "anglais professionnel", voyage: "voyager", general: "anglais général" }[g] || "à définir"; }
