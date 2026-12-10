@@ -630,11 +630,9 @@
     var card = function (d) { var r = S().stats["chat-" + d.id]; return '<a class="gcard" href="#" data-d="' + d.id + '">' + illus("chat", 56) + "<b>" + h(d.t) + "</b><span>" + d.turns.length + " échanges · " + lvlBadge(d.lvl) + "</span>" + (r ? '<span class="rate">Fait ' + r.n + " fois</span>" : '<span class="rate" style="color:var(--brand-ink)">Nouveau</span>') + "</a>"; };
     if (theme === "all") {
       el.innerHTML = '<div class="ex-wrap" style="max-width:900px">' + gameHead("chat") + '<div class="row between" style="margin-bottom:14px"><span class="hint">' + NE.dialogues.length + " situations réparties en " + TH.length + " thèmes. Choisissez un thème pour voir ses situations.</span>" + seg("data-cm", [["fr", "Avec aide en français"], ["en", "Tout en anglais"]], mode) + "</div>" +
-        (NE.aiOn() ? '<div class="games" style="margin-bottom:18px"><a class="gcard" href="#" data-free style="border-color:var(--teal)"><span class="gi" style="background:var(--teal-soft);color:var(--teal)">' + ic("sparkle") + "</span><b>Conversation libre</b><span>Discutez de ce que vous voulez avec Naomie.</span></a></div>" : "") +
         '<div class="games">' + TH.map(function (t) { return '<a class="gcard" href="#" data-th="' + t[0] + '">' + illus("chat", 56) + "<b>" + h(t[1]) + "</b><span>" + t[2].length + " situations</span></a>"; }).join("") + "</div></div>";
       bindSeg(el, "data-cm", function (v) { S().settings.chatMode = v; NE.save(); });
       $$("[data-th]", el).forEach(function (b) { b.addEventListener("click", function (e) { e.preventDefault(); S().settings.chatTheme = b.getAttribute("data-th"); NE.save(); gChat(el); }); });
-      var fr = $("[data-free]", el); if (fr) fr.addEventListener("click", function (e) { e.preventDefault(); location.hash = "#tutor"; });
       return;
     }
     var g = TH.filter(function (t) { return t[0] === theme; })[0];
