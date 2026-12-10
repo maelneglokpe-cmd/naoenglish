@@ -185,6 +185,17 @@ button{cursor:pointer}
 .gcard b{font-size:15.5px}
 .gcard span{font-size:13.5px;color:var(--muted);line-height:1.4}
 .gcard .rate{font-size:12px;font-weight:700;color:var(--teal)}
+.vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(130px,100%),1fr));gap:10px}
+.vcard{display:grid;gap:8px;justify-items:center;text-align:center;border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:14px 10px 12px;cursor:pointer;transition:border-color .15s,transform .15s,background-color .15s;font:inherit;color:var(--ink)}
+.vcard:hover{transform:translateY(-2px);border-color:var(--brand)}
+.vcard img.illus,.vcard .illus{width:48px;height:48px;border-radius:13px;object-fit:cover}
+.vcard .vi{width:48px;height:48px;border-radius:13px;display:grid;place-content:center;background:var(--brand-soft);color:var(--brand-ink)}
+.vcard .vi svg{width:24px;height:24px}
+.vcard b{font-size:13px;line-height:1.25;font-weight:700}
+.vcard[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft)}
+.vcard[aria-pressed=true] b{color:var(--brand-ink)}
+.vcard.all{grid-column:1/-1;flex-direction:row;display:flex;align-items:center;gap:12px;justify-content:flex-start;text-align:left;padding:14px 16px}
+.vcard.all .vi{background:linear-gradient(135deg,var(--brand),var(--brand-ink));color:#fff;flex:none}
 .sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:30px 0 12px}
 .sec-h h2{font-size:22px}
 </style>

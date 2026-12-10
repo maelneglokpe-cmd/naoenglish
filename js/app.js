@@ -163,6 +163,12 @@
     $$("[" + attr + "]", root).forEach(function (b) { b.addEventListener("click", function () { $$("[" + attr + "]", root).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); cb(b.getAttribute(attr)); }); });
   }
   function seg(attr, opts, cur) { return '<div class="seg" role="group">' + opts.map(function (o) { return '<button type="button" ' + attr + '="' + o[0] + '" aria-pressed="' + (o[0] === cur) + '">' + o[1] + "</button>"; }).join("") + "</div>"; }
+  function vocabGrid(cur) {
+    var rubrics = ["oral", "findword", "translate", "dictation", "speak", "listen", "conj", "describe"];
+    var all = '<button type="button" class="vcard all" data-vocab="both" aria-pressed="' + (cur === "both") + '"><span class="vi">' + ic("sparkle") + '</span><span class="stack" style="gap:2px"><b>Toutes les rubriques</b><span class="small" style="color:var(--muted)">Séance mixte, un peu de tout</span></span></button>';
+    var cards = rubrics.map(function (k) { var g = GAMES[k]; return '<button type="button" class="vcard" data-vocab="' + k + '" aria-pressed="' + (cur === k) + '">' + illus(k, 48) + "<b>" + g.t + "</b></button>"; }).join("");
+    return '<div class="vocab-grid" role="group">' + all + cards + "</div>";
+  }
   function onEnter(input, fn) { input.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); fn(); } }); }
   function micInto(btn, input, lang) {
     if (!btn) return;
@@ -1330,7 +1336,7 @@
     function intro() {
       var dueW = NE.dueItems("w").length + NE.dueItems("s").length;
       var desc = vocab === "both" ? q.length + ' exercices : ' + (dueW ? dueW + " révision" + (dueW > 1 ? "s" : "") + ", " : "") + 'vocabulaire, traduction, écoute et prononciation. Environ 12 minutes.' : q.length + " exercices de « " + GAMES[vocab].t + " », uniquement.";
-      view.innerHTML = '<div class="ex-wrap stack"><div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">' + greet() + '</span><h1>Séance du jour</h1><p style="opacity:.92">' + desc + '</p></div><div class="card stack"><h3>Exercices de vocabulaire</h3><p class="hint">Comment voulez-vous travailler le vocabulaire aujourd\'hui ? En choisissant une rubrique, la séance ne contient que cet exercice, sans mélange avec les autres.</p>' + seg("data-vocab", [["both", "Toutes les rubriques (séance mixte)"], ["oral", "Compréhension orale"], ["findword", "Trouve le mot"], ["translate", "Traduire des phrases"], ["dictation", "Dictée"], ["speak", "Prononcer"], ["listen", "Écouter et traduire"], ["conj", "Conjugaison"], ["describe", "Décrire une image"]], vocab) + '</div><div class="row"><button class="btn primary" id="startSess">' + ic("play") + 'Commencer</button><a class="btn ghost" href="#home">Annuler</a></div></div>';
+      view.innerHTML = '<div class="ex-wrap stack"><div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">' + greet() + '</span><h1>Séance du jour</h1><p style="opacity:.92">' + desc + '</p></div><div class="card stack"><h3>Exercices de vocabulaire</h3><p class="hint">Comment voulez-vous travailler le vocabulaire aujourd\'hui ? En choisissant une rubrique, la séance ne contient que cet exercice, sans mélange avec les autres.</p>' + vocabGrid(vocab) + '</div><div class="row"><button class="btn primary" id="startSess">' + ic("play") + 'Commencer</button><a class="btn ghost" href="#home">Annuler</a></div></div>';
       bindSeg(view, "data-vocab", function (v) { vocab = v; q = buildSession(vocab); ctxSession.q = q; intro(); });
       $("#startSess").addEventListener("click", function () { started = true; step(); });
     }
