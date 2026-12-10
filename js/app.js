@@ -1548,14 +1548,14 @@
       for (var i = 0; i < NE.LVLS.length; i++) { if (!score[NE.LVLS[i]]) continue; var s = score[NE.LVLS[i]]; if (s.ok / s.n < 0.6) { lvl = NE.LVLS[i]; break; } }
       S().level = lvl; S().placement = { date: Date.now(), score: score }; NE.save();
       var desc = { A1: "Vous démarrez : on construit les bases solides (présent, vocabulaire essentiel).", A2: "Vous comprenez des phrases simples : on travaille les temps du passé et les échanges courants.", B1: "Vous êtes autonome au quotidien : on vise la fluidité, les conditionnels et les phrasal verbs.", B2: "Bon niveau : on affine l'anglais professionnel, les nuances et les expressions naturelles.", C1: "Niveau avancé : on travaille le style, les tournures soutenues et le vocabulaire précis.", C2: "Niveau maîtrise : on vise la finesse, le registre littéraire et les expressions rares." }[lvl];
-      view.innerHTML = '<div class="ex-wrap stack"><div class="card today"><span class="eyebrow" style="color:#fff;opacity:.85">Résultat du test</span><h1>Votre niveau de travail : ' + lvl + '</h1><p>' + desc + '</p><div class="meta num">' + NE.LVLS.map(function (l) { var s = score[l]; return s ? "<span>" + l + " : <b>" + s.ok + "/" + s.n + "</b></span>" : ""; }).join("") + "</div></div>" + goalPicker() + "</div>";
+      view.innerHTML = '<div class="ex-wrap stack"><div class="card today"><span class="eyebrow" style="color:#fff;opacity:.85">Résultat du test</span><h1>Votre niveau de travail : ' + lvl + '</h1><p>' + desc + '</p><div class="meta num">' + NE.LVLS.map(function (l) { var s = score[l]; return s ? "<span>" + l + " : <b>" + s.ok + "/" + s.n + "</b></span>" : ""; }).join("") + "</div></div>" + goalPicker("#welcome") + "</div>";
       bindGoal();
     }
     q();
   }
-  function goalPicker() {
+  function goalPicker(backHref) {
     var G = [["quotidien", "Parler au quotidien", "Conversations, sorties, vie courante"], ["pro", "Progresser au travail", "E-mails, réunions, finance, entretiens"], ["voyage", "Voyager", "Hôtel, restaurant, transports"], ["general", "Anglais général", "Un peu de tout, équilibré"]];
-    return '<div class="card stack"><h2>Quel est votre objectif ?</h2><div class="grid2">' + G.map(function (g) { return '<button class="opt" data-goal="' + g[0] + '"' + (S().goal === g[0] ? ' style="border-color:var(--brand)"' : "") + "><b>" + g[1] + '</b><br><span class="hint">' + g[2] + "</span></button>"; }).join("") + "</div></div>";
+    return (backHref ? '<a class="back" href="' + backHref + '">' + ic("back") + "Retour</a>" : "") + '<div class="card stack"><h2>Quel est votre objectif ?</h2><div class="grid2">' + G.map(function (g) { return '<button class="opt" data-goal="' + g[0] + '"' + (S().goal === g[0] ? ' style="border-color:var(--brand)"' : "") + "><b>" + g[1] + '</b><br><span class="hint">' + g[2] + "</span></button>"; }).join("") + "</div></div>";
   }
   function bindGoal() { $$("[data-goal]").forEach(function (b) { b.addEventListener("click", function () { S().goal = b.getAttribute("data-goal"); NE.save(); toast("Objectif enregistré"); location.hash = "#home"; }); }); }
 
@@ -1571,7 +1571,7 @@
   var LVL_LABELS = { A1: "Débutant", A2: "Élémentaire", B1: "Intermédiaire", B2: "Intermédiaire avancé", C1: "Avancé", C2: "Maîtrise" };
   function welcome() {
     view.innerHTML = '<div class="ex-wrap stack"><div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">Bienvenue sur NaoEnglish</span><h1>Votre professeur d\'anglais, tous les jours, 15 minutes.</h1><p>Un test de 10 minutes pour connaître votre niveau, puis un parcours qui s\'adapte à vos erreurs : vocabulaire, traduction, écoute, prononciation au micro et conversations.</p><div class="row"><a class="btn primary" href="#placement">' + ic("play") + 'Commencer le test de niveau</a></div></div><div class="card stack"><h3>Choisissez directement votre niveau</h3><div class="lvlpick">' + NE.LVLS.map(function (l) { return '<button data-lv="' + l + '"><b>' + l + "</b><span>" + LVL_LABELS[l] + "</span></button>"; }).join("") + '</div></div></div>';
-    $$("[data-lv]").forEach(function (b) { b.addEventListener("click", function () { S().level = b.getAttribute("data-lv"); NE.save(); view.innerHTML = '<div class="ex-wrap stack">' + goalPicker() + "</div>"; bindGoal(); }); });
+    $$("[data-lv]").forEach(function (b) { b.addEventListener("click", function () { S().level = b.getAttribute("data-lv"); NE.save(); view.innerHTML = '<div class="ex-wrap stack">' + goalPicker('#welcome') + "</div>"; bindGoal(); }); });
   }
 
   /* ---------- Accueil / tableau de bord ---------- */
@@ -1641,7 +1641,7 @@
       return '<div class="lv card ' + (i === cur ? "cur" : i < cur ? "done" : "") + '"><div class="dot">' + l + '</div><div class="stack" style="gap:10px"><div class="row between"><b>' + info[l] + "</b>" + (i === cur ? '<span class="badge lvl">Niveau actuel</span>' : "") + '</div><div class="hbar"><span class="small muted">Vocabulaire</span><span class="t"><i style="width:' + Math.round(known / ws.length * 100) + '%"></i></span><b class="num small">' + known + "/" + ws.length + '</b></div><span class="hint num">Objectif du niveau : ' + ({ A1: "1 000", A2: "1 500", B1: "2 000", B2: "2 500", C1: "1 500", C2: "1 500" })[l] + " mots · " + ws.length + " disponibles dans l'application</span>" + '<div class="row">' + gs.map(function (g) { var st = s.stats["lesson-" + g.id]; return '<a class="btn ' + (st && st.ok ? "teal" : "soft") + '" href="#lesson-' + g.id + '">' + ic("cap") + h(g.t) + (st && st.ok ? " ✓" : "") + "</a>"; }).join("") + "</div>" + (i !== cur ? '<button class="btn ghost small" data-set="' + l + '" style="justify-self:start">Travailler au niveau ' + l + "</button>" : "") + "</div></div>";
     }).join("") + "</div></div>";
     $$("[data-set]").forEach(function (b) { b.addEventListener("click", function () { S().level = b.getAttribute("data-set"); NE.save(); toast("Niveau de travail : " + S().level); path(); }); });
-    $("#goal").addEventListener("click", function () { view.innerHTML = '<div class="ex-wrap stack">' + goalPicker() + "</div>"; bindGoal(); });
+    $("#goal").addEventListener("click", function () { view.innerHTML = '<div class="ex-wrap stack">' + goalPicker('#path') + "</div>"; bindGoal(); });
   }
   function lesson(id) {
     var g = NE.grammar.filter(function (x) { return x.id === id; })[0];
@@ -1755,7 +1755,7 @@
     if (guessKey) { document.removeEventListener("keydown", guessKey); guessKey = null; }
     if (!S().name && r !== "settings") r = "nameGate";
     else if (!S().level && ["placement", "settings", "welcome"].indexOf(r) < 0) r = "welcome";
-    if (S().level && !S().goal && r === "home") { view.innerHTML = '<div class="ex-wrap stack">' + goalPicker() + "</div>"; bindGoal(); drawNav(); return; }
+    if (S().level && !S().goal && r === "home") { view.innerHTML = '<div class="ex-wrap stack">' + goalPicker("#welcome") + "</div>"; bindGoal(); drawNav(); return; }
     drawNav();
     var fab = document.getElementById("nfab");
     if (!fab) { fab = document.createElement("a"); fab.id = "nfab"; fab.href = "#tutor"; fab.setAttribute("aria-label", "Parler à Naomie"); fab.innerHTML = '<span class="nfab-av">' + illus("tutor", 52) + '</span><span class="nfab-t"><b>Naomie</b><small>Une question ?</small></span>'; document.body.appendChild(fab); }
