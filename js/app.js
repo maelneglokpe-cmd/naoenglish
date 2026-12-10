@@ -1065,7 +1065,7 @@
       return v;
     }
     /* Réaffiche la conversation enregistrée */
-    if (!ts.history.length) { var hello = ts.mode === "text" ? "Send me any English text and I'll correct it honestly." : "Hi, I'm Naomie! What do you want to talk about today?"; ts.history.push({ role: "assistant", content: hello }); NE.save(); }
+    if (!ts.history.length) { var nm = S().name ? ", " + S().name : ""; var hello = ts.mode === "text" ? "Send me any English text and I'll correct it honestly." : "Hi" + nm + ", I'm Naomie! What do you want to talk about today?"; ts.history.push({ role: "assistant", content: hello }); NE.save(); }
     var itemIdx = 0;
     ts.history.forEach(function (m) {
       if (m.role === "assistant") bub("t", h(m.content) + ' <button type="button" data-say="' + h(m.content) + '" aria-label="Écouter">' + ic("speaker") + "</button>");
@@ -1083,7 +1083,7 @@
       busy = true; ans.value = ""; grow(); bub("u", h(v));
       var hist = ts.history.slice(); ts.history.push({ role: "user", content: v }); NE.save();
       $("#st", el).textContent = "Naomie lit votre message…"; $("#send", el).disabled = true;
-      NE.ai("tutor", { mode: ts.mode, scenario: ts.scenario, explain: ts.explain, history: hist, message: v }).then(function (r) {
+      NE.ai("tutor", { mode: ts.mode, scenario: ts.scenario, explain: ts.explain, history: hist, message: v, name: S().name }).then(function (r) {
         var st = feedback(r);
         ts.items.push({ msg: v, r: { verdict: r.verdict, score: r.score, errors: r.errors, improve: r.improve, natural: r.natural } });
         var cats = st === "ok" ? null : { grammaire: (r.errors || []).map(function (e) { return e.wrong; }) };
@@ -1327,7 +1327,7 @@
     function naomie(text) {
       var pan = $('[data-p="cor"]', out);
       pan.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
-      NE.ai("describe", { scene: sc.fr, facts: sc.facts, elements: sc.kw.map(function (k) { return k.en[0]; }), answer: text, spoken: spoken, explain: (S().tutor || {}).explain || "fr" }).then(function (a) {
+      NE.ai("describe", { scene: sc.fr, facts: sc.facts, elements: sc.kw.map(function (k) { return k.en[0]; }), answer: text, spoken: spoken, explain: (S().tutor || {}).explain || "fr", name: S().name }).then(function (a) {
         var nz = function (t) { return String(t || "").toLowerCase().replace(/[^a-z0-9' ]/g, "").replace(/\s+/g, " ").trim(); };
         var wf = (a.wrong_facts || []).filter(function (f) { return f && f.said; });
         var sn = (a.sentences || []).filter(function (x) { return x && x.student; });
@@ -1446,6 +1446,15 @@
   }
   function bindGoal() { $$("[data-goal]").forEach(function (b) { b.addEventListener("click", function () { S().goal = b.getAttribute("data-goal"); NE.save(); toast("Objectif enregistré"); location.hash = "#home"; }); }); }
 
+  function nameGate() {
+    view.innerHTML = '<div class="ex-wrap stack"><div class="card today stack" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">Bienvenue sur NaoEnglish</span><h1>Comment vous appelez-vous ?</h1><p>Votre professeure Naomie et toutes les voix de l\'application pourront vous appeler par votre prénom.</p><input class="field" id="namef" placeholder="Votre prénom" autocomplete="given-name" style="max-width:320px" aria-label="Votre prénom"><div class="row"><button class="btn primary" id="namego" disabled>' + ic("play") + "Continuer</button></div></div></div>";
+    var f = $("#namef"), b = $("#namego");
+    f.focus({ preventScroll: true });
+    f.addEventListener("input", function () { b.disabled = !f.value.trim(); });
+    function go() { var v = f.value.trim(); if (!v) return; S().name = v.slice(0, 40); NE.save(); route(); }
+    b.addEventListener("click", go);
+    onEnter(f, go);
+  }
   function welcome() {
     view.innerHTML = '<div class="ex-wrap stack"><div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">Bienvenue sur NaoEnglish</span><h1>Votre professeur d\'anglais, tous les jours, 15 minutes.</h1><p>Un test de 10 minutes pour connaître votre niveau, puis un parcours qui s\'adapte à vos erreurs : vocabulaire, traduction, écoute, prononciation au micro et conversations.</p><div class="row"><a class="btn primary" href="#placement">' + ic("play") + 'Commencer le test de niveau</a></div></div><div class="card stack"><h3>Ou choisissez directement votre niveau</h3><div class="row">' + NE.LVLS.map(function (l) { return '<button class="btn soft" data-lv="' + l + '">' + l + "</button>"; }).join("") + '</div><p class="hint">A1 débutant · A2 élémentaire · B1 intermédiaire · B2 intermédiaire avancé · C1 avancé · C2 maîtrise</p></div></div>';
     $$("[data-lv]").forEach(function (b) { b.addEventListener("click", function () { S().level = b.getAttribute("data-lv"); NE.save(); view.innerHTML = '<div class="ex-wrap stack">' + goalPicker() + "</div>"; bindGoal(); }); });
@@ -1476,7 +1485,7 @@
     var x = list[dayOfYear(new Date()) % list.length];
     return '<div class="sec-h" style="margin-top:4px"><h2>Expression du jour</h2></div><div class="card stack" style="border-color:var(--brand)"><div class="row between" style="align-items:flex-start"><div class="stack" style="gap:4px"><p class="prompt" style="margin:0">' + h(x.en) + '</p><p class="muted" style="margin:0">' + h(x.fr) + "</p></div>" + illus("session", 44) + '</div><div class="row">' + speakBtns(x.en) + "</div></div>";
   }
-  function greet() { var H = new Date().getHours(); return H < 12 ? "Good morning" : H < 18 ? "Good afternoon" : "Good evening"; }
+  function greet() { var H = new Date().getHours(), g = H < 12 ? "Good morning" : H < 18 ? "Good afternoon" : "Good evening"; return S().name ? g + ", " + S().name : g; }
   function goalName(g) { return { quotidien: "parler au quotidien", pro: "anglais professionnel", voyage: "voyager", general: "anglais général" }[g] || "à définir"; }
   var JEUX_HIDDEN = { translate: 1, oral: 1, findword: 1, dictation: 1, speak: 1, listen: 1, conj: 1, describe: 1, mywords: 1 };
   function gamesGrid(limit) {
@@ -1552,6 +1561,7 @@
   function settings() {
     var st = S().settings;
     view.innerHTML = '<div class="ex-wrap stack"><h1>Réglages</h1>' +
+      '<div class="card stack"><h3>Profil</h3><label class="stack" style="gap:6px"><span class="small muted">Votre prénom (utilisé par Naomie et sur l\'accueil)</span><input class="field" id="pname" style="max-width:320px" value="' + h(S().name || "") + '" placeholder="Votre prénom" aria-label="Votre prénom"></label></div>' +
       '<div class="card stack"><h3>Voix et audio</h3><div class="row">' + seg("data-acc", [["en-GB", "Anglais britannique"], ["en-US", "Anglais américain"]], st.accent) + '</div><label class="stack" style="gap:6px"><span class="small muted">Vitesse de lecture : <b id="rv" class="num">' + st.rate + '</b></span><input type="range" id="rate" min="0.6" max="1.2" step="0.05" value="' + st.rate + '"></label><div class="row">' + speakBtns("Hello! This is how I sound. Let's practise together.", { label: "Tester la voix" }) + '</div><p class="hint" id="vinfo"></p></div>' +
       '<div class="card stack"><h3>Explications</h3>' + seg("data-exp", [["auto", "Selon mon niveau"], ["fr", "Français"], ["both", "Les deux"], ["en", "Anglais"]], st.explain) + '<p class="hint">« Selon mon niveau » : français jusqu\'au B1, bilingue en B2, anglais en C1 et C2.</p></div>' +
       '<div class="card stack"><h3>Apparence</h3>' + seg("data-th", [["light", "Clair (blanc)"], ["dark", "Sombre"], ["auto", "Comme mon appareil"]], st.theme) + "</div>" +
@@ -1563,6 +1573,7 @@
     bindSeg(view, "data-exp", function (x) { st.explain = x; NE.save(); });
     bindSeg(view, "data-th", function (x) { st.theme = x; NE.save(); applyTheme(); });
     $("#rate").addEventListener("input", function (e) { st.rate = +e.target.value; $("#rv").textContent = st.rate; NE.save(); });
+    $("#pname").addEventListener("change", function (e) { S().name = e.target.value.trim().slice(0, 40) || null; NE.save(); });
     $("#aisave").addEventListener("click", function () { st.aiUrl = $("#ai").value.trim(); NE.save(); toast(st.aiUrl ? "Adresse enregistrée" : "Naomie désactivée"); });
     $("#aitest").addEventListener("click", function () {
       st.aiUrl = $("#ai").value.trim(); NE.save(); $("#aist").textContent = "Test…";
@@ -1608,13 +1619,15 @@
     var r = currentRoute();
     if (r !== "session") ctxSession = null;
     if (guessKey) { document.removeEventListener("keydown", guessKey); guessKey = null; }
-    if (!S().level && ["placement", "settings", "welcome"].indexOf(r) < 0) r = "welcome";
+    if (!S().name && r !== "settings") r = "nameGate";
+    else if (!S().level && ["placement", "settings", "welcome"].indexOf(r) < 0) r = "welcome";
     if (S().level && !S().goal && r === "home") { view.innerHTML = '<div class="ex-wrap stack">' + goalPicker() + "</div>"; bindGoal(); drawNav(); return; }
     drawNav();
     var fab = document.getElementById("nfab");
     if (!fab) { fab = document.createElement("a"); fab.id = "nfab"; fab.href = "#tutor"; fab.setAttribute("aria-label", "Parler à Naomie"); fab.innerHTML = '<span class="nfab-av">' + illus("tutor", 52) + '</span><span class="nfab-t"><b>Naomie</b><small>Une question ?</small></span>'; document.body.appendChild(fab); }
-    fab.hidden = ["tutor", "welcome", "placement"].indexOf(r) >= 0;
-    if (r === "home") home();
+    fab.hidden = ["tutor", "welcome", "placement", "nameGate"].indexOf(r) >= 0;
+    if (r === "nameGate") nameGate();
+    else if (r === "home") home();
     else if (r === "welcome") welcome();
     else if (r === "placement") placement();
     else if (r === "session") runSession();

@@ -223,7 +223,7 @@
   /* ---------- Stockage ---------- */
   var KEY = "naoenglish-v1";
   function blank() {
-    return { v: 1, created: Date.now(), seen: {}, level: null, goal: null, placement: null, srs: {}, stats: {}, errors: {}, ruleHits: {}, days: {}, recent: [], custom: {}, settings: { accent: "en-GB", rate: 0.95, explain: "auto", theme: "light", timer: false, aiUrl: "" }, sessions: 0, lastSummary: null };
+    return { v: 1, created: Date.now(), seen: {}, name: null, level: null, goal: null, placement: null, srs: {}, stats: {}, errors: {}, ruleHits: {}, days: {}, recent: [], custom: {}, settings: { accent: "en-GB", rate: 0.95, explain: "auto", theme: "light", timer: false, aiUrl: "" }, sessions: 0, lastSummary: null };
   }
   NE.load = function () {
     try { var raw = localStorage.getItem(KEY); if (raw) { var s = JSON.parse(raw); var b = blank(); for (var k in b) if (s[k] === undefined) s[k] = b[k]; for (var k2 in b.settings) if (s.settings[k2] === undefined) s.settings[k2] = b.settings[k2]; if (!s.settings.themeV2) { s.settings.theme = "light"; s.settings.themeV2 = true; } return s; } } catch (e) {}
@@ -456,6 +456,7 @@
     tutor: function (d, L) {
       var lang = d.explain === "en" ? "English" : "French";
       return "You are Naomie, the friendly English tutor of the NaoEnglish app (a woman; sign as Naomie if you sign), available 24/7, for a French speaker at CEFR level " + L + ". " + HONEST + "\n" +
+        (d.name ? "The student's first name is " + JSON.stringify(d.name) + ". Address them by this first name sometimes in your reply (not every time), naturally, the way a friendly tutor would.\n" : "") +
         (d.mode === "roleplay" ? "We are doing a role-play. Situation: " + d.scenario + ". Stay in your role in your reply.\n" : d.mode === "text" ? "The student sends you a text to correct. Correct it thoroughly.\n" : "This is a free conversation. Topic suggestion: " + (d.scenario || "anything the student wants") + ".\n") +
         "Conversation so far (JSON): " + JSON.stringify((d.history || []).slice(-14)) + "\n" +
         "Student's latest message: " + JSON.stringify(d.message) + "\n" +
@@ -465,6 +466,7 @@
     describe: function (d, L) {
       var lang = d.explain === "en" ? "English" : "French";
       return "You are Naomie, the honest English tutor of the NaoEnglish app, for a French speaker at CEFR level " + L + ". " + HONEST +
+        (d.name ? "\nThe student's first name is " + JSON.stringify(d.name) + ". Address them by this first name sometimes in your reply (not every time), naturally." : "") +
         "\nThe student is looking at an illustrated picture and has described it in English" + (d.spoken ? " ORALLY: the text below is an automatic speech transcription, so ignore punctuation and capital letters, and if a word looks like a transcription mistake of a similar-sounding word, say so instead of counting it as an error" : " in writing") + "." +
         "\nYou cannot see the picture, but here is an exact, complete description of what it shows. Treat it as the truth about the picture:\nPICTURE: " + JSON.stringify(d.facts) +
         "\nScene title: " + JSON.stringify(d.scene) + "\nKey vocabulary: " + JSON.stringify(d.elements) +
