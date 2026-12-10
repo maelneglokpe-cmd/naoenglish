@@ -697,7 +697,7 @@
     $$("[data-d]", el).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); startSeries("chat"); runDialogue(el, byId[a.getAttribute("data-d")]); }); });
   }
   function chatShell(el, title, lvl) {
-    el.innerHTML = '<div class="ex-wrap">' + '<div class="gamehead">' + (ctxSession ? "" : '<a class="back" href="#g-chat">' + ic("back") + "Situations</a>") + '<h1 style="font-size:clamp(22px,4vw,30px);flex:1">' + h(title) + "</h1>" + (lvl ? lvlBadge(lvl) : "") + '</div>' + timerRow() + '<div class="card stack"><div class="chat" id="chat" aria-live="polite"></div><div id="inp" class="stack"><textarea class="field" id="ans" rows="2" placeholder="Votre réponse en anglais…" aria-label="Votre réponse"></textarea><div class="row"><button class="btn primary" id="send">Envoyer</button>' + (NE.canRecognize ? '<button class="btn soft" id="mic">' + ic("mic") + "Parler</button>" : "") + '<span class="hint" id="st"></span></div></div></div></div>';
+    el.innerHTML = '<div class="ex-wrap">' + '<div class="gamehead">' + (ctxSession ? "" : '<a class="back" href="#g-chat">' + ic("back") + "Situations</a>") + '<h1 style="font-size:clamp(22px,4vw,30px);flex:1">' + h(title) + "</h1>" + (lvl ? lvlBadge(lvl) : "") + '</div><div class="card stack"><div class="chat" id="chat" aria-live="polite"></div><div id="inp" class="stack"><textarea class="field" id="ans" rows="2" placeholder="Votre réponse en anglais…" aria-label="Votre réponse"></textarea><div class="row"><button class="btn primary" id="send">Envoyer</button>' + (NE.canRecognize ? '<button class="btn soft" id="mic">' + ic("mic") + "Parler</button>" : "") + '<span class="hint" id="st"></span></div></div></div></div>';
     var chat = $("#chat", el);
     return {
       chat: chat,
@@ -708,13 +708,11 @@
     var mode = S().settings.chatMode || "fr", i = 0, retry = 0, okTurns = 0, corrections = 0;
     var ui = chatShell(el, d.t, d.lvl), ans = $("#ans", el);
     micInto($("#mic", el), ans);
-    var timerCtl = null;
-    function restartTimer() { if (timerCtl) timerCtl.stop(); timerCtl = attachTimer(el, function () { if (!ans.value.trim()) ans.value = "I don't know."; send(); }); }
     function teacher(text, tr) {
       ui.add("t", h(text) + ' <button type="button" data-say="' + h(text) + '" aria-label="Réécouter">' + ic("speaker") + "</button>" + (mode === "fr" && tr ? '<span class="tr">' + h(tr) + "</span>" : ""));
       NE.speak(text);
     }
-    function ask() { var t = d.turns[i]; retry = 0; teacher(t[0], t[1]); $("#st", el).textContent = "Échange " + (i + 1) + " / " + d.turns.length; ans.focus({ preventScroll: true }); restartTimer(); }
+    function ask() { var t = d.turns[i]; retry = 0; teacher(t[0], t[1]); $("#st", el).textContent = "Échange " + (i + 1) + " / " + d.turns.length; ans.focus({ preventScroll: true }); }
     function send() {
       var v = ans.value.trim(); if (!v) return; ans.value = "";
       ui.add("u", h(v));
@@ -726,7 +724,7 @@
         retry++;
         var again = NE.pick(["Sorry, I'm not sure I understood. Could you say that again?", "Sorry, could you rephrase that?", "Hmm, I didn't quite catch that. Could you try again?", "Could you say a bit more?"]);
         ui.add("t", h(again) + (mode === "fr" ? '<span class="tr">Je n\'ai pas bien compris. Piste : ' + h(t[4]) + "</span>" : '<span class="tr">Hint: ' + h(t[4]) + "</span>"));
-        NE.speak(again); restartTimer(); return;
+        NE.speak(again); return;
       }
       var st = rules.length ? "part" : relevant ? "ok" : "part";
       if (st === "ok") okTurns++; else corrections++;
@@ -747,7 +745,6 @@
       setTimeout(function () {
         if (i < d.turns.length) ask();
         else {
-          if (timerCtl) timerCtl.stop();
           var fin = NE.pick(["That was great! Thanks for the chat.", "Well done, that was a really good conversation!", "Great job! Your English is getting better and better.", "Thanks, I enjoyed talking with you!"]);
           ui.add("t", h(fin)); NE.speak(fin);
           var sc = S().stats["chat-" + d.id] || (S().stats["chat-" + d.id] = { n: 0 }); sc.n++; NE.save();
@@ -872,12 +869,10 @@
   function songQuiz(el, m, k) {
     var it = m.q[k], dir = it[0], refs = it[2].split("||");
     var en = dir === "en" ? it[1] : refs[0];
-    el.innerHTML = '<div class="ex-wrap">' + gameHead("music", lvlBadge(m.lvl)) + timerRow() + '<div class="card stack" id="box"><span class="eyebrow">' + h(m.title) + " · " + (dir === "en" ? "Traduisez en français" : "Traduisez en anglais") + '</span><div class="row between"><p class="prompt">' + h(it[1]) + "</p>" + (dir === "en" ? speakBtns(it[1]) : "") + '</div><textarea class="field" id="ans" rows="2" autocomplete="off" spellcheck="false" placeholder="' + (dir === "en" ? "Votre traduction en français…" : "Votre traduction en anglais…") + '" aria-label="Votre traduction"></textarea><div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Valider</button><button class="btn ghost" id="skip">Je ne sais pas</button></div><div id="out" class="stack"></div></div></div>';
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("music", lvlBadge(m.lvl)) + '<div class="card stack" id="box"><span class="eyebrow">' + h(m.title) + " · " + (dir === "en" ? "Traduisez en français" : "Traduisez en anglais") + '</span><div class="row between"><p class="prompt">' + h(it[1]) + "</p>" + (dir === "en" ? speakBtns(it[1]) : "") + '</div><textarea class="field" id="ans" rows="2" autocomplete="off" spellcheck="false" placeholder="' + (dir === "en" ? "Votre traduction en français…" : "Votre traduction en anglais…") + '" aria-label="Votre traduction"></textarea><div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Valider</button><button class="btn ghost" id="skip">Je ne sais pas</button></div><div id="out" class="stack"></div></div></div>';
     var ans = $("#ans", el); ans.focus({ preventScroll: true });
-    var timerCtl = attachTimer(el, function () { var sk = $("#skip", el); if (sk && !sk.disabled) sk.click(); });
     function check(skip) {
       if (!skip && !ans.value.trim()) return;
-      timerCtl.stop();
       ans.disabled = true; $("#ok", el).disabled = true; $("#skip", el).disabled = true;
       var res, st;
       if (skip) { res = { status: "ko", cats: {}, rules: [] }; st = "ko"; }
