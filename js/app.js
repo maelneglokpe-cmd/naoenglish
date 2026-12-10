@@ -786,17 +786,21 @@
   /* ---------- Jeu 9 : devine le mot ---------- */
   var guessKey = null;
   var JOKER_MS = 24 * 60 * 60 * 1000, JOKER_MAX = 3;
-  function jokerState() {
-    var st = S().guessJoker || { n: 0, since: 0 };
+  function jokerRaw() {
+    var raw = S().guessJoker;
+    var st = (raw && typeof raw === "object") ? raw : { n: 0, since: 0 };
     if (st.since && Date.now() - st.since >= JOKER_MS) st = { n: 0, since: 0 };
+    return st;
+  }
+  function jokerState() {
+    var st = jokerRaw();
     if (st.n < JOKER_MAX) return { ready: true, left: JOKER_MAX - st.n };
     var left = JOKER_MS - (Date.now() - st.since);
     var h2 = Math.floor(left / 3600000), m2 = Math.max(1, Math.floor((left % 3600000) / 60000));
     return { ready: false, label: h2 > 0 ? h2 + " h " + m2 + " min" : m2 + " min" };
   }
   function useJoker() {
-    var st = S().guessJoker || { n: 0, since: 0 };
-    if (st.since && Date.now() - st.since >= JOKER_MS) st = { n: 0, since: 0 };
+    var st = jokerRaw();
     st.n++; if (st.n === 1) st.since = Date.now();
     S().guessJoker = st; NE.save();
   }
