@@ -94,7 +94,17 @@ window.NE_DIALOGUES = window.NE_DIALOGUES.concat([
  {id:"c44", t:"Parler de ses loisirs", lvl:"A2", turns:[
   ["What do you like doing at the weekend?","Qu'est-ce que tu aimes faire le week-end ?","like/love/enjoy/play/go/read/watch/cook/hiking/running/football","I love going hiking and cooking for my friends.","I love + -ing…"],
   ["How often do you do that?","Tu le fais souvent ?","every/week/month/often/sometimes/usually/twice/once","I go hiking about twice a month.","About… a week / a month."],
-  ["Have you ever tried skiing?","Tu as déjà essayé le ski ?","yes/no/never/tried/once/love/want/would","Never, but I'd love to try this winter.","Yes, I have / Never, but…"]]}
+  ["Have you ever tried skiing?","Tu as déjà essayé le ski ?","yes/no/never/tried/once/love/want/would","Never, but I'd love to try this winter.","Yes, I have / Never, but…"]]},
+ {id:"c45", t:"Demander une augmentation à son chef", lvl:"B1", turns:[
+  ["Hi, you wanted to talk to me? What's on your mind?","Bonjour, vous vouliez me parler ? De quoi s'agit-il ?","like/talk/salary/raise/increase/discuss/would","I'd like to talk about my salary. I think I deserve a raise.","I'd like to talk about… I think I deserve…"],
+  ["I see. Why do you think you deserve one?","Je vois. Pourquoi pensez-vous le mériter ?","because/results/sales/achieved/exceeded/targets/year/worked","Because I exceeded my sales targets this year and took on more responsibilities.","Because I… this year."],
+  ["That's fair. How much of an increase are you expecting?","C'est vrai. À combien de hausse vous attendez-vous ?","percent/%/would like/expecting/around/increase/salary","I was thinking around ten percent, in line with my results.","I was thinking around…"],
+  ["Let me discuss it with HR and get back to you next week.","Je vais en discuter avec les RH et vous recontacter la semaine prochaine.","thank/thanks/sure/understand/look forward/appreciate","Thank you, I really appreciate you considering it.","Thank you, I appreciate…"]]},
+ {id:"c46", t:"Négocier un prix avec un client", lvl:"B2", turns:[
+  ["Your offer looks interesting, but the price seems quite high for us.","Votre offre est intéressante, mais le prix nous semble assez élevé.","understand/however/quality/value/includes/service/but","I understand, but the price includes full support and a dedicated advisor.","I understand, but the price includes…"],
+  ["Could you offer a better rate if we commit for two years?","Pourriez-vous proposer un meilleur tarif si on s'engage pour deux ans ?","yes/could/possible/discount/percent/%/if/commit","Yes, if you commit for two years, I could offer a five percent discount.","If you commit for…, I could offer…"],
+  ["That's still a bit high. Is there any other flexibility?","C'est encore un peu élevé. Y a-t-il une autre marge de manœuvre ?","could/also/waive/fees/first/month/free/include","I could also waive the setup fees for the first month.","I could also…"],
+  ["Alright, that works for us. Can you send the contract?","D'accord, ça nous convient. Pouvez-vous envoyer le contrat ?","yes/sure/of course/send/today/tomorrow/will","Of course, I'll send it to you by tomorrow morning.","Of course, I'll send it by…"]]}
 ]);
 
 /* Thème de chaque conversation */
@@ -108,7 +118,7 @@ window.NE_DIALOG_THEMES = [
   ["sante", "Santé : médecin & pharmacie", ["c11", "c34", "c35", "c36"]],
   ["etudes", "Étudier", ["c23", "c24", "c25"]],
   ["entretien", "Entretien d'embauche", ["c6", "c21", "c41"]],
-  ["travail", "Au travail", ["c7", "c8", "c20", "c15", "c42", "c22"]],
+  ["travail", "Au travail", ["c7", "c8", "c20", "c15", "c42", "c22", "c45", "c46"]],
   ["argent", "Banque & assurance", ["c9", "c16"]],
   ["loisirs", "Loisirs & sorties", ["c43", "c44", "c17"]]
 ];

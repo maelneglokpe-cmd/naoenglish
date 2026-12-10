@@ -1008,32 +1008,27 @@
     { t: "Culture et monde", i: "globe", c: "teal", items: ["Un film ou une série", "Les voyages", "L'actualité", "La musique"] }
   ];
   var TOPICS = TOPIC_GROUPS.reduce(function (a, g) { return a.concat(g.items); }, []);
-  var ROLE_GROUPS = [
-    { t: "Au travail", i: "briefcase", c: "brand", items: ["Entretien d'embauche pour un poste commercial", "Réunion d'équipe : présenter un projet", "Négocier un prix avec un client", "Expliquer un contrat d'assurance à un client", "Demander une augmentation à son chef"] },
-    { t: "Vie quotidienne", i: "sun", c: "amber", items: ["Commander au restaurant", "Consultation chez le médecin", "Réserver un hôtel par téléphone", "Se plaindre d'un produit au service client", "Faire connaissance à une soirée"] }
-  ];
-  var ROLES = ROLE_GROUPS.reduce(function (a, g) { return a.concat(g.items); }, []);
-  var TMODES = [["free", "chat", "Discussion libre", "Parlez de ce que vous voulez"], ["roleplay", "cap", "Jeu de rôle", "Entraînez-vous à une situation réelle"], ["text", "pen", "Corriger mon texte", "E-mail, message, paragraphe…"]];
+  var TMODES = [["free", "chat", "Discussion libre", "Parlez de ce que vous voulez"], ["text", "pen", "Corriger mon texte", "E-mail, message, paragraphe…"]];
   function tutorState() { return S().tutor || (S().tutor = { mode: "free", scenario: "", explain: "fr", history: [], items: [] }); }
   function tutor() {
     var el = view, ts = tutorState();
+    if (ts.mode === "roleplay") { ts.mode = "free"; ts.scenario = ""; NE.save(); }
     var head = '<div class="gamehead">' + illus("tutor", 56) + '<div style="flex:1 1 auto"><h1 style="font-size:clamp(24px,4vw,34px)">Naomie</h1><span class="muted">Votre professeure d\'anglais IA · disponible 24 h/24 · elle vous dit franchement ce qui ne va pas</span></div></div>';
     if (!NE.aiOn()) {
       el.innerHTML = '<div class="ex-wrap stack">' + head + '<div class="card stack"><h3>Naomie n\'est pas disponible dans cette version</h3><p>Elle fonctionne de deux façons :</p><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:6px"><li><b>Dans Claude</b> : ouvrez NaoEnglish depuis Claude (lien de votre version Claude, sur ordinateur ou dans l\'application Claude du téléphone). Naomie y fonctionne sans aucune configuration.</li><li><b>Sur le site publié</b> : reliez votre propre serveur avec une clé API (Réglages → Naomie, guide dans server/README.md).</li></ul><p class="hint">Si vous êtes déjà dans Claude, patientez quelques secondes : Naomie se connecte.</p><a class="btn soft" href="#settings">Ouvrir les réglages</a></div></div>';
       return;
     }
-    if (ts.mode === "roleplay" && ROLES.indexOf(ts.scenario) < 0) ts.scenario = ROLES[0];
     var wide = window.innerWidth >= 1100;
-    var sub = ts.mode === "roleplay" ? "Jeu de rôle · " + ts.scenario : ts.mode === "text" ? "Correction de texte" : ts.scenario ? "Sujet : " + ts.scenario : "Discussion libre";
+    var sub = ts.mode === "text" ? "Correction de texte" : ts.scenario ? "Sujet : " + ts.scenario : "Discussion libre";
     el.innerHTML = '<div class="tutor-wrap">' +
       '<aside class="tutor-side">' +
         '<div class="card tprofile">' + illus("tutor", 64) + '<div class="stack" style="gap:2px"><h1>Naomie</h1><span class="online"><i></i>En ligne · 24 h/24</span></div>' +
           '<p class="small muted" style="grid-column:1/-1;margin:0">Votre professeure d\'anglais IA. Elle vous dit franchement ce qui ne va pas, et comment progresser.</p>' +
           '<div class="stack" style="grid-column:1/-1;gap:6px"><span class="tlabel">Explications</span>' + seg("data-te", [["fr", "En français"], ["en", "En anglais"]], ts.explain) + "</div></div>" +
         '<div class="card tmodes"><span class="tlabel">Que voulez-vous faire ?</span>' + TMODES.map(function (m) { return '<button type="button" class="tmode" data-tm="' + m[0] + '" aria-pressed="' + (m[0] === ts.mode) + '"><span class="ti">' + ic(m[1]) + '</span><span><b>' + m[2] + '</b><span>' + m[3] + "</span></span></button>"; }).join("") + "</div>" +
-        (ts.mode === "text" ? "" : '<details class="card ttopics"' + (wide ? " open" : "") + '><summary><span class="tlabel">' + (ts.mode === "roleplay" ? "Choisir une situation" : "Idées de sujets") + '</span><span class="tcur">' + h(ts.mode === "roleplay" ? ts.scenario : ts.scenario || "Au choix") + "</span></summary>" +
-          (ts.mode === "roleplay" ? ROLE_GROUPS : TOPIC_GROUPS).map(function (g) {
-            return '<div class="tgroup tg-' + g.c + '"><div class="tgh"><span class="ti">' + ic(g.i) + "</span>" + h(g.t) + '</div><div class="tlist">' + g.items.map(function (t) { return '<button type="button" class="topt" ' + (ts.mode === "roleplay" ? "data-role" : "data-topic") + '="' + h(t) + '" aria-pressed="' + (t === ts.scenario) + '">' + h(t) + "</button>"; }).join("") + "</div></div>";
+        (ts.mode === "text" ? "" : '<details class="card ttopics"' + (wide ? " open" : "") + '><summary><span class="tlabel">Idées de sujets</span><span class="tcur">' + h(ts.scenario || "Au choix") + "</span></summary>" +
+          TOPIC_GROUPS.map(function (g) {
+            return '<div class="tgroup tg-' + g.c + '"><div class="tgh"><span class="ti">' + ic(g.i) + "</span>" + h(g.t) + '</div><div class="tlist">' + g.items.map(function (t) { return '<button type="button" class="topt" data-topic="' + h(t) + '" aria-pressed="' + (t === ts.scenario) + '">' + h(t) + "</button>"; }).join("") + "</div></div>";
           }).join("") + "</details>") +
       "</aside>" +
       '<section class="card tchat">' +
@@ -1053,7 +1048,6 @@
       chat.scrollTop = chat.scrollHeight; return d;
     }
     function scenarioUi() {
-      $$("[data-role]", el).forEach(function (b) { b.addEventListener("click", function () { ts.scenario = b.getAttribute("data-role"); ts.history = []; ts.items = []; NE.save(); tutor(); }); });
       $$("[data-topic]", el).forEach(function (b) { b.addEventListener("click", function () { ts.scenario = b.getAttribute("data-topic"); NE.save(); $$("[data-topic]", el).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); $(".tsub", el).textContent = "Sujet : " + ts.scenario; var cur = $(".tcur", el); if (cur) cur.textContent = ts.scenario; if (window.innerWidth < 1100) { var d = $(".ttopics", el); if (d) d.open = false; } var q = "Let's talk about this: " + ts.scenario + ". Tell me something about it!"; ts.history.push({ role: "assistant", content: q }); NE.save(); teacher(q); ans.focus({ preventScroll: true }); }); });
     }
     function teacher(text) { bub("t", h(text) + ' <button type="button" data-say="' + h(text) + '" aria-label="Écouter">' + ic("speaker") + "</button>"); NE.speak(text); }
@@ -1069,14 +1063,14 @@
       return v;
     }
     /* Réaffiche la conversation enregistrée */
-    if (!ts.history.length) { var hello = ts.mode === "text" ? "Send me any English text and I'll correct it honestly." : ts.mode === "roleplay" ? "Let's start the role-play: " + (ts.scenario || ROLES[0]) + ". You start!" : "Hi! I'm Naomie, your English tutor. I'll be honest about your mistakes so you can improve fast. What would you like to talk about?"; ts.history.push({ role: "assistant", content: hello }); NE.save(); }
+    if (!ts.history.length) { var hello = ts.mode === "text" ? "Send me any English text and I'll correct it honestly." : "Hi! I'm Naomie, your English tutor. I'll be honest about your mistakes so you can improve fast. What would you like to talk about?"; ts.history.push({ role: "assistant", content: hello }); NE.save(); }
     var itemIdx = 0;
     ts.history.forEach(function (m) {
       if (m.role === "assistant") bub("t", h(m.content) + ' <button type="button" data-say="' + h(m.content) + '" aria-label="Écouter">' + ic("speaker") + "</button>");
       else { bub("u", h(m.content)); var it = ts.items[itemIdx++]; if (it && it.r) feedback(it.r); }
     });
     scenarioUi();
-    bindSeg(el, "data-tm", function (v) { ts.mode = v; ts.history = []; ts.items = []; ts.scenario = v === "roleplay" ? ROLES[0] : ""; NE.save(); tutor(); });
+    bindSeg(el, "data-tm", function (v) { ts.mode = v; ts.history = []; ts.items = []; ts.scenario = ""; NE.save(); tutor(); });
     bindSeg(el, "data-te", function (v) { ts.explain = v; NE.save(); });
     micInto($("#mic", el), ans);
     function grow() { ans.style.height = "auto"; ans.style.height = Math.min(ans.scrollHeight, 180) + "px"; }
@@ -1189,7 +1183,7 @@
     dictation: { t: "Dictée", d: "Écoutez une phrase et écrivez-la.", i: "pen", run: gDictation },
     listen: { t: "Écouter et traduire", d: "Comprendre l'oral et traduire en français.", i: "headphones", run: gListen },
     order: { t: "Remettre dans l'ordre", d: "Construisez la phrase avec les mots mélangés.", i: "order", run: gOrder },
-    chat: { t: "Jeu de rôle", d: "44 situations classées par thème avec un professeur virtuel.", i: "chat", run: gChat },
+    chat: { t: "Jeu de rôle", d: "46 situations classées par thème avec un professeur virtuel.", i: "chat", run: gChat },
     guess: { t: "Devine le mot", d: "Trouvez le mot anglais lettre par lettre, avec 6 vies.", i: "bulb", run: gGuess },
     mywords: { t: "Mes mots acquis", d: "Tous vos mots appris, leur niveau de maîtrise, et des exercices pour vérifier que vous les savez toujours.", i: "book", run: myWords },
     conj: { t: "Conjugaison", d: "Les 14 temps de l'anglais expliqués, tableaux, atelier de phrases, verbes irréguliers et exercices corrigés.", i: "cap", run: gConj },
