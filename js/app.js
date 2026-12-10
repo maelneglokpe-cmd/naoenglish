@@ -987,6 +987,12 @@
       NE.speak(ref);
     }
   }
+  function sessionConj(el) {
+    var idsAll = C.T.filter(function (t) { return NE.lvlIndex(t.lvl) <= NE.lvlIndex(S().level || "B1"); }).map(function (t) { return t.id; });
+    if (!idsAll.length) idsAll = C.T.map(function (t) { return t.id; });
+    series = { game: "conj", n: 1, k: 0, base: 0, bonus: 0, max: 0, ok: 0, part: 0, ko: 0, combo: 0, best: 0, t0: Date.now(), plan: buildPlan(idsAll, 1, true) };
+    conjQ(el);
+  }
 
 
   /* ---------- Naomie, professeure IA (24 h/24) ---------- */
@@ -1310,7 +1316,7 @@
       for (var i = 0; i < n; i++) only.push(vocab);
       return only;
     }
-    var goal = S().goal, q = ["oral", "guess", "match", "translate", "order", "translate", "dictation", "findword", "listen", "speak", "translate"];
+    var goal = S().goal, q = ["oral", "guess", "match", "translate", "conj", "order", "translate", "dictation", "findword", "describe", "listen", "speak", "translate"];
     if (goal === "pro") q.splice(5, 0, "translate");
     if (goal === "voyage" || goal === "quotidien") q.splice(7, 0, "listen");
     if (acquired(2).length >= 4) q.splice(3, 0, "review");
@@ -1331,6 +1337,7 @@
       if (k >= q.length) return summary();
       view.innerHTML = '<div class="ex-wrap"><div class="sessbar"><a class="back" href="#home" id="quit">' + ic("x") + 'Quitter</a><div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + q.length + '" aria-valuenow="' + k + '"><i style="width:' + Math.round(k / q.length * 100) + '%"></i></div><b class="num small">' + (k + 1) + "/" + q.length + '</b></div><div id="sv"></div></div>';
       if (q[k] === "review") { var pool = acquired(2), old = oldAcquired(); series = { game: "mywords", n: 1, k: 0, base: 0, bonus: 0, max: 0, ok: 0, part: 0, ko: 0, combo: 0, best: 0, t0: Date.now(), pool: [old || NE.pick(pool)] }; checkQ($("#sv")); }
+      else if (q[k] === "conj") sessionConj($("#sv"));
       else GAMES[q[k]].run($("#sv"));
       window.scrollTo(0, 0);
     }
@@ -1411,8 +1418,9 @@
   }
   function greet() { var H = new Date().getHours(); return H < 12 ? "Good morning" : H < 18 ? "Good afternoon" : "Good evening"; }
   function goalName(g) { return { quotidien: "parler au quotidien", pro: "anglais professionnel", voyage: "voyager", general: "anglais général" }[g] || "à définir"; }
+  var JEUX_HIDDEN = { translate: 1, oral: 1, findword: 1, dictation: 1, speak: 1, listen: 1, conj: 1, describe: 1 };
   function gamesGrid() {
-    return '<div class="games">' + Object.keys(GAMES).map(function (k) {
+    return '<div class="games">' + Object.keys(GAMES).filter(function (k) { return !JEUX_HIDDEN[k]; }).map(function (k) {
       var g = GAMES[k], st = S().stats[k], n = st ? st.ok + st.part + st.ko : 0;
       return '<a class="gcard" href="#g-' + k + '">' + illus(k, 64) + "<b>" + g.t + "</b><span>" + g.d + "</span>" + (n ? '<span class="rate num">' + Math.round((st.ok + st.part / 2) / n * 100) + " % de réussite · " + n + " exercices</span>" : "") + ((S().best || {})[k] ? '<span class="rate num" style="color:var(--amber)">Record : ' + S().best[k].pct + " % · " + S().best[k].pts + " pts</span>" : "") + "</a>";
     }).join("") + "</div>";
