@@ -377,4 +377,9 @@ eventual|final|adjectif|C1|fauxamis|The eventual cost was much higher.|Le coût 
 deception|tromperie|nom|C1|fauxamis|The deal was based on deception.|L'accord reposait sur une tromperie.|Faux ami : une déception se dit a disappointment.
 disappointed|déçu|adjectif|B1|fauxamis|I'm disappointed with the results.|Je suis déçu par les résultats.
 deceive|tromper|verbe|C1|fauxamis|He deceived his investors.|Il a trompé ses investisseurs.|Faux ami : décevoir se dit disappoint.
+commute|faire la navette/trajet domicile-travail|verbe, nom|B1|pro|I commute to work by train.|Je fais la navette jusqu'au travail en train.
+overwhelmed|débordé/submergé|adjectif|B1|pro|She felt overwhelmed by the workload.|Elle se sentait débordée par la charge de travail.
+nosy|curieux/fouineur|adjectif|B1|quotidien|Sorry for being nosy, but what happened?|Désolé d'être curieux, mais que s'est-il passé ?
+stingy|radin/avare|adjectif|B1|quotidien|He's too stingy to buy a round.|Il est trop radin pour payer une tournée.
+groggy|groggy/dans le brouillard|adjectif|B1|quotidien|I woke up feeling groggy after the flight.|Je me suis réveillé dans le brouillard après le vol.
 `;
