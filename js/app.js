@@ -1501,7 +1501,7 @@
     }
     function step() {
       if (k >= q.length) return summary();
-      view.innerHTML = '<div class="ex-wrap"><div class="sessbar"><a class="back" href="#home" id="quit">' + ic("x") + 'Quitter</a><div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + q.length + '" aria-valuenow="' + k + '"><i style="width:' + Math.round(k / q.length * 100) + '%"></i></div><b class="num small">' + (k + 1) + "/" + q.length + '</b></div><div id="sv"></div></div>';
+      view.innerHTML = '<div class="ex-wrap"><div class="sessbar"><a class="back" href="#session" id="quit">' + ic("x") + 'Quitter</a><div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + q.length + '" aria-valuenow="' + k + '"><i style="width:' + Math.round(k / q.length * 100) + '%"></i></div><b class="num small">' + (k + 1) + "/" + q.length + '</b></div><div id="sv"></div></div>';
       if (q[k] === "review") { var pool = acquired(2), old = oldAcquired(); series = { game: "mywords", n: 1, k: 0, base: 0, bonus: 0, max: 0, ok: 0, part: 0, ko: 0, combo: 0, best: 0, t0: Date.now(), pool: [old || NE.pick(pool)] }; checkQ($("#sv")); }
       else if (q[k] === "conj") sessionConj($("#sv"));
       else GAMES[q[k]].run($("#sv"));
