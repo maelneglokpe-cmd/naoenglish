@@ -161,10 +161,10 @@
   function lvlBadge(l) { return '<span class="badge lvl">' + h(l) + "</span>"; }
   var TIMER_LIMIT = 60;
   var activeTimer = null;
-  function timerRow() { return '<div class="row between" style="margin:-4px 0 12px"><label class="row small" style="gap:6px"><input type="checkbox" id="tm"' + (S().settings.timer ? " checked" : "") + '> Chronomètre (1 min)</label><span class="num muted" id="clock"></span></div>'; }
+  function timerRow() { if (ctxSession) return ""; return '<div class="row between" style="margin:-4px 0 12px"><label class="row small" style="gap:6px"><input type="checkbox" id="tm"' + (S().settings.timer ? " checked" : "") + '> Chronomètre (1 min)</label><span class="num muted" id="clock"></span></div>'; }
   function attachTimer(el, onExpire) {
     if (activeTimer) activeTimer.stop();
-    var timerOn = !!S().settings.timer, t0 = Date.now(), timer = null, over = false;
+    var timerOn = !ctxSession && !!S().settings.timer, t0 = Date.now(), timer = null, over = false;
     function clock() {
       var c = $("#clock", el); if (!c) return;
       if (!timerOn) { c.textContent = ""; return; }
