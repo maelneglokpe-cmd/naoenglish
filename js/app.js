@@ -1323,14 +1323,14 @@
     return q;
   }
   function runSession() {
-    var vocab = S().settings.vocabPref || "both", q = buildSession(vocab), k = 0, started = false;
+    var vocab = "both", q = buildSession(vocab), k = 0, started = false;
     ctxSession = { results: [], q: q, advance: function () { k++; step(); } };
     intro();
     function intro() {
       var dueW = NE.dueItems("w").length + NE.dueItems("s").length;
       var desc = vocab === "both" ? q.length + ' exercices : ' + (dueW ? dueW + " révision" + (dueW > 1 ? "s" : "") + ", " : "") + 'vocabulaire, traduction, écoute et prononciation. Environ 12 minutes.' : q.length + " exercices de « " + GAMES[vocab].t + " », uniquement.";
       view.innerHTML = '<div class="ex-wrap stack"><div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">' + greet() + '</span><h1>Séance du jour</h1><p style="opacity:.92">' + desc + '</p></div><div class="card stack"><h3>Exercices de vocabulaire</h3><p class="hint">Comment voulez-vous travailler le vocabulaire aujourd\'hui ? En choisissant une rubrique, la séance ne contient que cet exercice, sans mélange avec les autres.</p>' + seg("data-vocab", [["both", "Les deux (séance mixte)"], ["oral", "Compréhension orale seule"], ["findword", "Trouve le mot seul"]], vocab) + '</div><div class="row"><button class="btn primary" id="startSess">' + ic("play") + 'Commencer</button><a class="btn ghost" href="#home">Annuler</a></div></div>';
-      bindSeg(view, "data-vocab", function (v) { vocab = v; S().settings.vocabPref = v; NE.save(); q = buildSession(vocab); ctxSession.q = q; intro(); });
+      bindSeg(view, "data-vocab", function (v) { vocab = v; q = buildSession(vocab); ctxSession.q = q; intro(); });
       $("#startSess").addEventListener("click", function () { started = true; step(); });
     }
     function step() {
