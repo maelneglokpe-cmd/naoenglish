@@ -1183,51 +1183,47 @@
   function gDescribe(el, forced) {
     var sc = forced || pickScene();
     var minW = sc.lvl === "A1" ? 25 : sc.lvl === "A2" ? 35 : sc.lvl === "B1" ? 50 : 65;
-    var mode = NE.canRecognize ? (S().descMode || "write") : "write";
     el.innerHTML = '<div class="ex-wrap" style="max-width:820px">' + gameHead("describe", lvlBadge(sc.lvl)) +
       '<div class="card stack desc-card">' +
-      '<div class="row between dtop"><b>' + h(sc.fr) + "</b>" + (NE.canRecognize ? seg("data-dm", [["write", ic("pen") + "Écrit"], ["oral", ic("mic") + "Oral"]], mode) : "") + "</div>" +
+      '<div class="dtop"><b>' + h(sc.fr) + "</b></div>" +
       '<figure class="scene">' + sc.draw("s" + Date.now().toString(36)) + "</figure>" +
       '<div id="zone" class="stack">' +
         '<p class="dq">' + L("Décris en anglais ce qui se passe sur l'image.", "Describe what is happening in the picture.") + "</p>" +
-        '<button type="button" class="microw" id="bigmic"' + (mode === "oral" ? "" : " hidden") + '><span class="bigmic">' + ic("mic") + '</span><span id="micst">Appuyer pour parler</span></button>' +
         '<textarea class="field" id="ans" rows="4"></textarea>' +
-        '<div class="row between"><div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Corriger</button><button class="btn ghost" id="hlp" aria-expanded="false">' + ic("bulb") + 'Aide</button></div><span class="small muted num" id="wc"></span></div>' +
+        '<div class="row between"><div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Corriger</button>' + (NE.canRecognize ? '<button type="button" class="dmic" id="bigmic" aria-label="Dicter" title="Dicter">' + ic("mic") + "</button>" : "") + '<button class="btn ghost" id="hlp" aria-expanded="false">' + ic("bulb") + 'Aide</button></div><span class="small muted num" id="wc"></span></div>' +
         '<div id="help" class="dhelp" hidden><p class="small muted">Where? · Who? · What are they doing? · What are they wearing? · How do they feel?</p><div class="tlist">' +
           NE.imagePhrases.reduce(function (acc, g) { return acc.concat(g[1]); }, []).map(function (p) { return '<button type="button" class="topt" data-ins="' + h(p) + '">' + h(p) + "</button>"; }).join("") +
         '</div><button type="button" class="linkbtn" id="skip">Je ne sais pas : voir un exemple</button></div>' +
       "</div>" +
       '<div id="out"></div></div></div>';
     var ans = $("#ans", el), out = $("#out", el), done = false, spoken = false, bm = $("#bigmic", el);
-    function setMode(m) { mode = m; bm.hidden = m !== "oral"; ans.placeholder = m === "oral" ? "Votre texte apparaîtra ici (modifiable)" : "In this picture, I can see…"; }
     function wc() { var n = ans.value.trim() ? ans.value.trim().split(/\s+/).length : 0; var w = $("#wc", el); w.textContent = n + " / " + minW + " mots"; w.style.color = n >= minW ? "var(--ok)" : ""; }
-    setMode(mode); wc();
+    ans.placeholder = "In this picture, I can see…"; wc();
     ans.addEventListener("input", wc);
-    bindSeg(el, "data-dm", function (m) { S().descMode = m; NE.save(); setMode(m); });
     $("#hlp", el).addEventListener("click", function () { var hp = $("#help", el); hp.hidden = !hp.hidden; this.setAttribute("aria-expanded", String(!hp.hidden)); });
     $$("[data-ins]", el).forEach(function (b) { b.addEventListener("click", function () { var t = b.getAttribute("data-ins").replace(/…$/, " ").replace(/ \/ .*$/, " "); var v = ans.value; ans.value = v + (v && !/\s$/.test(v) ? " " : "") + t; ans.focus(); wc(); }); });
-    bm.addEventListener("click", function () {
+    if (bm) bm.addEventListener("click", function () {
       if (bm.classList.contains("rec")) { NE.stopListening(); return; }
-      bm.classList.add("rec"); $("#micst", el).textContent = "J'écoute… appuyer pour arrêter";
+      bm.classList.add("rec"); bm.innerHTML = ic("stop");
       NE.listen({ timeout: 60000, pause: 2600 }).then(function (alts) {
         var t = (alts[0].t || "").trim(); if (!t) return;
         t = t.charAt(0).toUpperCase() + t.slice(1); if (!/[.!?]$/.test(t)) t += ".";
         ans.value = ans.value.trim() ? ans.value.trim() + " " + t : t; spoken = true; wc();
       }).catch(function (e) { toast(NE.micError(e.code), 4200); })
-        .then(function () { bm.classList.remove("rec"); $("#micst", el).textContent = ans.value.trim() ? "Continuer à parler" : "Appuyer pour parler"; });
+        .then(function () { bm.classList.remove("rec"); bm.innerHTML = ic("mic"); });
     });
     $("#ok", el).addEventListener("click", function () { if (!ans.value.trim()) { ans.classList.remove("shake"); void ans.offsetWidth; ans.classList.add("shake"); return; } finish(false); });
     $("#skip", el).addEventListener("click", function () { finish(true); });
     function say(t) { return '<button type="button" class="btn ghost ico" data-say="' + h(t) + '" aria-label="Écouter">' + ic("speaker") + "</button>"; }
     function finish(skipped) {
       if (done) return; done = true;
-      if (bm.classList.contains("rec")) NE.stopListening();
+      if (bm && bm.classList.contains("rec")) NE.stopListening();
       var text = skipped ? "" : ans.value.trim();
       var r = NE.gradeDescription(sc, text, { spoken: spoken });
       var st = skipped ? "ko" : r.status;
       afterRecord(NE.record("describe", st, sc.lvl, st === "ok" ? null : { vocabulaire: r.missed.map(function (k) { return k.en[0]; }), grammaire: r.issues.map(function (i) { return i.s; }) }));
       report("describe", st, null, skipped ? 0 : r.score, 10);
-      $("#zone", el).hidden = true; $(".dtop .seg", el) && ($(".dtop .seg", el).hidden = true);
+      $("#zone", el).hidden = true;
       var ai = !skipped && NE.aiOn();
       var last = series && series.game === "describe" && series.k >= series.n;
       var model = h(NE.highlightModel(sc)).replace(/\u0001/g, "<mark>").replace(/\u0002/g, "</mark>");
@@ -1287,7 +1283,7 @@
         $("#askai", el).addEventListener("click", function () { naomie(text); });
       });
     }
-    if (mode === "write") ans.focus({ preventScroll: true });
+    ans.focus({ preventScroll: true });
   }
 
   /* ---------- Séance du jour ---------- */
