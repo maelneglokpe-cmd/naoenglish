@@ -47,7 +47,8 @@
   /* ---------- Illustrations : un bonhomme par rubrique ---------- */
   var ILL = {
     translate: { bg: "#f8e1ee", shirt: "#b8448c", skin: "#8d5524", hair: "short" },
-    words: { bg: "#e0f2ef", shirt: "#0f766e", skin: "#e0ac69", hair: "bun" },
+    oral: { bg: "#e3eefb", shirt: "#2f6fb3", skin: "#f1c27d", hair: "short" },
+    findword: { bg: "#fdf0dc", shirt: "#d97706", skin: "#5c3a21", hair: "afro" },
     match: { bg: "#fdf0dc", shirt: "#d97706", skin: "#5c3a21", hair: "afro" },
     speak: { bg: "#ece4fb", shirt: "#6d4bc4", skin: "#c68642", hair: "long" },
     dictation: { bg: "#e3eefb", shirt: "#2f6fb3", skin: "#f1c27d", hair: "short" },
@@ -62,11 +63,11 @@
     describe: { bg: "#e3eefb", shirt: "#2563eb", skin: "#5c3a21", hair: "afro" },
     session: { bg: "rgba(255,255,255,.18)", shirt: "#ffffff", skin: "#8d5524", hair: "afro" }
   };
-  var ILL_IMG = { translate: 1, words: 1, match: 1, speak: 1, dictation: 1, listen: 1, order: 1, chat: 1, guess: 1, mywords: 1, tutor: 1, conj: 1, music: 1, describe: 1, session: 1, path: 1, progress: 1 };
+  var ILL_IMG = { translate: 1, match: 1, speak: 1, dictation: 1, listen: 1, order: 1, chat: 1, guess: 1, mywords: 1, tutor: 1, conj: 1, music: 1, describe: 1, session: 1, path: 1, progress: 1, oral: "dictation", findword: "match" };
   var illN = 0;
   function illus(k, size) {
     var sz = size || 64;
-    if (ILL_IMG[k]) return '<img class="illus photo" src="img/ill-' + k + '.jpg" width="' + sz + '" height="' + sz + '" alt="" loading="lazy">';
+    if (ILL_IMG[k]) return '<img class="illus photo" src="img/ill-' + (typeof ILL_IMG[k] === "string" ? ILL_IMG[k] : k) + '.jpg" width="' + sz + '" height="' + sz + '" alt="" loading="lazy">';
     var c = ILL[k] || ILL.translate, id = "cl" + (illN++);
     var cap = '<path d="M33.5 43c-1-12 29-12 29 0-3-5-26-6-29 0z" fill="#21160f"/>';
     var back = c.hair === "afro" ? '<circle cx="48" cy="40" r="19" fill="#21160f"/>' : c.hair === "long" ? '<path d="M31 64c-4-20 0-34 17-34s21 14 17 34z" fill="#21160f"/>' : "";
@@ -177,7 +178,7 @@
   /* ---------- Contexte de jeu (libre ou séance) ---------- */
   var ctxSession = null;
   var series = null;
-  var SERIES_LEN = { mywords: 10, conj: 8, music: 6, translate: 8, words: 10, match: 3, speak: 6, dictation: 6, listen: 6, order: 8, chat: 1, guess: 6, describe: 4 };
+  var SERIES_LEN = { mywords: 10, conj: 8, music: 6, translate: 8, oral: 10, findword: 10, match: 3, speak: 6, dictation: 6, listen: 6, order: 8, chat: 1, guess: 6, describe: 4 };
   function startSeries(game) { series = { game: game, n: SERIES_LEN[game] || 8, k: 0, base: 0, bonus: 0, max: 0, ok: 0, part: 0, ko: 0, combo: 0, best: 0, t0: Date.now() }; }
   function report(game, st, res, pts, max) {
     if (ctxSession) ctxSession.results.push({ game: game, st: st, cats: (res && res.cats) || {}, rules: (res && res.rules) || [] });
@@ -306,63 +307,75 @@
   /* ---------- Jeu 2 : traduire des mots ---------- */
   function stripFr(s) { return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9' ]/g, " ").replace(/^\s*(le|la|les|l'|un|une|des|du|se|s'|de|d')\s*/, "").replace(/\s+/g, " ").trim(); }
   function stripEn(s) { return NE.normEn(s).filter(function (t, i) { return !(i === 0 && ["to", "a", "an", "the"].indexOf(t) >= 0); }).join(" "); }
-  function gWords(el) {
-    var st0 = S().settings, dir = st0.wordDir || "en-fr", mode = st0.wordMode || "write";
+  function gOral(el) {
+    var dir = S().settings.oralDir || "en-fr";
     var w = pickWord(function (x) { return x.en.length <= 22; }); remember(w.id);
     var q = dir === "en-fr" ? w.en : w.fr.join(" / ");
-    var opts = [];
-    if (mode === "choose") {
-      var same = NE.shuffle(NE.words.filter(function (x) { return x.id !== w.id && x.pos === w.pos && Math.abs(NE.lvlIndex(x.lvl) - NE.lvlIndex(w.lvl)) <= 1; }));
-      if (same.length < 3) same = NE.shuffle(NE.words.filter(function (x) { return x.id !== w.id; }));
-      opts = NE.shuffle([w].concat(same.slice(0, 3)));
-    }
-    el.innerHTML = '<div class="ex-wrap">' + gameHead("words", lvlBadge(w.lvl)) + '<div class="row between" style="margin-bottom:14px">' + seg("data-dir", [["en-fr", "Anglais → français"], ["fr-en", "Français → anglais"]], dir) + seg("data-mode", [["write", "Écrire"], ["choose", "Choisir"]], mode) + '</div><div class="card stack" id="box"><span class="eyebrow">' + (dir === "en-fr" ? "Que veut dire ce mot ?" : "Comment dit-on en anglais ?") + '</span><div class="row between"><p class="prompt">' + h(q) + "</p>" + (dir === "en-fr" ? speakBtns(w.en) : "") + '</div><span class="hint">' + h(w.pos) + "</span>" +
-      (mode === "write" ? '<input class="field" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (dir === "en-fr" ? "Traduction en français" : "Traduction en anglais") + '" aria-label="Ta traduction"><div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Valider</button><button class="btn ghost" id="skip">Je ne sais pas</button></div>' : '<div class="opts">' + opts.map(function (o) { return '<button class="opt" data-id="' + o.id + '">' + h(dir === "en-fr" ? o.fr.slice(0, 2).join(" / ") : o.en) + "</button>"; }).join("") + "</div>") +
-      '<div id="out" class="stack"></div></div></div>';
-    bindSeg(el, "data-dir", function (v) { S().settings.wordDir = v; NE.save(); gWords(el); });
-    bindSeg(el, "data-mode", function (v) { S().settings.wordMode = v; NE.save(); gWords(el); });
-    if (dir === "en-fr") NE.speak(w.en);
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("oral", lvlBadge(w.lvl)) + '<div class="row between" style="margin-bottom:14px">' + seg("data-dir", [["en-fr", "Anglais → français"], ["fr-en", "Français → anglais"]], dir) + '</div><div class="card stack" id="box"><span class="eyebrow">' + (dir === "en-fr" ? "Écoutez le mot. Que veut-il dire ?" : "Comment dit-on en anglais ?") + '</span><div class="row between"><p class="prompt">' + h(q) + "</p>" + (dir === "en-fr" ? speakBtns(w.en) : "") + '</div><span class="hint">' + h(w.pos) + '</span><input class="field" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (dir === "en-fr" ? "Traduction en français" : "Traduction en anglais") + '" aria-label="Ta traduction"><div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Valider</button><button class="btn ghost" id="skip">Je ne sais pas</button></div><div id="out" class="stack"></div></div></div>';
+    bindSeg(el, "data-dir", function (v) { S().settings.oralDir = v; NE.save(); gOral(el); });
     var done = false;
     function finish(st, given) {
       if (done) return; done = true;
       NE.grade(w.id, st === "ok" ? 2 : st === "part" ? 1 : 0);
       var cats = st === "ok" ? null : st === "part" ? { orthographe: [given] } : { vocabulaire: [w.en] };
-      afterRecord(NE.record("words", st, w.lvl, cats)); report("words", st, { cats: cats || {} });
+      afterRecord(NE.record("oral", st, w.lvl, cats)); report("oral", st, { cats: cats || {} });
       var inner = "<dl><dt>Anglais</dt><dd><b>" + h(w.en) + "</b></dd><dt>Français</dt><dd>" + h(w.fr.join(", ")) + "</dd><dt>Nature</dt><dd>" + h(w.pos) + "</dd>" + (given && st !== "ok" ? "<dt>Ta réponse</dt><dd>" + h(given) + "</dd>" : "") + "</dl>" +
         '<p><i>' + h(w.ex) + "</i><br><span class=\"muted\">" + h(w.exFr) + "</span></p>" + (w.note ? '<p class="small"><b>À savoir :</b> ' + h(w.note) + "</p>" : "") +
         '<div class="row">' + speakBtns(w.en, { label: "Le mot" }) + '<button class="btn ghost" data-say="' + h(w.ex) + '">' + ic("speaker") + "L'exemple</button></div>";
       $("#out", el).innerHTML = fbBox(st, st === "part" ? L("Presque : attention à l'orthographe", "Almost: watch the spelling") : LBL[st](), inner);
-      $("#out", el).appendChild(nextRow("words"));
+      $("#out", el).appendChild(nextRow("oral"));
       if (st !== "ok") $("#box", el).classList.add("shake");
       NE.speak(w.en);
     }
-    if (mode === "write") {
-      var ans = $("#ans", el); ans.focus({ preventScroll: true });
-      var check = function () {
-        var v = ans.value.trim(); if (!v) return;
-        var st;
-        if (dir === "en-fr") {
-          var a = stripFr(v), alts = w.fr.map(stripFr);
-          st = alts.some(function (x) { return x === a || (" " + a + " ").indexOf(" " + x + " ") >= 0; }) ? "ok" : alts.some(function (x) { return NE.lev(x, a) <= (x.length >= 6 ? 2 : 1); }) ? "part" : "ko";
-        } else {
-          var b = stripEn(v), t = stripEn(w.en);
-          st = b === t ? "ok" : NE.lev(b, t) <= (t.length >= 6 ? 2 : 1) ? "part" : "ko";
-        }
-        ans.disabled = true; $("#ok", el).disabled = true; $("#skip", el).disabled = true; finish(st, v);
-      };
-      onEnter(ans, check); $("#ok", el).addEventListener("click", check);
-      $("#skip", el).addEventListener("click", function () { ans.disabled = true; finish("ko", ""); });
-    } else {
-      $$(".opt", el).forEach(function (b) {
-        b.addEventListener("click", function () {
-          if (done) return;
-          var good = b.getAttribute("data-id") === w.id;
-          $$(".opt", el).forEach(function (x) { x.disabled = true; if (x.getAttribute("data-id") === w.id) x.classList.add("good"); });
-          if (!good) b.classList.add("wrong");
-          finish(good ? "ok" : "ko", b.textContent);
-        });
-      });
+    var ans = $("#ans", el); ans.focus({ preventScroll: true });
+    var check = function () {
+      var v = ans.value.trim(); if (!v) return;
+      var st;
+      if (dir === "en-fr") {
+        var a = stripFr(v), alts = w.fr.map(stripFr);
+        st = alts.some(function (x) { return x === a || (" " + a + " ").indexOf(" " + x + " ") >= 0; }) ? "ok" : alts.some(function (x) { return NE.lev(x, a) <= (x.length >= 6 ? 2 : 1); }) ? "part" : "ko";
+      } else {
+        var b = stripEn(v), t = stripEn(w.en);
+        st = b === t ? "ok" : NE.lev(b, t) <= (t.length >= 6 ? 2 : 1) ? "part" : "ko";
+      }
+      ans.disabled = true; $("#ok", el).disabled = true; $("#skip", el).disabled = true; finish(st, v);
+    };
+    onEnter(ans, check); $("#ok", el).addEventListener("click", check);
+    $("#skip", el).addEventListener("click", function () { ans.disabled = true; finish("ko", ""); });
+  }
+
+  function gFindWord(el) {
+    var dir = S().settings.findDir || "en-fr";
+    var w = pickWord(function (x) { return x.en.length <= 22; }); remember(w.id);
+    var q = dir === "en-fr" ? w.en : w.fr.join(" / ");
+    var same = NE.shuffle(NE.words.filter(function (x) { return x.id !== w.id && x.pos === w.pos && Math.abs(NE.lvlIndex(x.lvl) - NE.lvlIndex(w.lvl)) <= 1; }));
+    if (same.length < 3) same = NE.shuffle(NE.words.filter(function (x) { return x.id !== w.id; }));
+    var opts = NE.shuffle([w].concat(same.slice(0, 3)));
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("findword", lvlBadge(w.lvl)) + '<div class="row between" style="margin-bottom:14px">' + seg("data-dir", [["en-fr", "Anglais → français"], ["fr-en", "Français → anglais"]], dir) + '</div><div class="card stack" id="box"><span class="eyebrow">' + (dir === "en-fr" ? "Que veut dire ce mot ?" : "Comment dit-on en anglais ?") + '</span><div class="row between"><p class="prompt">' + h(q) + "</p>" + (dir === "en-fr" ? speakBtns(w.en) : "") + '</div><span class="hint">' + h(w.pos) + '</span><div class="opts">' + opts.map(function (o) { return '<button class="opt" data-id="' + o.id + '">' + h(dir === "en-fr" ? o.fr.slice(0, 2).join(" / ") : o.en) + "</button>"; }).join("") + '</div><div id="out" class="stack"></div></div></div>';
+    bindSeg(el, "data-dir", function (v) { S().settings.findDir = v; NE.save(); gFindWord(el); });
+    var done = false;
+    function finish(st, given) {
+      if (done) return; done = true;
+      NE.grade(w.id, st === "ok" ? 2 : st === "part" ? 1 : 0);
+      var cats = st === "ok" ? null : { vocabulaire: [w.en] };
+      afterRecord(NE.record("findword", st, w.lvl, cats)); report("findword", st, { cats: cats || {} });
+      var inner = "<dl><dt>Anglais</dt><dd><b>" + h(w.en) + "</b></dd><dt>Français</dt><dd>" + h(w.fr.join(", ")) + "</dd><dt>Nature</dt><dd>" + h(w.pos) + "</dd>" + (given && st !== "ok" ? "<dt>Ta réponse</dt><dd>" + h(given) + "</dd>" : "") + "</dl>" +
+        '<p><i>' + h(w.ex) + "</i><br><span class=\"muted\">" + h(w.exFr) + "</span></p>" + (w.note ? '<p class="small"><b>À savoir :</b> ' + h(w.note) + "</p>" : "") +
+        '<div class="row">' + speakBtns(w.en, { label: "Le mot" }) + '<button class="btn ghost" data-say="' + h(w.ex) + '">' + ic("speaker") + "L'exemple</button></div>";
+      $("#out", el).innerHTML = fbBox(st, LBL[st](), inner);
+      $("#out", el).appendChild(nextRow("findword"));
+      if (st !== "ok") $("#box", el).classList.add("shake");
+      NE.speak(w.en);
     }
+    $$(".opt", el).forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (done) return;
+        var good = b.getAttribute("data-id") === w.id;
+        $$(".opt", el).forEach(function (x) { x.disabled = true; if (x.getAttribute("data-id") === w.id) x.classList.add("good"); });
+        if (!good) b.classList.add("wrong");
+        finish(good ? "ok" : "ko", b.textContent);
+      });
+    });
   }
 
   /* ---------- Jeu 3 : associer ---------- */
@@ -1157,7 +1170,8 @@
 
   var GAMES = {
     translate: { t: "Traduire des phrases", d: "Du français vers l'anglais, avec correction détaillée.", i: "translate", run: gTranslate },
-    words: { t: "Traduire des mots", d: "Vocabulaire dans les deux sens, avec exemples.", i: "book", run: gWords },
+    oral: { t: "Compréhension orale", d: "Écoutez un mot, écrivez sa traduction, dans les deux sens.", i: "headphones", run: gOral },
+    findword: { t: "Trouve le mot", d: "Choisissez la bonne traduction parmi 4 propositions.", i: "book", run: gFindWord },
     match: { t: "Associer les mots", d: "Reliez les paires français–anglais, séries croissantes.", i: "match", run: gMatch },
     speak: { t: "Prononcer", d: "Écoutez, répétez au micro, recommencez jusqu'à réussir.", i: "mic", run: gSpeak },
     dictation: { t: "Dictée", d: "Écoutez une phrase et écrivez-la.", i: "pen", run: gDictation },
@@ -1291,15 +1305,21 @@
 
   /* ---------- Séance du jour ---------- */
   function buildSession() {
-    var goal = S().goal, q = ["words", "guess", "match", "translate", "order", "translate", "dictation", "words", "listen", "speak", "translate"];
+    var goal = S().goal, q = ["oral", "guess", "match", "translate", "order", "translate", "dictation", "findword", "listen", "speak", "translate"];
     if (goal === "pro") q.splice(5, 0, "translate");
     if (goal === "voyage" || goal === "quotidien") q.splice(7, 0, "listen");
     if (acquired(2).length >= 4) q.splice(3, 0, "review");
     return q;
   }
   function runSession() {
-    var q = buildSession(), k = 0;
+    var q = buildSession(), k = 0, started = false;
     ctxSession = { results: [], q: q, advance: function () { k++; step(); } };
+    intro();
+    function intro() {
+      var dueW = NE.dueItems("w").length + NE.dueItems("s").length;
+      view.innerHTML = '<div class="ex-wrap stack"><div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">' + greet() + '</span><h1>Séance du jour</h1><p style="opacity:.92">' + q.length + ' exercices : ' + (dueW ? dueW + " révision" + (dueW > 1 ? "s" : "") + ", " : "") + 'vocabulaire, traduction, écoute et prononciation. Environ 12 minutes.</p></div><div class="row"><button class="btn primary" id="startSess">' + ic("play") + 'Commencer</button><a class="btn ghost" href="#home">Annuler</a></div></div>';
+      $("#startSess").addEventListener("click", function () { started = true; step(); });
+    }
     function step() {
       if (k >= q.length) return summary();
       view.innerHTML = '<div class="ex-wrap"><div class="sessbar"><a class="back" href="#home" id="quit">' + ic("x") + 'Quitter</a><div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + q.length + '" aria-valuenow="' + k + '"><i style="width:' + Math.round(k / q.length * 100) + '%"></i></div><b class="num small">' + (k + 1) + "/" + q.length + '</b></div><div id="sv"></div></div>';
@@ -1307,7 +1327,6 @@
       else GAMES[q[k]].run($("#sv"));
       window.scrollTo(0, 0);
     }
-    step();
     function summary() {
       var r = ctxSession.results; ctxSession = null;
       var ok = r.filter(function (x) { return x.st === "ok"; }).length, part = r.filter(function (x) { return x.st === "part"; }).length;
@@ -1445,7 +1464,7 @@
       '<div class="grid2"><div class="card stack"><h3>Réussite par type d\'exercice</h3>' + Object.keys(GAMES).concat(["grammar"]).map(function (k) { var st = s.stats[k]; var n = st ? st.ok + st.part + st.ko : 0; var p = n ? Math.round((st.ok + st.part / 2) / n * 100) : 0; return '<div class="hbar"><span class="small">' + (GAMES[k] ? GAMES[k].t : "Leçons de grammaire") + '</span><span class="t"><i style="width:' + p + '%"></i></span><b class="num small">' + (n ? p + " %" : "–") + "</b></div>"; }).join("") + "</div>" +
       '<div class="card stack"><h3>Progression de la semaine</h3><div class="week">' + wk.map(function (d) { return "<div><em class=\"num\">" + (d.min ? d.min + " min" : "") + '</em><i class="' + (d.min ? "on" : "") + '" style="height:' + Math.max(4, Math.round(d.min / mx * 110)) + 'px"></i><span>' + h(d.label) + "</span></div>"; }).join("") + '</div><p class="hint num">' + wk.reduce(function (a, d) { return a + d.xp; }, 0) + " points cette semaine</p></div></div>" +
       '<div class="grid2"><div class="card stack"><h3>Mes erreurs les plus fréquentes</h3>' + (cats.length ? cats.map(function (c) { return '<div class="hbar"><span class="small">' + catName(c) + '</span><span class="t"><i style="width:' + Math.round(s.errors[c] / maxC * 100) + '%;background:var(--brand)"></i></span><b class="num small">' + s.errors[c] + "</b></div>"; }).join("") : '<p class="muted">Pas encore d\'erreurs enregistrées.</p>') + (rl.length ? '<ul class="small" style="margin:0;padding-left:18px;display:grid;gap:6px">' + rl.map(function (id) { return "<li><b>×" + s.ruleHits[id].n + "</b> " + h(s.ruleHits[id].fr) + (RULE_LESSON[id] ? ' <a href="#lesson-' + RULE_LESSON[id] + '">Leçon</a>' : "") + "</li>"; }).join("") + "</ul>" : "") + "</div>" +
-      '<div class="card stack"><div class="row between"><h3>Mots à réviser</h3>' + (rev.length ? '<a class="btn soft" href="#g-words">Réviser</a>' : "") + "</div>" + (rev.length ? '<table class="list">' + rev.map(function (w) { return "<tr><td><b>" + h(w.en) + '</b> <span class="muted">' + h(w.fr[0]) + '</span></td><td><button class="btn ghost" style="min-height:36px;padding:4px 10px" data-say="' + h(w.en) + '" aria-label="Écouter ' + h(w.en) + '">' + ic("speaker") + "</button></td></tr>"; }).join("") + "</table>" : '<p class="muted">Rien à réviser pour l\'instant.</p>') + "</div></div></div>";
+      '<div class="card stack"><div class="row between"><h3>Mots à réviser</h3>' + (rev.length ? '<a class="btn soft" href="#g-oral">Réviser</a>' : "") + "</div>" + (rev.length ? '<table class="list">' + rev.map(function (w) { return "<tr><td><b>" + h(w.en) + '</b> <span class="muted">' + h(w.fr[0]) + '</span></td><td><button class="btn ghost" style="min-height:36px;padding:4px 10px" data-say="' + h(w.en) + '" aria-label="Écouter ' + h(w.en) + '">' + ic("speaker") + "</button></td></tr>"; }).join("") + "</table>" : '<p class="muted">Rien à réviser pour l\'instant.</p>') + "</div></div></div>";
   }
 
   /* ---------- Réglages ---------- */
