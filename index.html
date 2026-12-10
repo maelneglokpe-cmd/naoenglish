@@ -69,13 +69,13 @@ button{cursor:pointer}
 </style>
 <div class="app">
  <aside class="side" aria-label="Navigation">
-  <div class="brand"><i>NE</i>NaoEnglish</div>
+  <div class="brand"><img src="icons/icon-192.png" alt=""><span>NaoEnglish</span></div>
   <nav class="nav" id="nav"></nav>
   <div class="side-foot" id="side-foot"></div>
  </aside>
  <div>
   <header class="topbar">
-   <div class="brand"><i>NE</i>NaoEnglish</div>
+   <div class="brand"><img src="icons/icon-192.png" alt=""><span>NaoEnglish</span></div>
    <div style="display:flex;gap:8px;align-items:center"><span class="chipstat num" id="top-streak"></span><a class="iconbtn" href="#settings" aria-label="Réglages" id="top-set"></a></div>
   </header>
   <main class="main" id="view" tabindex="-1"><p style="color:var(--muted)">Chargement…</p></main>
@@ -176,6 +176,8 @@ button{cursor:pointer}
 .gcard{display:grid;gap:8px;align-content:start;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;transition:border-color .15s,transform .15s;min-height:132px}
 .gcard:hover{border-color:var(--brand);transform:translateY(-2px)}
 .illus{flex:none;display:block}
+.illus.photo{border-radius:50%;object-fit:cover}
+.brand img{width:36px;height:36px;border-radius:11px;object-fit:cover;flex:none}
 .gcard .gi{width:42px;height:42px;border-radius:12px;display:grid;place-content:center;background:var(--brand-soft);color:var(--brand-ink)}
 .gcard .gi svg{width:22px;height:22px}
 .gcard b{font-size:15.5px}
