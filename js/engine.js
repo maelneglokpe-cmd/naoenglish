@@ -350,15 +350,27 @@
     return new Promise(function (res) {
       if (!window.speechSynthesis) return res(false);
       try {
-        speechSynthesis.cancel();
-        var lang = o.lang || NE.state.settings.accent || "en-GB";
-        var u = new SpeechSynthesisUtterance(text);
-        u.lang = lang; var v = NE.voiceFor(lang); if (v) u.voice = v;
-        u.rate = o.slow ? 0.6 : (NE.state.settings.rate || 0.95);
-        var done = false, fin = function () { if (!done) { done = true; res(true); } };
-        u.onend = fin; u.onerror = fin;
-        setTimeout(fin, 1500 + text.length * 180 / u.rate);
-        speechSynthesis.speak(u);
+        var fire = function () {
+          try {
+            var lang = o.lang || NE.state.settings.accent || "en-GB";
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = lang; var v = NE.voiceFor(lang); if (v) u.voice = v;
+            u.rate = o.slow ? 0.6 : (NE.state.settings.rate || 0.95);
+            var done = false, fin = function () { if (!done) { done = true; res(true); } };
+            u.onend = fin; u.onerror = fin;
+            setTimeout(fin, 1500 + text.length * 180 / u.rate);
+            /* Chrome met parfois le moteur vocal en pause après une période d'inactivité (ex. première
+               lecture sur l'accueil) : resume() le débloque avant de parler. */
+            try { speechSynthesis.resume(); } catch (e2) {}
+            speechSynthesis.speak(u);
+          } catch (e3) { res(false); }
+        };
+        if (speechSynthesis.speaking || speechSynthesis.pending) {
+          speechSynthesis.cancel();
+          /* Appeler speak() juste après cancel() peut être ignoré silencieusement par Chrome ;
+             un court délai laisse le moteur se remettre à zéro. */
+          setTimeout(fire, 60);
+        } else fire();
       } catch (e) { res(false); }
     });
   };
