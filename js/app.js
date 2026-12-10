@@ -1261,7 +1261,7 @@
     el.innerHTML = '<div class="ex-wrap" style="max-width:820px">' + gameHead("describe", lvlBadge(sc.lvl)) +
       '<div class="card stack desc-card">' +
       '<div class="dtop"><b>' + h(sc.fr) + "</b></div>" +
-      '<figure class="scene">' + sc.draw("s" + Date.now().toString(36)) + "</figure>" +
+      '<figure class="scene" id="scfig">' + (sc.img ? '<img src="' + h(sc.img) + '" alt="" loading="lazy" id="scimg">' : sc.draw("s" + Date.now().toString(36))) + "</figure>" +
       '<div id="zone" class="stack">' +
         '<p class="dq">' + L("Décris en anglais ce qui se passe sur l'image.", "Describe what is happening in the picture.") + "</p>" +
         '<textarea class="field" id="ans" rows="4"></textarea>' +
@@ -1272,6 +1272,8 @@
       "</div>" +
       '<div id="out"></div></div></div>';
     var ans = $("#ans", el), out = $("#out", el), done = false, spoken = false, bm = $("#bigmic", el);
+    var scimg = $("#scimg", el);
+    if (scimg) scimg.addEventListener("error", function () { var fg = $("#scfig", el); if (fg) fg.innerHTML = sc.draw("s" + Date.now().toString(36)); }, { once: true });
     function wc() { var n = ans.value.trim() ? ans.value.trim().split(/\s+/).length : 0; var w = $("#wc", el); w.textContent = n + " / " + minW + " mots"; w.style.color = n >= minW ? "var(--ok)" : ""; }
     ans.placeholder = "In this picture, I can see…"; wc();
     ans.addEventListener("input", wc);
