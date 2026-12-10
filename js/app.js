@@ -394,14 +394,28 @@
     pool.forEach(function (w) { if (pairs.length < n && !used[w.fr[0]] && !used[w.en]) { used[w.fr[0]] = used[w.en] = 1; pairs.push(w); } });
     pairs.forEach(function (w) { remember(w.id); });
     var left = NE.shuffle(pairs), right = NE.shuffle(pairs);
-    var timerOn = !!S().settings.timer, t0 = Date.now(), timer = null;
-    el.innerHTML = '<div class="ex-wrap">' + gameHead("match", '<span class="badge">Manche ' + matchSeries + "</span>") + '<div class="row between" style="margin-bottom:12px"><span class="hint">Touchez un mot français puis sa traduction anglaise.</span><label class="row small" style="gap:6px"><input type="checkbox" id="tm"' + (timerOn ? " checked" : "") + '> Chronomètre</label></div><div class="card stack"><div class="row between"><b class="num" id="score">0 / ' + n + '</b><span class="num muted" id="clock"></span><span class="num muted" id="errs">0 erreur</span></div><div class="mgrid"><div class="mcol">' +
+    var TIME_LIMIT = 30;
+    var timerOn = !!S().settings.timer, t0 = Date.now(), timer = null, over = false;
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("match", '<span class="badge">Manche ' + matchSeries + "</span>") + '<div class="row between" style="margin-bottom:12px"><span class="hint">Touchez un mot français puis sa traduction anglaise.</span><label class="row small" style="gap:6px"><input type="checkbox" id="tm"' + (timerOn ? " checked" : "") + '> Chronomètre (30 s)</label></div><div class="card stack"><div class="row between"><b class="num" id="score">0 / ' + n + '</b><span class="num muted" id="clock"></span><span class="num muted" id="errs">0 erreur</span></div><div class="mgrid"><div class="mcol">' +
       left.map(function (w) { return '<button class="mcard" data-side="fr" data-id="' + w.id + '">' + h(w.fr[0]) + "</button>"; }).join("") + '</div><div class="mcol">' +
       right.map(function (w) { return '<button class="mcard" data-side="en" data-id="' + w.id + '">' + h(w.en) + "</button>"; }).join("") + '</div></div><div id="out" class="stack"></div></div></div>';
     var sel = { fr: null, en: null }, found = 0, errs = 0, missed = {};
-    function clock() { $("#clock", el) && ($("#clock", el).textContent = timerOn ? Math.floor((Date.now() - t0) / 1000) + " s" : ""); }
-    if (timerOn) timer = setInterval(clock, 500);
-    $("#tm", el).addEventListener("change", function (e) { timerOn = e.target.checked; S().settings.timer = timerOn; NE.save(); clearInterval(timer); if (timerOn) { timer = setInterval(clock, 500); } clock(); });
+    function clock() {
+      var c = $("#clock", el); if (!c) return;
+      if (!timerOn) { c.textContent = ""; return; }
+      var remaining = TIME_LIMIT - Math.floor((Date.now() - t0) / 1000);
+      if (remaining <= 0) { c.textContent = "0 s"; timeUp(); return; }
+      c.textContent = remaining + " s";
+    }
+    function startTimer() { clearInterval(timer); if (timerOn) { t0 = Date.now(); timer = setInterval(clock, 500); } clock(); }
+    startTimer();
+    $("#tm", el).addEventListener("change", function (e) { if (over) { e.target.checked = timerOn; return; } timerOn = e.target.checked; S().settings.timer = timerOn; NE.save(); startTimer(); });
+    function timeUp() {
+      if (over) return;
+      clearInterval(timer);
+      $$(".mcard", el).forEach(function (b) { if (!b.classList.contains("done")) { b.disabled = true; missed[b.getAttribute("data-id")] = 1; } });
+      end(true);
+    }
     $$(".mcard", el).forEach(function (b) {
       b.addEventListener("click", function () {
         if (b.classList.contains("done")) return;
@@ -424,15 +438,19 @@
         }
       });
     });
-    function end() {
+    function end(timedOut) {
+      if (over) return; over = true;
       clearInterval(timer);
       var secs = Math.round((Date.now() - t0) / 1000);
-      var st = errs === 0 ? "ok" : errs <= 2 ? "part" : "ko";
+      var unresolved = n - found;
+      var problems = errs + (timedOut ? unresolved : 0);
+      var st = problems === 0 ? "ok" : problems <= 2 ? "part" : "ko";
       pairs.forEach(function (w) { NE.grade(w.id, missed[w.id] ? 0 : 2); });
-      afterRecord(NE.record("match", st, NE.LVLS[target], errs ? { vocabulaire: Object.keys(missed) } : null));
-      report("match", st, { cats: errs ? { vocabulaire: Object.keys(missed) } : {} });
+      afterRecord(NE.record("match", st, NE.LVLS[target], Object.keys(missed).length ? { vocabulaire: Object.keys(missed) } : null));
+      report("match", st, { cats: Object.keys(missed).length ? { vocabulaire: Object.keys(missed) } : {} });
       var out = $("#out", el);
-      out.innerHTML = fbBox(st, errs === 0 ? L("Parfait, aucune erreur !", "Perfect, no mistakes!") : errs + " erreur" + (errs > 1 ? "s" : "") + ", " + n + " paires trouvées", "<p>Temps : <b class=\"num\">" + secs + " s</b>." + (Object.keys(missed).length ? " À revoir : " + Object.keys(missed).map(function (id) { var w = NE.wordById[id]; return "<b>" + h(w.en) + "</b> (" + h(w.fr[0]) + ")"; }).join(", ") + "." : "") + "</p>");
+      var title = timedOut ? "Temps écoulé ! " + found + " / " + n + " paires trouvées" : errs === 0 ? L("Parfait, aucune erreur !", "Perfect, no mistakes!") : errs + " erreur" + (errs > 1 ? "s" : "") + ", " + n + " paires trouvées";
+      out.innerHTML = fbBox(st, title, "<p>Temps : <b class=\"num\">" + (timedOut ? TIME_LIMIT : secs) + " s</b>." + (Object.keys(missed).length ? " À revoir : " + Object.keys(missed).map(function (id) { var w = NE.wordById[id]; return "<b>" + h(w.en) + "</b> (" + h(w.fr[0]) + ")"; }).join(", ") + "." : "") + "</p>");
       var nr = nextRow("match", function () { matchSeries++; gMatch(el); });
       var nb = $("[data-next]", nr); if (nb && !ctxSession && nb.textContent === "Exercice suivant") nb.textContent = "Manche suivante (plus difficile)";
       out.appendChild(nr);
