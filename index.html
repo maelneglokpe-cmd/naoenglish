@@ -168,6 +168,10 @@ button{cursor:pointer}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:2px}
 .tile b{font-family:var(--display);font-size:28px;line-height:1.1}
 .tile span{font-size:13px;color:var(--muted);font-weight:600}
+.tiles.sm{gap:8px}
+.tiles.sm .tile{padding:8px 10px;border-radius:12px}
+.tiles.sm .tile b{font-size:17px}
+.tiles.sm .tile span{font-size:11px}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:150px;padding-top:10px}
 .week div{display:grid;gap:6px;justify-items:center;align-content:end;height:100%}
 .week i{display:block;width:100%;max-width:34px;border-radius:8px 8px 4px 4px;background:var(--brand-soft);min-height:4px;transition:height .5s}
