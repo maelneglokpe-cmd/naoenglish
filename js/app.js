@@ -1305,12 +1305,15 @@
 
   /* ---------- Séance du jour ---------- */
   function buildSession(vocab) {
+    if (vocab === "oral" || vocab === "findword") {
+      var n = SERIES_LEN[vocab] || 10, only = [];
+      for (var i = 0; i < n; i++) only.push(vocab);
+      return only;
+    }
     var goal = S().goal, q = ["oral", "guess", "match", "translate", "order", "translate", "dictation", "findword", "listen", "speak", "translate"];
     if (goal === "pro") q.splice(5, 0, "translate");
     if (goal === "voyage" || goal === "quotidien") q.splice(7, 0, "listen");
     if (acquired(2).length >= 4) q.splice(3, 0, "review");
-    if (vocab === "oral") q = q.map(function (x) { return x === "findword" ? "oral" : x; });
-    else if (vocab === "findword") q = q.map(function (x) { return x === "oral" ? "findword" : x; });
     return q;
   }
   function runSession() {
@@ -1319,7 +1322,8 @@
     intro();
     function intro() {
       var dueW = NE.dueItems("w").length + NE.dueItems("s").length;
-      view.innerHTML = '<div class="ex-wrap stack"><div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">' + greet() + '</span><h1>Séance du jour</h1><p style="opacity:.92">' + q.length + ' exercices : ' + (dueW ? dueW + " révision" + (dueW > 1 ? "s" : "") + ", " : "") + 'vocabulaire, traduction, écoute et prononciation. Environ 12 minutes.</p></div><div class="card stack"><h3>Exercices de vocabulaire</h3><p class="hint">Comment voulez-vous travailler le vocabulaire aujourd\'hui ?</p>' + seg("data-vocab", [["both", "Les deux (par défaut)"], ["oral", "Compréhension orale"], ["findword", "Trouve le mot"]], vocab) + '</div><div class="row"><button class="btn primary" id="startSess">' + ic("play") + 'Commencer</button><a class="btn ghost" href="#home">Annuler</a></div></div>';
+      var desc = vocab === "both" ? q.length + ' exercices : ' + (dueW ? dueW + " révision" + (dueW > 1 ? "s" : "") + ", " : "") + 'vocabulaire, traduction, écoute et prononciation. Environ 12 minutes.' : q.length + " exercices de « " + GAMES[vocab].t + " », uniquement.";
+      view.innerHTML = '<div class="ex-wrap stack"><div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">' + greet() + '</span><h1>Séance du jour</h1><p style="opacity:.92">' + desc + '</p></div><div class="card stack"><h3>Exercices de vocabulaire</h3><p class="hint">Comment voulez-vous travailler le vocabulaire aujourd\'hui ? En choisissant une rubrique, la séance ne contient que cet exercice, sans mélange avec les autres.</p>' + seg("data-vocab", [["both", "Les deux (séance mixte)"], ["oral", "Compréhension orale seule"], ["findword", "Trouve le mot seul"]], vocab) + '</div><div class="row"><button class="btn primary" id="startSess">' + ic("play") + 'Commencer</button><a class="btn ghost" href="#home">Annuler</a></div></div>';
       bindSeg(view, "data-vocab", function (v) { vocab = v; S().settings.vocabPref = v; NE.save(); q = buildSession(vocab); ctxSession.q = q; intro(); });
       $("#startSess").addEventListener("click", function () { started = true; step(); });
     }
