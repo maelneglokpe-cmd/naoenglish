@@ -1,12 +1,13 @@
 /**
  * NaoEnglish — serveur du « professeur IA » (Cloudflare Worker).
- * La clé API reste ici, côté serveur : elle n'apparaît jamais dans l'application.
+ * Gratuit : utilise Workers AI (IA incluse dans Cloudflare, sans carte bancaire, sans clé API externe).
  *
- * Variables à définir dans Cloudflare (Settings → Variables) :
- *   ANTHROPIC_API_KEY  (secret)  votre clé API Anthropic
- *   ALLOWED_ORIGIN     ex. https://maelneglokpe-cmd.github.io
- *   MODEL              optionnel, par défaut claude-haiku-5-5
+ * À faire dans Cloudflare :
+ *   Settings → Variables and Secrets → Bindings → ajouter une liaison "Workers AI",
+ *   nom de la liaison : AI
+ *   (Optionnel) Variable ALLOWED_ORIGIN, ex. https://maelneglokpe-cmd.github.io
  */
+const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const SYSTEM = {
   check_translation: `You are a precise, encouraging English teacher for a French speaker at CEFR level {level}.
 The student translated a French sentence into English. Decide if the student's sentence is a correct and natural translation, even if it differs from the references.
@@ -58,7 +59,7 @@ export default {
     const { task, level = "B1", data = {} } = body;
     if (task === "ping") return json({ ok: true }, 200, h);
     if (!SYSTEM[task]) return json({ error: "unknown task" }, 400, h);
-    if (!env.ANTHROPIC_API_KEY) return json({ error: "server not configured" }, 500, h);
+    if (!env.AI) return json({ error: "server not configured" }, 500, h);
 
     const system = SYSTEM[task].replace("{level}", String(level).slice(0, 2)).replace("{explain}", data.explain === "en" ? "in English" : "in French");
     let messages;
@@ -70,14 +71,16 @@ export default {
     } else {
       messages = [{ role: "user", content: JSON.stringify(data).slice(0, 3000) }];
     }
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: env.MODEL || "claude-haiku-5-5", max_tokens: task === "describe" ? 2200 : 900, system, messages })
-    });
-    if (!r.ok) return json({ error: "upstream " + r.status }, 502, h);
-    const out = await r.json();
-    const text = (out.content || []).map(c => c.text || "").join("");
+    let out;
+    try {
+      out = await env.AI.run(MODEL, {
+        messages: [{ role: "system", content: system }, ...messages],
+        max_tokens: task === "describe" ? 2200 : 900
+      });
+    } catch (e) {
+      return json({ error: "upstream " + (e && e.message) }, 502, h);
+    }
+    const text = typeof out === "string" ? out : (out.response || "");
     const m = text.match(/\{[\s\S]*\}/);
     try { return json(JSON.parse(m ? m[0] : text), 200, h); }
     catch { return json(task === "chat" ? { reply: text, correction: "", explanation: "" } : { status: "partial", explanation: text }, 200, h); }
