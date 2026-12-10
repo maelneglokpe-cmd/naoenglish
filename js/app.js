@@ -1396,7 +1396,7 @@
     var ls = s.lastSummary;
     view.innerHTML = '<div class="stack"><div class="hero"><div class="card today stack">' +
       '<div class="row" style="gap:12px;align-items:center;flex-wrap:nowrap">' + illus("session", 56) + '<div class="stack" style="gap:2px"><span class="eyebrow" style="color:#fff;opacity:.85">' + greet() + '</span><h1 style="margin:0">Séance du jour</h1></div></div>' +
-      '<p style="opacity:.92;margin:0">' + (dueW ? dueW + " élément" + (dueW > 1 ? "s" : "") + " à réviser, puis de nouveaux mots et phrases." : "Nouveaux mots, phrases, écoute et prononciation.") + ' Environ 12 minutes.</p>' +
+      '<div class="row" style="gap:8px">' + (dueW ? '<span class="heropill">' + ic("refresh") + dueW + ' à réviser</span>' : '') + '<span class="heropill">' + ic("book") + 'Vocabulaire</span><span class="heropill">' + ic("headphones") + 'Écoute</span><span class="heropill">' + ic("mic") + 'Prononciation</span><span class="heropill">~12 min</span></div>' +
       '<div class="row between" style="align-items:center;gap:16px">' +
         '<div class="row" style="gap:12px;align-items:center;flex-wrap:nowrap"><div class="ring" style="--p:' + Math.min(100, Math.round(todayXp / 100 * 100)) + '"><b class="num">' + todayXp + '</b></div><span class="small" style="opacity:.92;line-height:1.3">Objectif du jour<br><b>' + todayXp + '</b> / 100 points</span></div>' +
         '<div class="row" style="gap:10px"><a class="btn primary" href="#session">' + ic("play") + 'Commencer</a><a class="btn ghost" href="#games" style="color:#fff;border-color:rgba(255,255,255,.5)">Mode libre</a></div>' +
