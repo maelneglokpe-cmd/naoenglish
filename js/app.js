@@ -1509,6 +1509,9 @@
     if (!S().level && ["placement", "settings", "welcome"].indexOf(r) < 0) r = "welcome";
     if (S().level && !S().goal && r === "home") { view.innerHTML = '<div class="ex-wrap stack">' + goalPicker() + "</div>"; bindGoal(); drawNav(); return; }
     drawNav();
+    var fab = document.getElementById("nfab");
+    if (!fab) { fab = document.createElement("a"); fab.id = "nfab"; fab.href = "#tutor"; fab.setAttribute("aria-label", "Parler à Naomie"); fab.innerHTML = '<span class="nfab-av">' + illus("tutor", 52) + '</span><span class="nfab-t"><b>Naomie</b><small>Une question ?</small></span>'; document.body.appendChild(fab); }
+    fab.hidden = ["tutor", "welcome", "placement"].indexOf(r) >= 0;
     if (r === "home") home();
     else if (r === "welcome") welcome();
     else if (r === "placement") placement();
