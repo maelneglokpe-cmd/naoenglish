@@ -173,8 +173,9 @@ button{cursor:pointer}
 .tiles.sm .tile{padding:8px 10px;border-radius:12px}
 .tiles.sm .tile b{font-size:17px}
 .tiles.sm .tile span{font-size:11px}
-.lvlpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-@media (max-width:720px){.lvlpick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lvlpick{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px}
+.lvlpick button{flex:1 1 0;min-width:96px}
+@media (max-width:720px){.lvlpick button{min-width:84px}.lvlpick button b{font-size:20px}.lvlpick button span{font-size:12px}}
 .lvlpick button{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 14px;display:grid;gap:3px;text-align:left;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,transform .15s,box-shadow .15s}
 .lvlpick button:hover{border-color:var(--brand);transform:translateY(-2px);box-shadow:var(--shadow)}
 .lvlpick button b{font-family:var(--display);font-size:24px;line-height:1.1;color:var(--brand-ink)}
