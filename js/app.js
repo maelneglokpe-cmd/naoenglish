@@ -1063,7 +1063,7 @@
       return v;
     }
     /* Réaffiche la conversation enregistrée */
-    if (!ts.history.length) { var hello = ts.mode === "text" ? "Send me any English text and I'll correct it honestly." : "Hi! I'm Naomie, your English tutor. I'll be honest about your mistakes so you can improve fast. What would you like to talk about?"; ts.history.push({ role: "assistant", content: hello }); NE.save(); }
+    if (!ts.history.length) { var hello = ts.mode === "text" ? "Send me any English text and I'll correct it honestly." : "Hi, I'm Naomie! What do you want to talk about today?"; ts.history.push({ role: "assistant", content: hello }); NE.save(); }
     var itemIdx = 0;
     ts.history.forEach(function (m) {
       if (m.role === "assistant") bub("t", h(m.content) + ' <button type="button" data-say="' + h(m.content) + '" aria-label="Écouter">' + ic("speaker") + "</button>");
