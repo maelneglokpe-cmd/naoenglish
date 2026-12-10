@@ -239,7 +239,7 @@
     var done = !ctxSession && series && series.game === key && series.k >= series.n;
     if (ctxSession) row.innerHTML = '<button class="btn primary block" type="button" data-next>Continuer</button>';
     else if (done) row.innerHTML = '<button class="btn primary" type="button" data-next>Voir mon score</button>';
-    else row.innerHTML = '<button class="btn primary" type="button" data-next>Exercice suivant</button><a class="btn ghost" href="#games">Changer de jeu</a>';
+    else row.innerHTML = '<button class="btn primary" type="button" data-next>Question suivante</button><a class="btn ghost" href="#games">Changer de jeu</a>';
     $("[data-next]", row).addEventListener("click", function () { if (ctxSession) ctxSession.advance(); else if (done) showScore(); else (again || function () { GAMES[key].run(view); })(); });
     setTimeout(function () { var b = $("[data-next]", row); if (b) b.focus({ preventScroll: true }); }, 50);
     return row;
@@ -468,7 +468,7 @@
       var title = timedOut ? "Temps écoulé ! " + found + " / " + n + " paires trouvées" : errs === 0 ? L("Parfait, aucune erreur !", "Perfect, no mistakes!") : errs + " erreur" + (errs > 1 ? "s" : "") + ", " + n + " paires trouvées";
       out.innerHTML = fbBox(st, title, "<p>Temps : <b class=\"num\">" + (timedOut ? TIME_LIMIT : secs) + " s</b>." + (Object.keys(missed).length ? " À revoir : " + Object.keys(missed).map(function (id) { var w = NE.wordById[id]; return "<b>" + h(w.en) + "</b> (" + h(w.fr[0]) + ")"; }).join(", ") + "." : "") + "</p>");
       var nr = nextRow("match", function () { matchSeries++; gMatch(el); });
-      var nb = $("[data-next]", nr); if (nb && !ctxSession && nb.textContent === "Exercice suivant") nb.textContent = "Manche suivante (plus difficile)";
+      var nb = $("[data-next]", nr); if (nb && !ctxSession && nb.textContent === "Question suivante") nb.textContent = "Manche suivante (plus difficile)";
       out.appendChild(nr);
     }
   }
