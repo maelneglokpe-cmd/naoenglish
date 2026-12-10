@@ -80,7 +80,11 @@ export default {
     } catch (e) {
       return json({ error: "upstream " + (e && e.message) }, 502, h);
     }
-    const text = typeof out === "string" ? out : (out.response || "");
+    let text = "";
+    if (typeof out === "string") text = out;
+    else if (out && typeof out.response === "string") text = out.response;
+    else if (out && out.choices && out.choices[0] && out.choices[0].message && typeof out.choices[0].message.content === "string") text = out.choices[0].message.content;
+    else text = JSON.stringify((out && out.response) || out || "");
     const m = text.match(/\{[\s\S]*\}/);
     try { return json(JSON.parse(m ? m[0] : text), 200, h); }
     catch { return json(task === "chat" ? { reply: text, correction: "", explanation: "" } : { status: "partial", explanation: text }, 200, h); }
