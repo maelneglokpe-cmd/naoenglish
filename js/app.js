@@ -1735,7 +1735,7 @@
       for (var i = 0; i < n; i++) only.push(vocab);
       return only;
     }
-    var q = ["guess", "match", "findword", "translate", "oral", "dictation", "listen", "speak"];
+    var q = ["guess", "match", "findword", "translate", "oral", "dictation", "listen", "speak", "order", "findword"];
     return q;
   }
   function sessionMinutes(q) { return Math.max(1, Math.round(q.length * 12 / 13)); }
@@ -1906,7 +1906,7 @@
     intro();
     function intro() {
       half = Math.ceil(q.length / 2);
-      var desc = vocab === "both" ? q.length + ' exercices : vocabulaire, traduction, écoute et prononciation.' : q.length + " exercices de « " + GAMES[vocab].t + " », uniquement.";
+      var desc = vocab === "both" ? q.length + ' exercices : vocabulaire, traduction, écoute, ordre des mots et prononciation.' : q.length + " exercices de « " + GAMES[vocab].t + " », uniquement.";
       var capLv = NE.lvlIndex(S().maxLevel || S().level || "A1"), fl = focusLevel();
       var lvlOpts = [["", "Auto (" + (S().level || "A1") + ")"]].concat(NE.LVLS.filter(function (l) { return NE.lvlIndex(l) <= capLv; }).map(function (l) { return [l, l]; }));
       view.innerHTML = [
