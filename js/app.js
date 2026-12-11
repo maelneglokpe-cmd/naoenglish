@@ -1557,6 +1557,133 @@
     return q;
   }
   function sessionMinutes(q) { return Math.max(1, Math.round(q.length * 12 / 13)); }
+  /* ---------- Examen : questions mélangées, chronomètre global, navigation libre ---------- */
+  function examCap() { return NE.lvlIndex(S().maxLevel || S().level || "A1"); }
+  function makeExamQuestion(type) {
+    try {
+      var cap = examCap();
+      if (type === "word_en_fr" || type === "word_fr_en") {
+        var w = NE.pick(NE.words.filter(function (x) { return x.en.length <= 22 && NE.lvlIndex(x.lvl) <= cap; }));
+        if (!w) return null;
+        return type === "word_en_fr"
+          ? { type: type, lvl: w.lvl, label: "Traduisez ce mot en français", prompt: w.en, speak: w.en, ans: w.fr, kind: "text", ph: "Traduction en français" }
+          : { type: type, lvl: w.lvl, label: "Traduisez ce mot en anglais", prompt: w.fr.join(" / "), ans: [w.en], kind: "text", ph: "Traduction en anglais" };
+      }
+      if (type === "findword_mcq") {
+        var w2 = NE.pick(NE.words.filter(function (x) { return x.en.length <= 22 && NE.lvlIndex(x.lvl) <= cap; }));
+        if (!w2) return null;
+        var same = NE.shuffle(NE.words.filter(function (x) { return x.id !== w2.id && x.pos === w2.pos; })).slice(0, 3);
+        if (same.length < 3) same = NE.shuffle(NE.words.filter(function (x) { return x.id !== w2.id; })).slice(0, 3);
+        var opts = NE.shuffle([w2].concat(same));
+        return { type: type, lvl: w2.lvl, label: "Que veut dire ce mot ?", prompt: w2.en, speak: w2.en, ans: [w2.id], kind: "mcq", options: opts.map(function (o) { return { id: o.id, label: o.fr.slice(0, 2).join(" / ") }; }) };
+      }
+      if (type === "sentence_translate") {
+        var s = NE.pick(NE.sentences.filter(function (x) { return NE.lvlIndex(x.lvl) <= cap; }));
+        if (!s) return null;
+        return { type: type, lvl: s.lvl, label: "Traduisez cette phrase en anglais", prompt: s.fr, ans: s.en, kind: "text", ph: "Votre traduction en anglais" };
+      }
+      if (type === "listen_translate") {
+        var s2 = NE.pick(NE.sentences.filter(function (x) { return NE.lvlIndex(x.lvl) <= cap && wc(x) >= 4; }));
+        if (!s2) return null;
+        return { type: type, lvl: s2.lvl, label: "Écoutez puis traduisez en français", audio: s2.en[0], ans: [s2.fr], kind: "text", ph: "Votre traduction en français" };
+      }
+      if (type === "dictation") {
+        var s3 = NE.pick(NE.sentences.filter(function (x) { return NE.lvlIndex(x.lvl) <= cap && wc(x) >= 3 && wc(x) <= 9; }));
+        if (!s3) return null;
+        return { type: type, lvl: s3.lvl, label: "Écoutez et écrivez la phrase entendue", audio: s3.en[0], ans: [s3.en[0]], kind: "text", ph: "Écrivez la phrase en anglais" };
+      }
+      if (type === "conj_fill") {
+        var tOk = C.T.filter(function (t) { return NE.lvlIndex(t.lvl) <= cap; });
+        if (!tOk.length) return null;
+        var t = NE.pick(tOk);
+        var free = (C.FILL[t.id] || []).filter(function (x) { return x[0].split("___").length - 1 === 1; });
+        if (!free.length) return null;
+        var f = NE.pick(free);
+        return { type: type, lvl: t.lvl, label: "Conjuguez le verbe entre parenthèses", prompt: f[0], ans: f[1].split("||"), kind: "blank", tense: t.en };
+      }
+    } catch (e) { return null; }
+    return null;
+  }
+  function buildExamQuestions(n) {
+    var types = ["word_en_fr", "word_fr_en", "findword_mcq", "sentence_translate", "listen_translate", "dictation", "conj_fill"];
+    var qs = [], tries = 0;
+    while (qs.length < n && tries < n * 8) {
+      tries++;
+      var q = makeExamQuestion(NE.pick(types));
+      if (q) qs.push(q);
+    }
+    return qs;
+  }
+  function examGrade(q, ans) {
+    if (ans == null || (typeof ans === "string" && !ans.trim())) return "ko";
+    if (q.kind === "mcq") return ans === q.ans[0] ? "ok" : "ko";
+    if (q.type === "word_en_fr") { var a = stripFr(ans), alts = q.ans.map(stripFr); return alts.indexOf(a) >= 0 ? "ok" : alts.some(function (x) { return NE.lev(x, a) <= (x.length >= 6 ? 2 : 1); }) ? "part" : "ko"; }
+    if (q.type === "word_fr_en") { var b = stripEn(ans), t2 = stripEn(q.ans[0]); return b === t2 ? "ok" : NE.lev(b, t2) <= (t2.length >= 6 ? 2 : 1) ? "part" : "ko"; }
+    if (q.type === "sentence_translate" || q.type === "dictation") return NE.gradeEnglish(ans, q.ans).status;
+    if (q.type === "listen_translate") return NE.gradeFrench(ans, q.ans[0]).status;
+    if (q.type === "conj_fill") { var c = stripEn(ans), alts2 = q.ans.map(stripEn); return alts2.indexOf(c) >= 0 ? "ok" : "ko"; }
+    return "ko";
+  }
+  function examRenderQ(q, saved) {
+    if (q.type === "word_en_fr") return '<span class="eyebrow">' + h(q.label) + '</span><p class="prompt">' + h(q.prompt) + "</p>" + speakBtns(q.speak) + '<input class="field" id="eAns" autocomplete="off" placeholder="' + h(q.ph) + '" value="' + h(saved || "") + '">';
+    if (q.type === "word_fr_en") return '<span class="eyebrow">' + h(q.label) + '</span><p class="prompt">' + h(q.prompt) + '</p><input class="field" id="eAns" autocomplete="off" placeholder="' + h(q.ph) + '" value="' + h(saved || "") + '">';
+    if (q.type === "findword_mcq") return '<span class="eyebrow">' + h(q.label) + '</span><p class="prompt">' + h(q.prompt) + "</p>" + speakBtns(q.speak) + '<div class="opts">' + q.options.map(function (o) { return '<button type="button" class="opt" data-id="' + o.id + '" aria-pressed="' + (saved === o.id) + '">' + h(o.label) + "</button>"; }).join("") + "</div>";
+    if (q.type === "sentence_translate") return '<span class="eyebrow">' + h(q.label) + '</span><p class="prompt">' + h(q.prompt) + '</p><textarea class="field" id="eAns" rows="2" placeholder="' + h(q.ph) + '">' + h(saved || "") + "</textarea>";
+    if (q.type === "listen_translate" || q.type === "dictation") return '<span class="eyebrow">' + h(q.label) + '</span><div class="row">' + speakBtns(q.audio, { primary: true, label: "Écouter" }) + '</div><textarea class="field" id="eAns" rows="2" placeholder="' + h(q.ph) + '">' + h(saved || "") + "</textarea>";
+    if (q.type === "conj_fill") { var parts = h(q.prompt).split("___"); return '<span class="eyebrow">' + h(q.label) + " · " + h(q.tense) + '</span><p class="prompt" style="font-size:clamp(19px,3.6vw,25px)">' + parts[0] + '<input class="field" id="eAns" style="display:inline-block;width:auto;min-width:140px;margin:0 4px" autocomplete="off" value="' + h(saved || "") + '">' + (parts[1] || "") + "</p>"; }
+    return "";
+  }
+  function runExam() {
+    var qs = buildExamQuestions(12);
+    var k = 0, answers = new Array(qs.length).fill(null), timer = null, totalSeconds = Math.max(360, qs.length * 75), remaining = totalSeconds, t0 = Date.now(), started = false;
+    function fmtClock(s) { var m = Math.floor(s / 60), sec = s % 60; return m + ":" + (sec < 10 ? "0" : "") + sec; }
+    intro();
+    function intro() {
+      view.innerHTML = '<div class="ex-wrap stack"><div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">Examen</span><h1>' + qs.length + ' questions, toutes rubriques confondues</h1><p style="opacity:.92">Vocabulaire, traduction, écoute, dictée et conjugaison. Un seul chronomètre pour tout l\'examen (' + Math.round(totalSeconds / 60) + ' min) : vous pouvez naviguer librement entre les questions, revenir en arrière et modifier vos réponses avant de terminer.</p></div><div class="row"><button class="btn primary" id="goExam">' + ic("play") + "Commencer l'examen</button><a class=\"btn ghost\" href=\"#session\">Annuler</a></div></div>";
+      $("#goExam").addEventListener("click", function () { started = true; t0 = Date.now(); timer = setInterval(tick, 500); render(); });
+    }
+    function tick() {
+      remaining = totalSeconds - Math.floor((Date.now() - t0) / 1000);
+      var c = $("#examClock", view);
+      if (remaining <= 0) { remaining = 0; clearInterval(timer); saveCurrent(); finish(); return; }
+      if (c) c.textContent = fmtClock(remaining);
+    }
+    function saveCurrent() {
+      var q = qs[k]; if (!q) return;
+      if (q.kind === "mcq") { var sel = $(".opt[aria-pressed=true]", view); answers[k] = sel ? sel.getAttribute("data-id") : answers[k]; }
+      else { var inp = $("#eAns", view); if (inp) answers[k] = inp.value; }
+    }
+    function render() {
+      var q = qs[k];
+      var nav = '<div class="row" style="flex-wrap:wrap;gap:6px;margin:12px 0">' + qs.map(function (_, i) { return '<button type="button" class="chip" data-jump="' + i + '" aria-pressed="' + (i === k) + '" style="' + (answers[i] != null && answers[i] !== "" ? "background:var(--ok-soft);color:var(--ok)" : "") + '">' + (i + 1) + "</button>"; }).join("") + "</div>";
+      view.innerHTML = '<div class="ex-wrap"><div class="sessbar"><a class="back" href="#session" id="quitExam">' + ic("x") + 'Quitter</a><span class="badge" style="flex:none">Examen</span><div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + qs.length + '" aria-valuenow="' + (k + 1) + '"><i style="width:' + Math.round((k + 1) / qs.length * 100) + '%"></i></div><b class="num small" id="examClock">' + fmtClock(remaining) + "</b></div>" + nav + '<div class="card stack" id="box">' + examRenderQ(q, answers[k]) + '</div><div class="row between" style="margin-top:16px"><button class="btn ghost" id="prevQ"' + (k === 0 ? " disabled" : "") + ">" + ic("back") + "Précédent</button>" + (k < qs.length - 1 ? '<button class="btn primary" id="nextQ">Suivant</button>' : '<button class="btn primary" id="finishExam">Terminer l\'examen</button>') + "</div></div>";
+      $$(".opt", view).forEach(function (b) { b.addEventListener("click", function () { $$(".opt", view).forEach(function (x) { x.setAttribute("aria-pressed", "false"); }); b.setAttribute("aria-pressed", "true"); }); });
+      $$("[data-jump]", view).forEach(function (b) { b.addEventListener("click", function () { saveCurrent(); k = +b.getAttribute("data-jump"); render(); }); });
+      var pv = $("#prevQ", view); if (pv) pv.addEventListener("click", function () { saveCurrent(); k--; render(); });
+      var nx = $("#nextQ", view); if (nx) nx.addEventListener("click", function () { saveCurrent(); k++; render(); });
+      var fin = $("#finishExam", view); if (fin) fin.addEventListener("click", function () { saveCurrent(); clearInterval(timer); finish(); });
+      $("#quitExam", view).addEventListener("click", function () { clearInterval(timer); });
+    }
+    function finish() {
+      clearInterval(timer);
+      var results = qs.map(function (q, i) { return { st: examGrade(q, answers[i]) }; });
+      var ok = results.filter(function (r) { return r.st === "ok"; }).length, part = results.filter(function (r) { return r.st === "part"; }).length;
+      var pct = Math.round((ok + part / 2) / results.length * 100);
+      var exams = S().examHistory || (S().examHistory = []);
+      exams.push({ date: Date.now(), pct: pct, ok: ok, n: results.length, level: S().level, vocab: "exam" });
+      if (exams.length > 50) exams.shift();
+      NE.save(); drawNav();
+      view.innerHTML = [
+        '<div class="ex-wrap stack"><div class="card today" style="padding:clamp(24px,5vw,40px)">',
+        '<span class="eyebrow" style="color:#fff;opacity:.85">Examen terminé</span>',
+        '<h1>' + pct + '% de réussite</h1>',
+        '<div class="meta num"><span><b>' + ok + '</b> réussies</span><span><b>' + part + '</b> presque</span><span><b>' + (results.length - ok - part) + '</b> à revoir</span></div>',
+        '</div></div>',
+        '<div class="row"><a class="btn primary" href="#home">Retour à l’accueil</a><a class="btn ghost" href="#path">Voir mes examens</a></div>',
+        '</div>'
+      ].join("");
+    }
+  }
   function runSession() {
     var vocab = "both", q = buildSession(vocab), k = 0, started = false, half = 0, shownTransition = false;
     ctxSession = { results: [], q: q, phase: "train", advance: function () { k++; step(); } };
@@ -1564,10 +1691,11 @@
     function intro() {
       half = Math.ceil(q.length / 2);
       var desc = vocab === "both" ? q.length + ' exercices : vocabulaire, traduction, écoute et prononciation.' : q.length + " exercices de « " + GAMES[vocab].t + " », uniquement.";
-      view.innerHTML = '<div class="ex-wrap stack"><div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">' + greet() + '</span><h1>Séance du jour</h1><p style="opacity:.92">' + desc + '</p></div><div class="card stack"><h3>Exercices</h3><p class="hint">Comment voulez-vous travailler le vocabulaire aujourd\'hui ? En choisissant une rubrique, la séance ne contient que cet exercice, sans mélange avec les autres.</p>' + vocabGrid(vocab) + '</div><div class="row"><button class="btn primary" id="startTrain">' + ic("play") + 'Commencer l\'entraînement</button><button class="btn teal" id="startTest">' + ic("play") + 'Commencer le test</button></div></div>';
+      view.innerHTML = '<div class="ex-wrap stack"><div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">' + greet() + '</span><h1>Séance du jour</h1><p style="opacity:.92">' + desc + '</p></div><div class="card stack"><h3>Exercices</h3><p class="hint">Comment voulez-vous travailler le vocabulaire aujourd\'hui ? En choisissant une rubrique, la séance ne contient que cet exercice, sans mélange avec les autres.</p>' + vocabGrid(vocab) + '</div><div class="row"><button class="btn primary" id="startTrain">' + ic("play") + 'Commencer l\'entraînement</button><button class="btn teal" id="startTest">' + ic("play") + 'Commencer le test</button><button class="btn soft" id="startExam">' + ic("cap") + "Examen</button></div></div>";
       bindSeg(view, "data-vocab", function (v) { vocab = v; q = buildSession(vocab); ctxSession.q = q; intro(); });
       $("#startTrain").addEventListener("click", function () { started = true; k = 0; step(); });
       $("#startTest").addEventListener("click", function () { started = true; shownTransition = true; k = half; step(); });
+      $("#startExam").addEventListener("click", function () { ctxSession = null; runExam(); });
     }
     function phaseOf(i) { return i < half ? "train" : "test"; }
     function step() {
@@ -1734,7 +1862,7 @@
     var exams = (s.examHistory || []).slice().reverse();
     var examsCard = '<div class="sec-h" style="margin-top:0"><h2>Mes examens</h2></div><div class="card stack">' + (exams.length ? '<table class="list"><tbody>' + exams.slice(0, 15).map(function (e) {
       var d = new Date(e.date), ds = d.toLocaleDateString("fr-CH", { day: "2-digit", month: "2-digit", year: "numeric" });
-      var rubric = e.vocab && e.vocab !== "both" && GAMES[e.vocab] ? GAMES[e.vocab].t : "Séance mixte";
+      var rubric = e.vocab === "exam" ? "Examen" : e.vocab && e.vocab !== "both" && GAMES[e.vocab] ? GAMES[e.vocab].t : "Séance mixte";
       return "<tr><td>" + ds + "</td><td>" + h(rubric) + "</td><td><span class=\"badge lvl\">" + h(e.level) + "</span></td><td><b style=\"color:var(--brand-ink)\">" + e.pct + "%</b> · " + e.ok + "/" + e.n + "</td></tr>";
     }).join("") + "</tbody></table>" : '<p class="muted" style="margin:0">Aucun examen passé pour l\'instant : lancez une séance et faites « Commencer le test » pour voir vos résultats ici.</p>') + "</div>";
     view.innerHTML = '<div class="stack"><div class="gamehead">' + illus("path", 56) + '<h1 style="font-size:clamp(24px,4vw,32px);flex:1 1 auto">Mon parcours</h1></div>' + examsCard + '<div class="sec-h"><h2>Niveaux</h2></div><div class="levels">' + NE.LVLS.map(function (l, i) {
