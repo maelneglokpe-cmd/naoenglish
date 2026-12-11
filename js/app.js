@@ -1691,7 +1691,14 @@
     function intro() {
       half = Math.ceil(q.length / 2);
       var desc = vocab === "both" ? q.length + ' exercices : vocabulaire, traduction, écoute et prononciation.' : q.length + " exercices de « " + GAMES[vocab].t + " », uniquement.";
-      view.innerHTML = '<div class="ex-wrap stack"><div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">' + greet() + '</span><h1>Séance du jour</h1><p style="opacity:.92">' + desc + '</p></div><div class="card stack"><h3>Exercices</h3><p class="hint">Comment voulez-vous travailler le vocabulaire aujourd\'hui ? En choisissant une rubrique, la séance ne contient que cet exercice, sans mélange avec les autres.</p>' + vocabGrid(vocab) + '</div><div class="row"><button class="btn primary" id="startTrain">' + ic("play") + 'Commencer l\'entraînement</button><button class="btn teal" id="startTest">' + ic("play") + 'Commencer le test</button><button class="btn soft" id="startExam">' + ic("cap") + "Examen</button></div></div>";
+      view.innerHTML = [
+        '<div class="ex-wrap stack">',
+        '<div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">' + greet() + '</span><h1>Séance du jour</h1><p style="opacity:.92">' + desc + '</p></div>',
+        '<div class="card stack"><h3>Exercices</h3><p class="hint">Comment voulez-vous travailler le vocabulaire aujourd\'hui ? En choisissant une rubrique, la séance ne contient que cet exercice, sans mélange avec les autres.</p>' + vocabGrid(vocab) + '</div>',
+        '<div class="row"><button class="btn primary" id="startTrain">' + ic("play") + 'Commencer l\'entraînement</button><button class="btn teal" id="startTest">' + ic("play") + 'Commencer le test</button></div>',
+        '<div class="card stack"><h3>Examen</h3><p class="hint">Un examen complet pour vous évaluer : des questions tirées au hasard dans toutes les rubriques (vocabulaire, traduction, écoute, dictée, conjugaison), avec un seul chronomètre pour l\'ensemble. Vous pouvez naviguer librement entre les questions, revenir en arrière et changer vos réponses tant que vous n\'avez pas terminé. Le résultat est ajouté à « Mes examens » dans votre parcours.</p><div class="row"><button class="btn soft" id="startExam">' + ic("cap") + "Commencer l'examen</button></div></div>",
+        "</div>"
+      ].join("");
       bindSeg(view, "data-vocab", function (v) { vocab = v; q = buildSession(vocab); ctxSession.q = q; intro(); });
       $("#startTrain").addEventListener("click", function () { started = true; k = 0; step(); });
       $("#startTest").addEventListener("click", function () { started = true; shownTransition = true; k = half; step(); });
