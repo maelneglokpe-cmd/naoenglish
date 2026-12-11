@@ -690,9 +690,14 @@
       return;
     }
     var g = TH.filter(function (t) { return t[0] === theme; })[0];
+    var L0 = NE.lvlIndex(S().level || "A2");
+    var ordered = g ? g[2].slice().sort(function (a, b) {
+      var da = Math.abs(NE.lvlIndex((byId[a] || {}).lvl) - L0), db = Math.abs(NE.lvlIndex((byId[b] || {}).lvl) - L0);
+      return da - db;
+    }) : [];
     el.innerHTML = '<div class="ex-wrap" style="max-width:900px"><div class="gamehead">' + (ctxSession ? "" : '<a class="back" href="#" id="bkth">' + ic("back") + "Thèmes</a>") + illus("chat", 52) + '<h1 style="font-size:clamp(24px,4vw,32px);flex:1 1 auto">' + h(g ? g[1] : "Situations") + "</h1></div>" +
-      '<div class="row between" style="margin-bottom:14px"><span class="hint">' + (g ? g[2].length : 0) + " situations. Le professeur parle, vous répondez à l'oral ou à l'écrit, il corrige à la fin de votre réponse.</span>" + seg("data-cm", [["fr", "Avec aide en français"], ["en", "Tout en anglais"]], mode) + "</div>" +
-      '<div class="games">' + (g ? g[2].map(function (id) { return byId[id] ? card(byId[id]) : ""; }).join("") : "") + "</div></div>";
+      '<div class="row between" style="margin-bottom:14px"><span class="hint">' + (g ? g[2].length : 0) + " situations, classées par proximité avec votre niveau (" + h(S().level || "A2") + "). Le professeur parle, vous répondez à l'oral ou à l'écrit, il corrige à la fin de votre réponse.</span>" + seg("data-cm", [["fr", "Avec aide en français"], ["en", "Tout en anglais"]], mode) + "</div>" +
+      '<div class="games">' + ordered.map(function (id) { return byId[id] ? card(byId[id]) : ""; }).join("") + "</div></div>";
     bindSeg(el, "data-cm", function (v) { S().settings.chatMode = v; NE.save(); });
     var bk = $("#bkth", el); if (bk) bk.addEventListener("click", function (e) { e.preventDefault(); S().settings.chatTheme = "all"; NE.save(); gChat(el); });
     $$("[data-d]", el).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); startSeries("chat"); runDialogue(el, byId[a.getAttribute("data-d")]); }); });
@@ -881,7 +886,8 @@
   /* ---------- Rubrique Musique ---------- */
   function gMusic(el) {
     series = null;
-    var songs = (window.NE_SONGS || []).slice().sort(function (a, b) { return NE.lvlIndex(a.lvl) - NE.lvlIndex(b.lvl); });
+    var L0m = NE.lvlIndex(S().level || "A2");
+    var songs = (window.NE_SONGS || []).slice().sort(function (a, b) { return Math.abs(NE.lvlIndex(a.lvl) - L0m) - Math.abs(NE.lvlIndex(b.lvl) - L0m); });
     el.innerHTML = '<div class="ex-wrap" style="max-width:900px">' + gameHead("music") + '<p class="muted" style="margin:-6px 0 16px">Écoutez une vraie chanson sur YouTube ou Spotify (les paroles y sont affichées), découvrez son vocabulaire, puis répondez à 6 questions de traduction sur son thème.</p><div class="games">' +
       songs.map(function (m) { var b = (S().best || {})["music-" + m.id]; return '<a class="gcard" href="#" data-song="' + m.id + '">' + illus("music", 56) + "<b>" + h(m.title) + "</b><span>" + h(m.artist) + " · " + lvlBadge(m.lvl) + "</span>" + (b ? '<span class="rate num" style="color:var(--amber)">Record : ' + b.pct + " %</span>" : '<span class="rate" style="color:var(--brand-ink)">Nouveau</span>') + "</a>"; }).join("") + "</div></div>";
     $$("[data-song]", el).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); songPage(el, songs.filter(function (m) { return m.id === a.getAttribute("data-song"); })[0]); }); });
