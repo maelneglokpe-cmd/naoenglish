@@ -1796,13 +1796,19 @@
   }
   function buildExamQuestions(n) {
     var types = ["word_en_fr", "word_fr_en", "findword_mcq", "sentence_translate", "listen_translate", "dictation", "conj_fill", "oral", "order", "reading_mcq"];
-    var qs = [], tries = 0;
+    var qs = [];
+    NE.shuffle(types.slice()).forEach(function (ty) {
+      var tries2 = 0, q2 = null;
+      while (!q2 && tries2 < 8) { q2 = makeExamQuestion(ty); tries2++; }
+      if (q2) qs.push(q2);
+    });
+    var tries = 0;
     while (qs.length < n && tries < n * 8) {
       tries++;
       var q = makeExamQuestion(NE.pick(types));
       if (q) qs.push(q);
     }
-    return qs;
+    return NE.shuffle(qs);
   }
   function examGrade(q, ans) {
     if (ans == null || (typeof ans === "string" && !ans.trim())) return "ko";
