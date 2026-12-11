@@ -260,7 +260,7 @@
     var goal = NE.state.goal, srs = NE.state.srs;
     var scored = list.map(function (it) {
       var d = NE.lvlIndex(it.lvl) - L, w;
-      if (d === 0) w = 10; else if (d === -1) w = 6; else if (d === 1) w = NE.recentRate(it.lvl) > 0.8 ? 5 : 2; else if (d < -1) w = 1.5; else w = 0.4;
+      if (d > 0) w = 0; else if (d === 0) w = 10; else if (d === -1) w = 6; else w = 1.5;
       if (opts.lvl) w = it.lvl === opts.lvl ? 10 : 0;
       var r = srs[it.id], seenAt = (NE.state.seen || {})[it.id], age = seenAt ? (Date.now() - seenAt) / 36e5 : 1e9;
       var due = r && r.due <= Date.now();

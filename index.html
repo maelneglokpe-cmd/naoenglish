@@ -195,6 +195,11 @@ button{cursor:pointer}
 .gcard b{font-size:15.5px}
 .gcard span{font-size:13.5px;color:var(--muted);line-height:1.4}
 .gcard .rate{font-size:12px;font-weight:700;color:var(--teal)}
+.gcard.locked{opacity:.5;filter:grayscale(.6);cursor:not-allowed;pointer-events:none}
+.gcard.locked .gi{background:var(--line);color:var(--muted)}
+.lv.locked{opacity:.55;filter:grayscale(.5)}
+.lock-note{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.lock-note svg{width:14px;height:14px}
 .vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(130px,100%),1fr));gap:10px}
 .vcard{display:grid;gap:8px;justify-items:center;text-align:center;border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:14px 10px 12px;cursor:pointer;transition:border-color .15s,transform .15s,background-color .15s;font:inherit;color:var(--ink)}
 .vcard:hover{transform:translateY(-2px);border-color:var(--brand)}

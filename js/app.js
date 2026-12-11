@@ -38,6 +38,7 @@
     cap: "M2 8l10-4 10 4-10 4z M6 10v5c3 2 9 2 12 0v-5 M22 8v6",
     bulb: "M9 18h6 M10 22h4 M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z",
     refresh: "M3 12a9 9 0 0 1 15.5-6.3L21 8 M21 3v5h-5 M21 12a9 9 0 0 1-15.5 6.3L3 16 M3 21v-5h5",
+    lock: "M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4 M12 15v3",
     stop: "M6 6h12v12H6z",
     sparkle: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 17l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"
   };
@@ -416,8 +417,8 @@
   var matchSeries = 1;
   function gMatch(el) {
     var n = Math.min(5 + matchSeries - 1, 8);
-    var L0 = NE.lvlIndex(S().level || "A2"), target = Math.max(0, Math.min(NE.LVLS.length - 1, L0 + (matchSeries === 1 ? -1 : matchSeries === 2 ? 0 : 1)));
-    var pool = NE.shuffle(fresh(NE.words.filter(function (w) { return w.en.length <= 16 && Math.abs(NE.lvlIndex(w.lvl) - target) <= (matchSeries > 3 ? 1 : 0); })));
+    var L0 = NE.lvlIndex(S().level || "A2"), target = Math.max(0, Math.min(L0, L0 + (matchSeries === 1 ? -1 : 0)));
+    var pool = NE.shuffle(fresh(NE.words.filter(function (w) { return w.en.length <= 16 && NE.lvlIndex(w.lvl) <= L0 && Math.abs(NE.lvlIndex(w.lvl) - target) <= (matchSeries > 3 ? 1 : 0); })));
     var used = {}, pairs = [];
     pool.forEach(function (w) { if (pairs.length < n && !used[w.fr[0]] && !used[w.en]) { used[w.fr[0]] = used[w.en] = 1; pairs.push(w); } });
     pairs.forEach(function (w) { remember(w.id); });
@@ -681,7 +682,11 @@
     var mode = S().settings.chatMode || "fr", theme = S().settings.chatTheme || "all";
     var TH = window.NE_DIALOG_THEMES || [], byId = {};
     NE.dialogues.forEach(function (d) { byId[d.id] = d; });
-    var card = function (d) { var r = S().stats["chat-" + d.id]; return '<a class="gcard" href="#" data-d="' + d.id + '">' + illus("chat", 56) + "<b>" + h(d.t) + "</b><span>" + d.turns.length + " échanges</span>" + (r ? '<span class="rate">Fait ' + r.n + " fois</span>" : '<span class="rate" style="color:var(--brand-ink)">Nouveau</span>') + "</a>"; };
+    var card = function (d) {
+      var r = S().stats["chat-" + d.id], locked = NE.lvlIndex(d.lvl) > NE.lvlIndex(S().level || "A1");
+      if (locked) return '<div class="gcard locked" aria-disabled="true">' + illus("chat", 56) + "<b>" + h(d.t) + "</b><span class=\"lock-note\">" + ic("lock") + "Niveau " + d.lvl + " requis</span></div>";
+      return '<a class="gcard" href="#" data-d="' + d.id + '">' + illus("chat", 56) + "<b>" + h(d.t) + "</b><span>" + d.turns.length + " échanges</span>" + (r ? '<span class="rate">Fait ' + r.n + " fois</span>" : '<span class="rate" style="color:var(--brand-ink)">Nouveau</span>') + "</a>";
+    };
     if (theme === "all") {
       el.innerHTML = '<div class="ex-wrap" style="max-width:900px">' + gameHead("chat") + '<div class="row between" style="margin-bottom:14px"><span class="hint">' + NE.dialogues.length + " situations réparties en " + TH.length + " thèmes. Choisissez un thème pour voir ses situations.</span>" + seg("data-cm", [["fr", "Avec aide en français"], ["en", "Tout en anglais"]], mode) + "</div>" +
         '<div class="games">' + TH.map(function (t) { return '<a class="gcard" href="#" data-th="' + t[0] + '">' + illus("chat", 56) + "<b>" + h(t[1]) + "</b><span>" + t[2].length + " situations</span></a>"; }).join("") + "</div></div>";
@@ -692,8 +697,10 @@
     var g = TH.filter(function (t) { return t[0] === theme; })[0];
     var L0 = NE.lvlIndex(S().level || "A2");
     var ordered = g ? g[2].slice().sort(function (a, b) {
-      var da = Math.abs(NE.lvlIndex((byId[a] || {}).lvl) - L0), db = Math.abs(NE.lvlIndex((byId[b] || {}).lvl) - L0);
-      return da - db;
+      var la = NE.lvlIndex((byId[a] || {}).lvl), lb = NE.lvlIndex((byId[b] || {}).lvl);
+      var locka = la > L0 ? 1 : 0, lockb = lb > L0 ? 1 : 0;
+      if (locka !== lockb) return locka - lockb;
+      return Math.abs(la - L0) - Math.abs(lb - L0);
     }) : [];
     el.innerHTML = '<div class="ex-wrap" style="max-width:900px"><div class="gamehead">' + (ctxSession ? "" : '<a class="back" href="#" id="bkth">' + ic("back") + "Thèmes</a>") + illus("chat", 52) + '<h1 style="font-size:clamp(24px,4vw,32px);flex:1 1 auto">' + h(g ? g[1] : "Situations") + "</h1></div>" +
       '<div class="row between" style="margin-bottom:14px"><span class="hint">' + (g ? g[2].length : 0) + " situations, classées par proximité avec votre niveau (" + h(S().level || "A2") + "). Le professeur parle, vous répondez à l'oral ou à l'écrit, il corrige à la fin de votre réponse.</span>" + seg("data-cm", [["fr", "Avec aide en français"], ["en", "Tout en anglais"]], mode) + "</div>" +
@@ -887,9 +894,17 @@
   function gMusic(el) {
     series = null;
     var L0m = NE.lvlIndex(S().level || "A2");
-    var songs = (window.NE_SONGS || []).slice().sort(function (a, b) { return Math.abs(NE.lvlIndex(a.lvl) - L0m) - Math.abs(NE.lvlIndex(b.lvl) - L0m); });
+    var songs = (window.NE_SONGS || []).slice().sort(function (a, b) {
+      var locka = NE.lvlIndex(a.lvl) > L0m ? 1 : 0, lockb = NE.lvlIndex(b.lvl) > L0m ? 1 : 0;
+      if (locka !== lockb) return locka - lockb;
+      return Math.abs(NE.lvlIndex(a.lvl) - L0m) - Math.abs(NE.lvlIndex(b.lvl) - L0m);
+    });
     el.innerHTML = '<div class="ex-wrap" style="max-width:900px">' + gameHead("music") + '<p class="muted" style="margin:-6px 0 16px">Écoutez une vraie chanson sur YouTube ou Spotify (les paroles y sont affichées), découvrez son vocabulaire, puis répondez à 6 questions de traduction sur son thème.</p><div class="games">' +
-      songs.map(function (m) { var b = (S().best || {})["music-" + m.id]; return '<a class="gcard" href="#" data-song="' + m.id + '">' + illus("music", 56) + "<b>" + h(m.title) + "</b><span>" + h(m.artist) + " · " + lvlBadge(m.lvl) + "</span>" + (b ? '<span class="rate num" style="color:var(--amber)">Record : ' + b.pct + " %</span>" : '<span class="rate" style="color:var(--brand-ink)">Nouveau</span>') + "</a>"; }).join("") + "</div></div>";
+      songs.map(function (m) {
+        var b = (S().best || {})["music-" + m.id], locked = NE.lvlIndex(m.lvl) > L0m;
+        if (locked) return '<div class="gcard locked" aria-disabled="true">' + illus("music", 56) + "<b>" + h(m.title) + "</b><span>" + h(m.artist) + '</span><span class="lock-note">' + ic("lock") + "Niveau " + m.lvl + " requis</span></div>";
+        return '<a class="gcard" href="#" data-song="' + m.id + '">' + illus("music", 56) + "<b>" + h(m.title) + "</b><span>" + h(m.artist) + " · " + lvlBadge(m.lvl) + "</span>" + (b ? '<span class="rate num" style="color:var(--amber)">Record : ' + b.pct + " %</span>" : '<span class="rate" style="color:var(--brand-ink)">Nouveau</span>') + "</a>";
+      }).join("") + "</div></div>";
     $$("[data-song]", el).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); songPage(el, songs.filter(function (m) { return m.id === a.getAttribute("data-song"); })[0]); }); });
   }
   function songPage(el, m) {
@@ -961,12 +976,19 @@
     var html = '<div class="ex-wrap" style="max-width:920px"><div class="gamehead">' + (ctxSession ? "" : '<a class="back" href="#home">' + ic("back") + "Accueil</a>") + illus("conj", 52) + '<h1 style="font-size:clamp(24px,4vw,32px);flex:1 1 auto">' + GAMES.conj.t + "</h1></div>" + '<div class="row" style="margin-bottom:16px">' + seg("data-ct", [["temps", "Les temps"], ["irr", "Verbes irréguliers"], ["mix", "Révision mélangée"]], tab) + "</div>";
     if (tab === "temps") {
       html += '<p class="muted" style="margin-bottom:14px">Chaque temps a sa leçon : quand l\'utiliser, comment construire la phrase, le tableau de conjugaison, un atelier pour fabriquer vos phrases, puis 8 questions corrigées.</p>' + GROUPS.map(function (g) {
-        return '<div class="sec-h" style="margin-top:18px"><h2>' + g[0] + '</h2></div><div class="games">' + g[1].map(function (id) { var t = tById(id), b = (S().best || {})["conj-" + id]; return '<a class="gcard" href="#conj-' + id + '"><b>' + h(t.en) + "</b><span>" + h(t.fr) + "</span>" + (b ? '<span class="rate num" style="color:var(--amber)">Record : ' + b.pct + " %</span>" : "") + "</a>"; }).join("") + "</div>";
+        return '<div class="sec-h" style="margin-top:18px"><h2>' + g[0] + '</h2></div><div class="games">' + g[1].map(function (id) {
+          var t = tById(id), b = (S().best || {})["conj-" + id], locked = NE.lvlIndex(t.lvl) > NE.lvlIndex(S().level || "A1");
+          if (locked) return '<div class="gcard locked" aria-disabled="true"><b>' + h(t.en) + "</b><span>" + h(t.fr) + '</span><span class="lock-note">' + ic("lock") + "Niveau " + t.lvl + " requis</span></div>";
+          return '<a class="gcard" href="#conj-' + id + '"><b>' + h(t.en) + "</b><span>" + h(t.fr) + "</span>" + (b ? '<span class="rate num" style="color:var(--amber)">Record : ' + b.pct + " %</span>" : "") + "</a>";
+        }).join("") + "</div>";
       }).join("");
     } else if (tab === "irr") {
       html += '<div class="card stack"><div class="row between"><h3>' + C.IRR.length + ' verbes irréguliers essentiels</h3><button class="btn primary" id="irrq">' + ic("play") + 'Quiz : 10 verbes</button></div><input class="field" id="irrf" placeholder="Chercher un verbe (anglais ou français)…" aria-label="Chercher un verbe"><div class="scroll"><table class="list" id="irrt"></table></div></div>';
     } else {
-      html += '<div class="card stack"><h3>Révision de tous les temps</h3><p>10 questions mélangées : verbes à conjuguer en contexte, phrases à traduire, formes négatives et questions. Choisissez les temps à réviser :</p><div class="chips" id="mixsel">' + C.T.map(function (t) { return '<label class="wchip" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" value="' + t.id + '"' + (NE.lvlIndex(t.lvl) <= NE.lvlIndex(S().level || "B1") ? " checked" : "") + "> " + h(t.en) + "</label>"; }).join("") + '</div><button class="btn primary" id="mixgo">' + ic("play") + "Commencer la révision</button></div>";
+      html += '<div class="card stack"><h3>Révision de tous les temps</h3><p>10 questions mélangées : verbes à conjuguer en contexte, phrases à traduire, formes négatives et questions. Choisissez les temps à réviser (les temps au-dessus de votre niveau sont verrouillés) :</p><div class="chips" id="mixsel">' + C.T.map(function (t) {
+        var locked = NE.lvlIndex(t.lvl) > NE.lvlIndex(S().level || "A1");
+        return '<label class="wchip' + (locked ? " locked" : "") + '" style="display:inline-flex;gap:6px;align-items:center' + (locked ? ";opacity:.5;cursor:not-allowed" : "") + '"><input type="checkbox" value="' + t.id + '"' + (locked ? " disabled" : NE.lvlIndex(t.lvl) <= NE.lvlIndex(S().level || "B1") ? " checked" : "") + "> " + h(t.en) + (locked ? " " + ic("lock") : "") + "</label>";
+      }).join("") + '</div><button class="btn primary" id="mixgo">' + ic("play") + "Commencer la révision</button></div>";
     }
     el.innerHTML = html + "</div>";
     bindSeg(el, "data-ct", function (v) { S().settings.conjTab = v; NE.save(); gConj(el); });
@@ -1361,7 +1383,8 @@
   /* ---------- Jeu : décrire une image ---------- */
   function pickScene() {
     var L = NE.lvlIndex(S().level || "A2"), seen = S().imgSeen || (S().imgSeen = []);
-    var pool = NE.imageScenes.filter(function (x) { return Math.abs(NE.lvlIndex(x.lvl) - L) <= 1; });
+    var pool = NE.imageScenes.filter(function (x) { return NE.lvlIndex(x.lvl) <= L && L - NE.lvlIndex(x.lvl) <= 1; });
+    if (!pool.length) pool = NE.imageScenes.filter(function (x) { return NE.lvlIndex(x.lvl) <= L; });
     if (!pool.length) pool = NE.imageScenes.slice();
     var fresh = pool.filter(function (x) { return seen.indexOf(x.id) < 0; });
     if (!fresh.length) { fresh = pool.filter(function (x) { return x.id !== seen[seen.length - 1]; }); }
@@ -1650,7 +1673,8 @@
     var objWords = { A1: "1 000", A2: "1 500", B1: "2 000", B2: "2 500", C1: "1 500", C2: "1 500" };
     view.innerHTML = '<div class="stack"><div class="gamehead">' + illus("path", 56) + '<h1 style="font-size:clamp(24px,4vw,32px);flex:1 1 auto">Mon parcours</h1><div class="row"><a class="btn soft" href="#placement">Refaire le test</a><button class="btn ghost" id="goal">Objectif : ' + goalName(s.goal) + '</button></div></div><div class="levels">' + NE.LVLS.map(function (l, i) {
       var ws = NE.words.filter(function (w) { return w.lvl === l; }), known = ws.filter(function (w) { return NE.isKnown(w.id); }).length;
-      return '<div class="lv card ' + (i === cur ? "cur" : i < cur ? "done" : "") + '"><div class="dot t-' + l.charAt(0).toLowerCase() + '">' + l + '</div><div class="stack" style="gap:10px"><span class="hint num">Objectif : ' + objWords[l] + ' mots</span><div class="hbar"><span class="small muted">Vocabulaire</span><span class="t"><i style="width:' + Math.round(known / ws.length * 100) + '%"></i></span><b class="num small">' + known + "/" + ws.length + '</b></div>' + (i !== cur ? '<button class="btn ghost small" data-set="' + l + '" style="justify-self:start">Travailler au niveau ' + l + "</button>" : "") + "</div></div>";
+      var above = i > cur;
+      return '<div class="lv card ' + (i === cur ? "cur" : i < cur ? "done" : "locked") + '"><div class="dot t-' + l.charAt(0).toLowerCase() + '">' + l + '</div><div class="stack" style="gap:10px"><span class="hint num">Objectif : ' + objWords[l] + ' mots</span><div class="hbar"><span class="small muted">Vocabulaire</span><span class="t"><i style="width:' + Math.round(known / ws.length * 100) + '%"></i></span><b class="num small">' + known + "/" + ws.length + '</b></div>' + (above ? '<span class="lock-note">' + ic("lock") + "Atteignez le niveau " + l + " pour débloquer</span>" : i !== cur ? '<button class="btn ghost small" data-set="' + l + '" style="justify-self:start">Travailler au niveau ' + l + "</button>" : "") + "</div></div>";
     }).join("") + "</div></div>";
     $$("[data-set]").forEach(function (b) { b.addEventListener("click", function () { S().level = b.getAttribute("data-set"); NE.save(); toast("Niveau de travail : " + S().level); path(); }); });
     $("#goal").addEventListener("click", function () { view.innerHTML = '<div class="ex-wrap stack">' + goalPicker('#path') + "</div>"; bindGoal(); });
