@@ -1857,7 +1857,7 @@
     }
   }
   function runSession() {
-    var vocab = "both", q = buildSession(vocab), k = 0, started = false, half = 0, shownTransition = false;
+    var vocab = "both", q = buildSession(vocab), k = 0, started = false, half = 0, shownTransition = false, testOnly = false;
     ctxSession = { results: [], q: q, phase: "train", advance: function () { k++; step(); } };
     intro();
     function intro() {
@@ -1873,10 +1873,10 @@
       ].join("");
       bindSeg(view, "data-vocab", function (v) { vocab = v; q = buildSession(vocab); ctxSession.q = q; intro(); });
       $("#startTrain").addEventListener("click", function () { started = true; k = 0; step(); });
-      $("#startTest").addEventListener("click", function () { started = true; shownTransition = true; k = half; step(); });
+      $("#startTest").addEventListener("click", function () { started = true; shownTransition = true; if (half >= q.length) { testOnly = true; k = 0; } else { k = half; } step(); });
       $("#startExam").addEventListener("click", function () { ctxSession = null; runExam(); });
     }
-    function phaseOf(i) { return i < half ? "train" : "test"; }
+    function phaseOf(i) { return !testOnly && i < half ? "train" : "test"; }
     function step() {
       if (k >= q.length) return summary();
       if (k === half && !shownTransition) { shownTransition = true; return transition(); }
@@ -1895,7 +1895,7 @@
     function summary() {
       var r = ctxSession.results; ctxSession = null;
       var ok = r.filter(function (x) { return x.st === "ok"; }).length, part = r.filter(function (x) { return x.st === "part"; }).length;
-      var rTrain = r.slice(0, half), rTest = r.slice(half);
+      var rTrain = testOnly ? [] : r.slice(0, half), rTest = testOnly ? r : r.slice(half);
       var scoreOf = function (list) { return { ok: list.filter(function (x) { return x.st === "ok"; }).length, part: list.filter(function (x) { return x.st === "part"; }).length, n: list.length }; };
       var sTrain = scoreOf(rTrain), sTest = scoreOf(rTest);
       var pct = function (s) { return s.n ? Math.round((s.ok + s.part / 2) / s.n * 100) : 0; };
