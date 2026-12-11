@@ -35,6 +35,13 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#rot-lock{display:none}
+@media screen and (max-width:900px) and (orientation:landscape){
+  #rot-lock{display:flex;position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--ink);flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;font:16px/1.5 var(--body)}
+  #rot-lock svg{width:56px;height:56px;animation:rotphone 1.6s ease-in-out infinite}
+  @keyframes rotphone{0%,100%{transform:rotate(0)}50%{transform:rotate(-90deg)}}
+  .app{display:none}
+}
 </style>
 </head>
 <body>
@@ -67,6 +74,7 @@ button{cursor:pointer}
 .iconbtn{color:var(--ink);width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-content:center}
 .iconbtn svg{width:21px;height:21px}
 </style>
+<div id="rot-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><p><b>Tournez votre téléphone</b><br>NaoEnglish s'utilise en mode portrait.</p></div>
 <div class="app">
  <aside class="side" aria-label="Navigation">
   <div class="brand"><img src="icons/icon-192.png" alt=""><span>NaoEnglish</span></div>
