@@ -2095,9 +2095,8 @@
     view.innerHTML = '<div class="stack"><div class="gamehead">' + illus("path", 56) + '<h1 style="font-size:clamp(24px,4vw,32px);flex:1 1 auto">Mon parcours</h1></div>' + examsCard + '<div class="sec-h"><h2>Niveaux</h2></div><div class="levels">' + NE.LVLS.map(function (l, i) {
       var ws = NE.words.filter(function (w) { return w.lvl === l; }), known = ws.filter(function (w) { return NE.isKnown(w.id); }).length;
       var above = i > cap;
-      return '<div class="lv card ' + (i === cur ? "cur" : i < cur ? "done" : above ? "locked" : "") + '"><div class="dot t-' + l.charAt(0).toLowerCase() + '">' + l + '</div><div class="stack" style="gap:10px"><span class="hint num">Objectif : ' + objWords[l] + ' mots</span><div class="hbar"><span class="small muted">Vocabulaire</span><span class="t"><i style="width:' + Math.round(known / ws.length * 100) + '%"></i></span><b class="num small">' + known + "/" + ws.length + '</b></div>' + (above ? '<span class="lock-note">' + ic("lock") + "Atteignez le niveau " + l + " pour débloquer</span>" : i !== cur ? '<button class="btn ghost small" data-set="' + l + '" style="justify-self:start">Travailler au niveau ' + l + "</button>" : "") + "</div></div>";
+      return '<div class="lv card ' + (i === cur ? "cur" : i < cur ? "done" : above ? "locked" : "") + '"><div class="dot t-' + l.charAt(0).toLowerCase() + '">' + l + '</div><div class="stack" style="gap:10px"><span class="hint num">Objectif : ' + objWords[l] + ' mots</span><div class="hbar"><span class="small muted">Vocabulaire</span><span class="t"><i style="width:' + Math.round(known / ws.length * 100) + '%"></i></span><b class="num small">' + known + "/" + ws.length + '</b></div>' + (above ? '<span class="lock-note">' + ic("lock") + "Atteignez le niveau " + l + " pour débloquer</span>" : "") + "</div></div>";
     }).join("") + "</div></div>";
-    $$("[data-set]").forEach(function (b) { b.addEventListener("click", function () { S().level = b.getAttribute("data-set"); NE.save(); toast("Niveau de travail : " + S().level); path(); }); });
   }
   function lesson(id) {
     var g = NE.grammar.filter(function (x) { return x.id === id; })[0];
