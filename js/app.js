@@ -2087,16 +2087,18 @@
     var s = S(), cur = NE.lvlIndex(s.level), cap = NE.lvlIndex(s.maxLevel || s.level);
     var objWords = { A1: "1 000", A2: "1 500", B1: "2 000", B2: "2 500", C1: "1 500", C2: "1 500" };
     var exams = (s.examHistory || []).slice().reverse();
-    var examsCard = '<div class="sec-h" style="margin-top:0"><h2>Mes examens</h2></div><div class="card stack">' + (exams.length ? '<table class="list"><tbody>' + exams.slice(0, 15).map(function (e) {
+    var EXAMS_SHOWN = 15;
+    var examsCard = '<div class="sec-h" style="margin-top:0"><h2>Mes examens</h2></div><div class="card stack">' + (exams.length ? '<table class="list"><tbody>' + exams.map(function (e, i) {
       var d = new Date(e.date), ds = d.toLocaleDateString("fr-CH", { day: "2-digit", month: "2-digit", year: "numeric" });
       var rubric = e.vocab === "exam" ? "Examen" : e.vocab && e.vocab !== "both" && GAMES[e.vocab] ? GAMES[e.vocab].t : "Séance mixte";
-      return "<tr><td>" + ds + "</td><td>" + h(rubric) + "</td><td><span class=\"badge lvl\">" + h(e.level) + "</span></td><td><b style=\"color:var(--brand-ink)\">" + e.pct + "%</b> · " + e.ok + "/" + e.n + "</td></tr>";
-    }).join("") + "</tbody></table>" : '<p class="muted" style="margin:0">Aucun examen passé pour l\'instant : lancez une séance et faites « Commencer l\'examen » pour voir vos résultats ici.</p>') + "</div>";
+      return "<tr" + (i >= EXAMS_SHOWN ? ' class="moreRow" style="display:none"' : "") + "><td>" + ds + "</td><td>" + h(rubric) + "</td><td><span class=\"badge lvl\">" + h(e.level) + "</span></td><td><b style=\"color:var(--brand-ink)\">" + e.pct + "%</b> · " + e.ok + "/" + e.n + "</td></tr>";
+    }).join("") + "</tbody></table>" + (exams.length > EXAMS_SHOWN ? '<button class="btn ghost small" id="examsMore" style="margin-top:10px">Tout voir (' + exams.length + ")</button>" : "") : '<p class="muted" style="margin:0">Aucun examen passé pour l\'instant : lancez une séance et faites « Commencer l\'examen » pour voir vos résultats ici.</p>') + "</div>";
     view.innerHTML = '<div class="stack"><div class="gamehead">' + illus("path", 56) + '<h1 style="font-size:clamp(24px,4vw,32px);flex:1 1 auto">Mon parcours</h1></div>' + examsCard + '<div class="sec-h"><h2>Niveaux</h2></div><div class="levels">' + NE.LVLS.map(function (l, i) {
       var ws = NE.words.filter(function (w) { return w.lvl === l; }), known = ws.filter(function (w) { return NE.isKnown(w.id); }).length;
       var above = i > cap;
       return '<div class="lv card ' + (i === cur ? "cur" : i < cur ? "done" : above ? "locked" : "") + '"><div class="dot t-' + l.charAt(0).toLowerCase() + '">' + l + '</div><div class="stack" style="gap:10px"><span class="hint num">Objectif : ' + objWords[l] + ' mots</span><div class="hbar"><span class="small muted">Vocabulaire</span><span class="t"><i style="width:' + Math.round(known / ws.length * 100) + '%"></i></span><b class="num small">' + known + "/" + ws.length + '</b></div>' + (above ? '<span class="lock-note">' + ic("lock") + "Atteignez le niveau " + l + " pour débloquer</span>" : "") + "</div></div>";
     }).join("") + "</div></div>";
+    var em = $("#examsMore"); if (em) em.addEventListener("click", function () { $$(".moreRow").forEach(function (r) { r.style.display = ""; }); em.remove(); });
   }
   function lesson(id) {
     var g = NE.grammar.filter(function (x) { return x.id === id; })[0];
@@ -2134,7 +2136,8 @@
     var s = S(), t = NE.totals(), wk = NE.week(), mx = Math.max.apply(null, wk.map(function (d) { return d.min; }).concat([10]));
     var due = NE.dueItems("w").map(function (id) { return NE.wordById[id]; }).filter(Boolean);
     var hard = Object.keys(s.srs).filter(function (id) { return id[0] === "w" && s.srs[id].ko > 0; }).sort(function (a, b) { return s.srs[b].ko - s.srs[a].ko; }).slice(0, 12).map(function (id) { return NE.wordById[id]; }).filter(Boolean);
-    var rev = due.concat(hard.filter(function (w) { return due.indexOf(w) < 0; })).slice(0, 14);
+    var rev = due.concat(hard.filter(function (w) { return due.indexOf(w) < 0; }));
+    var REV_SHOWN = 8;
     var cats = Object.keys(s.errors).sort(function (a, b) { return s.errors[b] - s.errors[a]; });
     var maxC = Math.max.apply(null, cats.map(function (c) { return s.errors[c]; }).concat([1]));
     var rl = Object.keys(s.ruleHits).sort(function (a, b) { return s.ruleHits[b].n - s.ruleHits[a].n; }).slice(0, 5);
@@ -2142,7 +2145,8 @@
       '<div class="grid2"><div class="card stack"><h3>Réussite par type d\'exercice</h3>' + Object.keys(GAMES).concat(["grammar"]).map(function (k) { var st = s.stats[k]; var n = st ? st.ok + st.part + st.ko : 0; var p = n ? Math.round((st.ok + st.part / 2) / n * 100) : 0; return '<div class="hbar"><span class="small">' + (GAMES[k] ? GAMES[k].t : "Leçons de grammaire") + '</span><span class="t"><i style="width:' + p + '%"></i></span><b class="num small">' + (n ? p + " %" : "–") + "</b></div>"; }).join("") + "</div>" +
       '<div class="card stack"><h3>Progression de la semaine</h3><div class="week">' + wk.map(function (d) { return "<div><em class=\"num\">" + (d.min ? d.min + " min" : "") + '</em><i class="' + (d.min ? "on" : "") + '" style="height:' + Math.max(4, Math.round(d.min / mx * 110)) + 'px"></i><span>' + h(d.label) + "</span></div>"; }).join("") + '</div><p class="hint num">' + wk.reduce(function (a, d) { return a + d.xp; }, 0) + " points cette semaine</p></div></div>" +
       '<div class="grid2"><div class="card stack"><h3>Mes erreurs les plus fréquentes</h3>' + (cats.length ? cats.map(function (c) { return '<div class="hbar"><span class="small">' + catName(c) + '</span><span class="t"><i style="width:' + Math.round(s.errors[c] / maxC * 100) + '%;background:var(--brand)"></i></span><b class="num small">' + s.errors[c] + "</b></div>"; }).join("") : '<p class="muted">Pas encore d\'erreurs enregistrées.</p>') + (rl.length ? '<ul class="small" style="margin:0;padding-left:18px;display:grid;gap:6px">' + rl.map(function (id) { return "<li><b>×" + s.ruleHits[id].n + "</b> " + h(s.ruleHits[id].fr) + (RULE_LESSON[id] ? ' <a href="#lesson-' + RULE_LESSON[id] + '">Leçon</a>' : "") + "</li>"; }).join("") + "</ul>" : "") + "</div>" +
-      '<div class="card stack"><div class="row between"><h3>Mots à réviser</h3>' + (rev.length ? '<a class="btn soft" href="#g-oral">Réviser</a>' : "") + "</div>" + (rev.length ? '<table class="list">' + rev.map(function (w) { return "<tr><td><b>" + h(w.en) + '</b> <span class="muted">' + h(w.fr[0]) + '</span></td><td><button class="btn ghost" style="min-height:36px;padding:4px 10px" data-say="' + h(w.en) + '" aria-label="Écouter ' + h(w.en) + '">' + ic("speaker") + "</button></td></tr>"; }).join("") + "</table>" : '<p class="muted">Rien à réviser pour l\'instant.</p>') + "</div></div></div>";
+      '<div class="card stack"><div class="row between"><h3>Mots à réviser' + (rev.length ? " (" + rev.length + ")" : "") + '</h3>' + (rev.length ? '<a class="btn soft" href="#g-oral">Réviser</a>' : "") + "</div>" + (rev.length ? '<table class="list">' + rev.map(function (w, i) { return "<tr" + (i >= REV_SHOWN ? ' class="moreRow" style="display:none"' : "") + "><td><b>" + h(w.en) + '</b> <span class="muted">' + h(w.fr[0]) + '</span></td><td><button class="btn ghost" style="min-height:36px;padding:4px 10px" data-say="' + h(w.en) + '" aria-label="Écouter ' + h(w.en) + '">' + ic("speaker") + "</button></td></tr>"; }).join("") + "</table>" + (rev.length > REV_SHOWN ? '<button class="btn ghost small" id="revMore" style="margin-top:10px">Tout voir (' + rev.length + ")</button>" : "") : '<p class="muted">Rien à réviser pour l\'instant.</p>') + "</div></div></div>";
+    var rm = $("#revMore"); if (rm) rm.addEventListener("click", function () { $$(".moreRow").forEach(function (r) { r.style.display = ""; }); rm.remove(); });
   }
 
   /* ---------- Réglages ---------- */
