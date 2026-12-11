@@ -89,7 +89,8 @@
       music: '<path d="M30 46a18 18 0 0 1 36 0" fill="none" stroke="#4f46e5" stroke-width="4" stroke-linecap="round"/><rect x="26" y="42" width="9" height="14" rx="4" fill="#4f46e5"/><rect x="61" y="42" width="9" height="14" rx="4" fill="#4f46e5"/><path d="M10 30V14l12-4v16" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round"/><circle cx="8" cy="30" r="3.5" fill="#4f46e5"/><circle cx="20" cy="26" r="3.5" fill="#4f46e5"/><path d="M82 22v-12l8 3" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round"/><circle cx="80" cy="22" r="3.5" fill="#4f46e5"/>',
       guess: '<circle cx="80" cy="20" r="13" fill="#fff" stroke="#b45309" stroke-width="2"/><text x="80" y="26" text-anchor="middle" font-size="17" font-weight="800" fill="#b45309" font-family="sans-serif">?</text><rect x="6" y="70" width="10" height="12" rx="2" fill="#fff" stroke="#b45309" stroke-width="1.5"/><rect x="18" y="70" width="10" height="12" rx="2" fill="#b45309"/><text x="23" y="79.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff" font-family="sans-serif">A</text>',
       session: '<path d="M78 10l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd166"/><path d="M16 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/>',
-      writing: '<rect x="52" y="58" width="34" height="32" rx="3" fill="#fff" stroke="#7c3aed" stroke-width="2"/><path d="M58 66h22M58 73h22M58 80h14" stroke="#7c3aed" stroke-width="1.6" stroke-linecap="round"/><path d="M12 24l17-17 9 9-17 17-10 2z" fill="#fff" stroke="#7c3aed" stroke-width="2" stroke-linejoin="round"/><path d="M23 14l9 9" stroke="#7c3aed" stroke-width="2"/>'
+      writing: '<rect x="52" y="58" width="34" height="32" rx="3" fill="#fff" stroke="#7c3aed" stroke-width="2"/><path d="M58 66h22M58 73h22M58 80h14" stroke="#7c3aed" stroke-width="1.6" stroke-linecap="round"/><path d="M12 24l17-17 9 9-17 17-10 2z" fill="#fff" stroke="#7c3aed" stroke-width="2" stroke-linejoin="round"/><path d="M23 14l9 9" stroke="#7c3aed" stroke-width="2"/>',
+      comprehension: '<path d="M8 12c8-6 18-6 26 0v44c-8-6-18-6-26 0z M60 12c8-6 18-6 26 0v44c-8-6-18-6-26 0z" fill="#fff" stroke="#0e7490" stroke-width="2.5" stroke-linejoin="round"/><path d="M34 18v44M60 18v44" stroke="#0e7490" stroke-width="2"/><circle cx="80" cy="18" r="13" fill="#0e7490"/><text x="80" y="23" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" font-family="sans-serif">?</text>'
     }[k] || "";
     return '<svg class="illus" width="' + sz + '" height="' + sz + '" viewBox="0 0 96 96" aria-hidden="true"><defs><clipPath id="' + id + '"><circle cx="48" cy="48" r="47"/></clipPath></defs><circle cx="48" cy="48" r="47" fill="' + c.bg + '"/><g clip-path="url(#' + id + ')">' + back + '<path d="M22 100c0-22 12-32 26-32s26 10 26 32z" fill="' + c.shirt + '"/><rect x="44" y="56" width="8" height="12" rx="3" fill="' + c.skin + '"/><circle cx="48" cy="45" r="14" fill="' + c.skin + '"/>' + front + '<circle cx="43" cy="45" r="1.7" fill="#21160f"/><circle cx="53" cy="45" r="1.7" fill="#21160f"/><path d="M43.5 50.5q4.5 3.5 9 0" fill="none" stroke="#21160f" stroke-width="1.6" stroke-linecap="round"/>' + "</g>" + prop + "</svg>";
   }
@@ -202,7 +203,7 @@
   }
   function seg(attr, opts, cur) { return '<div class="seg" role="group">' + opts.map(function (o) { return '<button type="button" ' + attr + '="' + o[0] + '" aria-pressed="' + (o[0] === cur) + '">' + o[1] + "</button>"; }).join("") + "</div>"; }
   function vocabGrid(cur) {
-    var rubrics = ["oral", "findword", "translate", "dictation", "speak", "listen", "conj", "describe", "writing"];
+    var rubrics = ["oral", "findword", "translate", "dictation", "speak", "listen", "conj", "describe", "writing", "comprehension"];
     var all = '<button type="button" class="vcard all" data-vocab="both" aria-pressed="' + (cur === "both") + '"><span class="vi">' + ic("sparkle") + '</span><span class="stack" style="gap:2px"><b>Toutes les rubriques</b><span class="small" style="color:var(--muted)">Séance mixte, un peu de tout</span></span></button>';
     var cards = rubrics.map(function (k) { var g = GAMES[k]; return '<button type="button" class="vcard" data-vocab="' + k + '" aria-pressed="' + (cur === k) + '">' + illus(k, 48) + "<b>" + g.t + "</b></button>"; }).join("");
     return '<div class="vocab-grid" role="group">' + cards + all + "</div>";
@@ -222,7 +223,7 @@
   /* ---------- Contexte de jeu (libre ou séance) ---------- */
   var ctxSession = null;
   var series = null;
-  var SERIES_LEN = { mywords: 10, conj: 8, music: 6, translate: 8, oral: 10, findword: 10, match: 3, speak: 6, dictation: 6, listen: 6, order: 8, chat: 1, guess: 6, describe: 1, writing: 1 };
+  var SERIES_LEN = { mywords: 10, conj: 8, music: 6, translate: 8, oral: 10, findword: 10, match: 3, speak: 6, dictation: 6, listen: 6, order: 8, chat: 1, guess: 6, describe: 1, writing: 1, comprehension: 1 };
   function startSeries(game) { series = { game: game, n: SERIES_LEN[game] || 8, k: 0, base: 0, bonus: 0, max: 0, ok: 0, part: 0, ko: 0, combo: 0, best: 0, t0: Date.now() }; }
   function report(game, st, res, pts, max) {
     if (ctxSession) ctxSession.results.push({ game: game, st: st, cats: (res && res.cats) || {}, rules: (res && res.rules) || [] });
@@ -1421,7 +1422,8 @@
     conj: { t: "Conjugaison", d: "Les 14 temps de l'anglais expliqués, tableaux, atelier de phrases, verbes irréguliers et exercices corrigés.", i: "cap", run: gConj },
     music: { t: "Musique", d: "14 vraies chansons à écouter, leur vocabulaire, puis des questions de traduction.", i: "headphones", run: gMusic },
     describe: { t: "Décrire une image", d: "Des scènes illustrées à décrire en anglais : vocabulaire, présent continu, et correction détaillée.", i: "image", run: gDescribe },
-    writing: { t: "Expression écrite", d: "Un sujet de rédaction adapté à votre niveau, avec correction détaillée phrase par phrase.", i: "pen", run: gWriting }
+    writing: { t: "Expression écrite", d: "Un sujet de rédaction adapté à votre niveau, avec correction détaillée phrase par phrase.", i: "pen", run: gWriting },
+    comprehension: { t: "Compréhension écrite", d: "Lisez un texte en anglais puis répondez à un mini-test de questions sur ce que vous avez compris.", i: "book", run: gComprehension }
   };
 
 
@@ -1656,8 +1658,61 @@
     ans.focus({ preventScroll: true });
   }
 
+  /* ---------- Jeu : compréhension écrite ---------- */
+  function pickReadingText() {
+    var L = NE.lvlIndex(S().level || "A2"), capR = NE.lvlIndex(S().maxLevel || S().level || "A2"), seen = S().readingSeen || (S().readingSeen = []);
+    var pool = NE.readingTexts.filter(function (x) { return NE.lvlIndex(x.lvl) <= capR && L - NE.lvlIndex(x.lvl) <= 1; });
+    if (!pool.length) pool = NE.readingTexts.filter(function (x) { return NE.lvlIndex(x.lvl) <= capR; });
+    if (!pool.length) pool = NE.readingTexts.slice();
+    var fresh = pool.filter(function (x) { return seen.indexOf(x.id) < 0; });
+    if (!fresh.length) { fresh = pool.filter(function (x) { return x.id !== seen[seen.length - 1]; }); }
+    var rt = fresh[Math.floor(Math.random() * fresh.length)];
+    seen.push(rt.id); if (seen.length > 30) seen.shift(); NE.save();
+    return rt;
+  }
+  function gComprehension(el, forced) {
+    var rt = forced || pickReadingText();
+    var sel = new Array(rt.questions.length).fill(null), done = false;
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("comprehension", lvlBadge(rt.lvl)) +
+      '<div class="card stack"><h3 style="margin:0">' + h(rt.title) + '</h3><p class="rtext">' + h(rt.text) + "</p></div>" +
+      '<div class="card stack" id="qs">' + rt.questions.map(function (q, qi) {
+        return (qi ? '<hr class="sep">' : "") + '<div class="stack" style="gap:8px"><p class="prompt" style="font-size:16px;margin:0">' + (qi + 1) + ". " + h(q.q) + '</p><div class="opts">' + q.options.map(function (o, oi) { return '<button type="button" class="opt" data-qi="' + qi + '" data-oi="' + oi + '" aria-pressed="false">' + h(o) + "</button>"; }).join("") + "</div></div>";
+      }).join("") + '</div><div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Corriger</button></div><div id="out" class="stack"></div></div>';
+    $$("#qs .opt", el).forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (done) return;
+        var qi = +b.getAttribute("data-qi");
+        $$('#qs .opt[data-qi="' + qi + '"]', el).forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+        b.setAttribute("aria-pressed", "true");
+        sel[qi] = +b.getAttribute("data-oi");
+      });
+    });
+    $("#ok", el).addEventListener("click", finish);
+    function finish() {
+      if (done) return; done = true;
+      var ok = 0;
+      rt.questions.forEach(function (q, qi) {
+        if (sel[qi] === q.correct) ok++;
+        $$('#qs .opt[data-qi="' + qi + '"]', el).forEach(function (x) {
+          x.disabled = true;
+          var oi = +x.getAttribute("data-oi");
+          if (oi === q.correct) x.classList.add("good");
+          else if (oi === sel[qi]) x.classList.add("wrong");
+        });
+      });
+      $("#ok", el).disabled = true;
+      var pct = Math.round(ok / rt.questions.length * 100);
+      var st = pct >= 80 ? "ok" : pct >= 50 ? "part" : "ko";
+      afterRecord(NE.record("comprehension", st, rt.lvl));
+      report("comprehension", st, null, ok * 2, rt.questions.length * 2);
+      $("#out", el).innerHTML = fbBox(st, ok + " / " + rt.questions.length + " bonnes réponses (" + pct + " %)", "");
+      $("#out", el).appendChild(nextRow("comprehension"));
+      $("#out", el).scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
   /* ---------- Séance du jour ---------- */
-  var SESSION_SOLO = ["oral", "findword", "translate", "dictation", "speak", "listen", "conj", "describe", "writing"];
+  var SESSION_SOLO = ["oral", "findword", "translate", "dictation", "speak", "listen", "conj", "describe", "writing", "comprehension"];
   function buildSession(vocab) {
     if (SESSION_SOLO.indexOf(vocab) !== -1) {
       var n = SERIES_LEN[vocab] || 8, only = [];
@@ -1947,7 +2002,7 @@
   }
   function greet() { var H = new Date().getHours(), g = H < 12 ? "Good morning" : H < 18 ? "Good afternoon" : "Good evening"; return S().name ? g + ", " + S().name : g; }
   function goalName(g) { return { quotidien: "parler au quotidien", pro: "anglais professionnel", voyage: "voyager", examen: "réussir un examen", culture: "films, séries, musique", general: "anglais général" }[g] || "à définir"; }
-  var JEUX_HIDDEN = { translate: 1, oral: 1, findword: 1, dictation: 1, speak: 1, listen: 1, conj: 1, describe: 1, mywords: 1, writing: 1 };
+  var JEUX_HIDDEN = { translate: 1, oral: 1, findword: 1, dictation: 1, speak: 1, listen: 1, conj: 1, describe: 1, mywords: 1, writing: 1, comprehension: 1 };
   function gamesGrid(limit) {
     var keys = Object.keys(GAMES).filter(function (k) { return !JEUX_HIDDEN[k]; });
     if (limit) keys = keys.slice(0, limit);

@@ -393,6 +393,8 @@ table.list td:last-child{text-align:right;white-space:nowrap}
 
 /* ---- Décrire une image v2 ---- */
 .desc-card{gap:14px}
+.rtext{line-height:1.65;font-size:15.5px}
+.sep{border:0;border-top:1px solid var(--line);margin:2px 0}
 .dtop b{font-size:15px}
 .dtop .seg button{min-height:34px;padding:4px 12px;font-size:13.5px}
 .dq{margin:0;font-weight:600;font-size:16px}
@@ -554,6 +556,7 @@ table.list td:last-child{text-align:right;white-space:nowrap}
 <script src="js/engine.js"></script>
 <script src="js/data-images.js"></script>
 <script src="js/data-writing.js"></script>
+<script src="js/data-reading.js"></script>
 <script src="js/app.js"></script>
 <script>try{if(screen.orientation&&screen.orientation.lock){screen.orientation.lock("portrait").catch(function(){})}}catch(e){}</script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"){addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(reg){reg.update();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")reg.update()});setInterval(function(){reg.update()},60*60*1000)}).catch(function(){});var refreshed=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(refreshed)return;refreshed=true;location.reload()})})}</script>
