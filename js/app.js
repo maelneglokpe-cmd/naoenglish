@@ -1670,10 +1670,14 @@
     seen.push(rt.id); if (seen.length > 30) seen.shift(); NE.save();
     return rt;
   }
+  var COMP_TEST_TIME = { A1: 120, A2: 150, B1: 180, B2: 200, C1: 220, C2: 240 };
   function gComprehension(el, forced) {
     var rt = forced || pickReadingText();
     var sel = new Array(rt.questions.length).fill(null), done = false;
-    el.innerHTML = '<div class="ex-wrap">' + gameHead("comprehension", lvlBadge(rt.lvl)) +
+    var testTimed = ctxSession && ctxSession.phase === "test";
+    var tLimit = COMP_TEST_TIME[rt.lvl] || 180;
+    var tRow = testTimed ? '<div class="row between" style="margin:-4px 0 12px"><span class="badge">' + Math.round(tLimit / 60) + ' min pour tout l\'exercice</span><span class="num muted" id="clock"></span></div>' : timerRow();
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("comprehension", lvlBadge(rt.lvl)) + tRow +
       '<div class="card stack"><h3 style="margin:0">' + h(rt.title) + '</h3><p class="rtext">' + h(rt.text) + "</p></div>" +
       '<div class="card stack" id="qs">' + rt.questions.map(function (q, qi) {
         return (qi ? '<hr class="sep">' : "") + '<div class="stack" style="gap:8px"><p class="prompt" style="font-size:16px;margin:0">' + (qi + 1) + ". " + h(q.q) + '</p><div class="opts">' + q.options.map(function (o, oi) { return '<button type="button" class="opt" data-qi="' + qi + '" data-oi="' + oi + '" aria-pressed="false">' + h(o) + "</button>"; }).join("") + "</div></div>";
@@ -1688,8 +1692,10 @@
       });
     });
     $("#ok", el).addEventListener("click", finish);
+    var timerCtl = attachTimer(el, function () { finish(); }, testTimed ? { force: true, limit: tLimit } : {});
     function finish() {
       if (done) return; done = true;
+      timerCtl.stop();
       var ok = 0;
       rt.questions.forEach(function (q, qi) {
         if (sel[qi] === q.correct) ok++;
