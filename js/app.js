@@ -1510,10 +1510,7 @@
       for (var i = 0; i < n; i++) only.push(vocab);
       return only;
     }
-    var goal = S().goal, q = ["oral", "guess", "match", "translate", "conj", "order", "translate", "dictation", "findword", "describe", "listen", "speak", "translate"];
-    if (goal === "pro") q.splice(5, 0, "translate");
-    if (goal === "voyage" || goal === "quotidien") q.splice(7, 0, "listen");
-    if (acquired(2).length >= 4) q.splice(3, 0, "review");
+    var q = ["guess", "match", "findword", "translate", "oral", "dictation", "listen", "speak"];
     return q;
   }
   function sessionMinutes(q) { return Math.max(1, Math.round(q.length * 12 / 13)); }
@@ -1523,8 +1520,7 @@
     intro();
     function intro() {
       half = Math.ceil(q.length / 2);
-      var dueW = NE.dueItems("w").length + NE.dueItems("s").length;
-      var desc = vocab === "both" ? q.length + ' exercices : ' + (dueW ? dueW + " révision" + (dueW > 1 ? "s" : "") + ", " : "") + 'vocabulaire, traduction, écoute et prononciation. Environ ' + sessionMinutes(q) + ' minutes.' : q.length + " exercices de « " + GAMES[vocab].t + " », uniquement.";
+      var desc = vocab === "both" ? q.length + ' exercices : vocabulaire, traduction, écoute et prononciation. Environ ' + sessionMinutes(q) + ' minutes.' : q.length + " exercices de « " + GAMES[vocab].t + " », uniquement.";
       view.innerHTML = '<div class="ex-wrap stack"><div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">' + greet() + '</span><h1>Séance du jour</h1><p style="opacity:.92">' + desc + '</p></div><div class="card stack"><h3>Exercices</h3><p class="hint">Comment voulez-vous travailler le vocabulaire aujourd\'hui ? En choisissant une rubrique, la séance ne contient que cet exercice, sans mélange avec les autres.</p>' + vocabGrid(vocab) + '</div><div class="row"><button class="btn primary" id="startTrain">' + ic("play") + 'Commencer l\'entraînement</button><button class="btn soft" id="startTest">' + ic("play") + 'Commencer le test</button></div></div>';
       bindSeg(view, "data-vocab", function (v) { vocab = v; q = buildSession(vocab); ctxSession.q = q; intro(); });
       $("#startTrain").addEventListener("click", function () { started = true; k = 0; step(); });
