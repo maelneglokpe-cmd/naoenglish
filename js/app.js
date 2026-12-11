@@ -265,21 +265,24 @@
   }
 
   /* ---------- Choix adaptatifs ---------- */
+  function focusLevel() { var fl = S().settings.focusLevel; return fl && NE.LVLS.indexOf(fl) >= 0 ? fl : ""; }
   function pickSentence(filter) {
-    var due = NE.dueItems("s").map(function (id) { return NE.sentById[id]; }).filter(Boolean).filter(function (s) { return recent.indexOf(s.id) < 0 && (!filter || filter(s)); });
-    var lvlOk = function (s) { return Math.abs(NE.lvlIndex(s.lvl) - NE.lvlIndex(S().level || "A2")) <= 1; };
+    var fl = focusLevel();
+    var due = NE.dueItems("s").map(function (id) { return NE.sentById[id]; }).filter(Boolean).filter(function (s) { return recent.indexOf(s.id) < 0 && (!filter || filter(s)) && (!fl || s.lvl === fl); });
+    var lvlOk = function (s) { return fl ? s.lvl === fl : Math.abs(NE.lvlIndex(s.lvl) - NE.lvlIndex(S().level || "A2")) <= 1; };
     due = due.filter(lvlOk);
     if (due.length && Math.random() < 0.6) return due[0];
-    var pool = NE.levelPool(fresh(NE.sentences.filter(function (s) { return !filter || filter(s); })));
-    return pool[0] || NE.pick(NE.sentences);
+    var pool = NE.levelPool(fresh(NE.sentences.filter(function (s) { return (!filter || filter(s)) && (!fl || s.lvl === fl); })), fl ? { lvl: fl } : undefined);
+    return pool[0] || NE.pick(fl ? NE.sentences.filter(function (s) { return s.lvl === fl; }) : NE.sentences);
   }
   function pickWord(filter) {
-    var due = NE.dueItems("w").map(function (id) { return NE.wordById[id]; }).filter(Boolean).filter(function (w) { return recent.indexOf(w.id) < 0 && (!filter || filter(w)); });
+    var fl = focusLevel();
+    var due = NE.dueItems("w").map(function (id) { return NE.wordById[id]; }).filter(Boolean).filter(function (w) { return recent.indexOf(w.id) < 0 && (!filter || filter(w)) && (!fl || w.lvl === fl); });
     if (due.length && Math.random() < 0.7) return due[0];
     /* Rappel : de temps en temps, un ancien mot acquis revient même s'il n'est pas encore « dû » */
-    if (Math.random() < 0.22) { var old = oldAcquired(filter); if (old) return old; }
-    var pool = NE.levelPool(fresh(NE.words.filter(function (w) { return !filter || filter(w); })));
-    return pool[0] || NE.pick(NE.words);
+    if (!fl && Math.random() < 0.22) { var old = oldAcquired(filter); if (old) return old; }
+    var pool = NE.levelPool(fresh(NE.words.filter(function (w) { return (!filter || filter(w)) && (!fl || w.lvl === fl); })), fl ? { lvl: fl } : undefined);
+    return pool[0] || NE.pick(fl ? NE.words.filter(function (w) { return w.lvl === fl; }) : NE.words);
   }
   function wc(s) { return s.en[0].split(/\s+/).length; }
   function acquired(minB) { var srs = S().srs; return NE.words.filter(function (w) { var r = srs[w.id]; return r && r.b >= (minB || 2); }); }
@@ -403,6 +406,7 @@
     $("#skip", el).addEventListener("click", function () { ans.disabled = true; finish("ko", ""); });
   }
 
+  var FINDWORD_TEST_TIME = { A1: 8, A2: 7, B1: 6, B2: 5, C1: 4, C2: 3 };
   function gFindWord(el) {
     var dir = S().settings.findDir || "en-fr";
     var w = pickWord(function (x) { return x.en.length <= 22; }); remember(w.id);
@@ -411,11 +415,12 @@
     if (same.length < 3) same = NE.shuffle(NE.words.filter(function (x) { return x.id !== w.id; }));
     var opts = NE.shuffle([w].concat(same.slice(0, 3)));
     var testTimed = ctxSession && ctxSession.phase === "test";
-    var tRow = testTimed ? '<div class="row between" style="margin:-4px 0 12px"><span class="badge">5 s par réponse</span><span class="num muted" id="clock"></span></div>' : timerRow();
+    var tLimit = FINDWORD_TEST_TIME[w.lvl] || 5;
+    var tRow = testTimed ? '<div class="row between" style="margin:-4px 0 12px"><span class="badge">' + tLimit + ' s pour répondre</span><span class="num muted" id="clock"></span></div>' : timerRow();
     el.innerHTML = '<div class="ex-wrap">' + gameHead("findword", lvlBadge(w.lvl)) + tRow + '<div class="row between" style="margin-bottom:14px">' + seg("data-dir", [["en-fr", "Anglais → français"], ["fr-en", "Français → anglais"]], dir) + '</div><div class="card stack" id="box"><span class="eyebrow">' + (dir === "en-fr" ? "Que veut dire ce mot ?" : "Comment dit-on en anglais ?") + '</span><div class="row between"><p class="prompt">' + h(q) + "</p>" + (dir === "en-fr" ? speakBtns(w.en) : "") + '</div><span class="hint">' + h(w.pos) + '</span><div class="opts">' + opts.map(function (o) { return '<button class="opt" data-id="' + o.id + '">' + h(dir === "en-fr" ? o.fr.slice(0, 2).join(" / ") : o.en) + "</button>"; }).join("") + '</div><div id="out" class="stack"></div></div></div>';
     bindSeg(el, "data-dir", function (v) { S().settings.findDir = v; NE.save(); timerCtl.stop(); gFindWord(el); });
     var done = false;
-    var timerCtl = attachTimer(el, function () { $$(".opt", el).forEach(function (x) { x.disabled = true; if (x.getAttribute("data-id") === w.id) x.classList.add("good"); }); finish("ko", ""); }, testTimed ? { force: true, limit: 5 } : {});
+    var timerCtl = attachTimer(el, function () { $$(".opt", el).forEach(function (x) { x.disabled = true; if (x.getAttribute("data-id") === w.id) x.classList.add("good"); }); finish("ko", ""); }, testTimed ? { force: true, limit: tLimit } : {});
     function finish(st, given) {
       timerCtl.stop();
       if (done) return; done = true;
@@ -563,7 +568,10 @@
   var DICT_TEST_TIME = { A1: 45, A2: 40, B1: 35, B2: 30, C1: 25, C2: 20 };
   function gDictation(el) {
     var lv = S().settings.dictLevel || "courtes";
-    var s = NE.pick(NE.levelPool(fresh(NE.sentences.filter(DICT[lv]))).slice(0, 6)); remember(s.id);
+    var fl = focusLevel();
+    var dpool = NE.sentences.filter(DICT[lv]).filter(function (x) { return !fl || x.lvl === fl; });
+    if (!dpool.length) dpool = NE.sentences.filter(DICT[lv]);
+    var s = NE.pick(NE.levelPool(fresh(dpool), fl ? { lvl: fl } : undefined).slice(0, 6)); remember(s.id);
     var text = s.en[0], plays = 0;
     var testTimed = ctxSession && ctxSession.phase === "test";
     var tLimit = DICT_TEST_TIME[s.lvl] || 30;
@@ -1107,6 +1115,7 @@
     var start = function () { startSeries("conj"); series.n = 8; series.lesson = id; series.replay = start; series.plan = buildPlan([id], 8, false); conjQ(view); };
     $("#prac").addEventListener("click", start);
   }
+  var CONJ_TEST_TIME = { A1: 18, A2: 16, B1: 14, B2: 12, C1: 10, C2: 8 };
   function conjQ(el) {
     var step = series.plan[series.k], t = tById(step.t), item, kind = step.k;
     var free = C.FILL[t.id].filter(function (x) { return recent.indexOf("cf-" + x[0]) < 0; });
@@ -1118,7 +1127,8 @@
     var blanks = item.kind === "fill" ? item.text.split("___").length - 1 : 0;
     var promptHtml = item.kind === "fill" ? h(item.text).split("___").map(function (p, i, arr) { return p + (i < arr.length - 1 ? '<input class="field blank" data-i="' + i + '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Verbe ' + (i + 1) + '">' : ""); }).join("") : item.kind === "trad" ? h(item.fr) : h(item.src);
     var testTimed = ctxSession && ctxSession.phase === "test";
-    var tRow = testTimed ? '<div class="row between" style="margin:-4px 0 12px"><span class="badge">15 s par réponse</span><span class="num muted" id="clock"></span></div>' : timerRow();
+    var tLimit = Math.round((CONJ_TEST_TIME[t.lvl] || 15) * (item.kind === "fill" ? 1 : 1.6));
+    var tRow = testTimed ? '<div class="row between" style="margin:-4px 0 12px"><span class="badge">' + tLimit + ' s pour répondre</span><span class="num muted" id="clock"></span></div>' : timerRow();
     el.innerHTML = '<div class="ex-wrap">' + gameHead("conj", '<span class="badge">' + h(t.en) + "</span>") + tRow + '<div class="card stack" id="box"><span class="eyebrow">' + instr + (series.lesson ? "" : " · " + h(t.en)) + '</span><p class="prompt" style="font-size:clamp(20px,3.8vw,28px);line-height:1.6">' + promptHtml + "</p>" + (item.kind !== "fill" ? '<textarea class="field" id="ans" rows="2" autocomplete="off" spellcheck="false" placeholder="Écrivez la phrase complète en anglais…" aria-label="Votre réponse"></textarea>' : "") + '<div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Valider</button><button class="btn ghost" id="skip">Je ne sais pas</button><button class="btn ghost" id="rem">' + ic("bulb") + 'Rappel de la règle</button></div><div id="rule" class="small"></div><div id="out" class="stack"></div></div></div>';
     var first = $(".blank", el) || $("#ans", el); first.focus({ preventScroll: true });
     $("#rem", el).addEventListener("click", function () { $("#rule", el).innerHTML = "<ul style=\"margin:0;padding-left:18px\">" + t.build.map(function (b) { return "<li>" + h(b) + "</li>"; }).join("") + "</ul>"; });
@@ -1126,7 +1136,7 @@
     if ($("#ans", el)) onEnter($("#ans", el), function () { check(); });
     $("#ok", el).addEventListener("click", function () { check(); });
     $("#skip", el).addEventListener("click", function () { check(true); });
-    var timerCtl = attachTimer(el, function () { var sk = $("#skip", el); if (sk && !sk.disabled) sk.click(); }, testTimed ? { force: true, limit: 15 } : {});
+    var timerCtl = attachTimer(el, function () { var sk = $("#skip", el); if (sk && !sk.disabled) sk.click(); }, testTimed ? { force: true, limit: tLimit } : {});
     function full(parts) { var k = 0; return item.text.replace(/___ \([^)]*\)|___/g, function () { return parts[k++] || ""; }).replace(/\s+/g, " ").trim(); }
     function check(skip) {
       var st, res = null, mine = "", ref;
@@ -1429,8 +1439,8 @@
 
   /* ---------- Jeu : décrire une image ---------- */
   function pickScene() {
-    var L = NE.lvlIndex(S().level || "A2"), capS = NE.lvlIndex(S().maxLevel || S().level || "A2"), seen = S().imgSeen || (S().imgSeen = []);
-    var pool = NE.imageScenes.filter(function (x) { return NE.lvlIndex(x.lvl) <= capS && L - NE.lvlIndex(x.lvl) <= 1; });
+    var fl = focusLevel(), L = NE.lvlIndex(S().level || "A2"), capS = NE.lvlIndex(S().maxLevel || S().level || "A2"), seen = S().imgSeen || (S().imgSeen = []);
+    var pool = fl ? NE.imageScenes.filter(function (x) { return x.lvl === fl; }) : NE.imageScenes.filter(function (x) { return NE.lvlIndex(x.lvl) <= capS && L - NE.lvlIndex(x.lvl) <= 1; });
     if (!pool.length) pool = NE.imageScenes.filter(function (x) { return NE.lvlIndex(x.lvl) <= capS; });
     if (!pool.length) pool = NE.imageScenes.slice();
     var fresh = pool.filter(function (x) { return seen.indexOf(x.id) < 0; });
@@ -1441,7 +1451,7 @@
   }
   function gDescribe(el, forced) {
     var sc = forced || pickScene();
-    var minW = sc.lvl === "A1" ? 25 : sc.lvl === "A2" ? 35 : sc.lvl === "B1" ? 50 : 65;
+    var MINW = { A1: 25, A2: 35, B1: 50, B2: 65, C1: 80, C2: 95 }; var minW = MINW[sc.lvl] || 65;
     el.innerHTML = '<div class="ex-wrap" style="max-width:820px">' + gameHead("describe", lvlBadge(sc.lvl)) + timerRow() +
       '<div class="card stack desc-card">' +
       '<div class="dtop"><b>' + h(sc.fr) + "</b></div>" +
@@ -1551,8 +1561,8 @@
 
   /* ---------- Jeu : expression écrite ---------- */
   function pickWritingTopic() {
-    var L = NE.lvlIndex(S().level || "A2"), capS = NE.lvlIndex(S().maxLevel || S().level || "A2"), seen = S().writingSeen || (S().writingSeen = []);
-    var pool = NE.writingTopics.filter(function (x) { return NE.lvlIndex(x.lvl) <= capS && L - NE.lvlIndex(x.lvl) <= 1; });
+    var fl = focusLevel(), L = NE.lvlIndex(S().level || "A2"), capS = NE.lvlIndex(S().maxLevel || S().level || "A2"), seen = S().writingSeen || (S().writingSeen = []);
+    var pool = fl ? NE.writingTopics.filter(function (x) { return x.lvl === fl; }) : NE.writingTopics.filter(function (x) { return NE.lvlIndex(x.lvl) <= capS && L - NE.lvlIndex(x.lvl) <= 1; });
     if (!pool.length) pool = NE.writingTopics.filter(function (x) { return NE.lvlIndex(x.lvl) <= capS; });
     if (!pool.length) pool = NE.writingTopics.slice();
     var fresh = pool.filter(function (x) { return seen.indexOf(x.id) < 0; });
@@ -1563,7 +1573,7 @@
   }
   function gWriting(el, forced) {
     var tp = forced || pickWritingTopic();
-    var minW = tp.lvl === "A1" ? 25 : tp.lvl === "A2" ? 35 : tp.lvl === "B1" ? 50 : 65;
+    var MINW = { A1: 25, A2: 35, B1: 50, B2: 65, C1: 80, C2: 95 }; var minW = MINW[tp.lvl] || 65;
     el.innerHTML = '<div class="ex-wrap" style="max-width:820px">' + gameHead("writing", lvlBadge(tp.lvl)) + timerRow() +
       '<div class="card stack desc-card">' +
       '<div class="dtop"><b>' + h(tp.fr) + "</b></div>" +
@@ -1660,8 +1670,8 @@
 
   /* ---------- Jeu : compréhension écrite ---------- */
   function pickReadingText() {
-    var L = NE.lvlIndex(S().level || "A2"), capR = NE.lvlIndex(S().maxLevel || S().level || "A2"), seen = S().readingSeen || (S().readingSeen = []);
-    var pool = NE.readingTexts.filter(function (x) { return NE.lvlIndex(x.lvl) <= capR && L - NE.lvlIndex(x.lvl) <= 1; });
+    var fl = focusLevel(), L = NE.lvlIndex(S().level || "A2"), capR = NE.lvlIndex(S().maxLevel || S().level || "A2"), seen = S().readingSeen || (S().readingSeen = []);
+    var pool = fl ? NE.readingTexts.filter(function (x) { return x.lvl === fl; }) : NE.readingTexts.filter(function (x) { return NE.lvlIndex(x.lvl) <= capR && L - NE.lvlIndex(x.lvl) <= 1; });
     if (!pool.length) pool = NE.readingTexts.filter(function (x) { return NE.lvlIndex(x.lvl) <= capR; });
     if (!pool.length) pool = NE.readingTexts.slice();
     var fresh = pool.filter(function (x) { return seen.indexOf(x.id) < 0; });
@@ -1897,15 +1907,19 @@
     function intro() {
       half = Math.ceil(q.length / 2);
       var desc = vocab === "both" ? q.length + ' exercices : vocabulaire, traduction, écoute et prononciation.' : q.length + " exercices de « " + GAMES[vocab].t + " », uniquement.";
+      var capLv = NE.lvlIndex(S().maxLevel || S().level || "A1"), fl = focusLevel();
+      var lvlOpts = [["", "Auto (" + (S().level || "A1") + ")"]].concat(NE.LVLS.filter(function (l) { return NE.lvlIndex(l) <= capLv; }).map(function (l) { return [l, l]; }));
       view.innerHTML = [
         '<div class="ex-wrap stack">',
         '<div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">' + greet() + '</span><h1>Séance du jour</h1><p style="opacity:.92">' + desc + '</p></div>',
+        '<div class="card stack"><h3>Niveau de travail</h3><p class="hint">Par défaut la séance s\'adapte à votre niveau actuel (' + h(S().level || "A1") + '). Choisissez un niveau précis pour vous concentrer dessus, par exemple pour réviser un niveau plus facile.</p>' + seg("data-lvlfocus", lvlOpts, fl) + '</div>',
         '<div class="card stack"><h3>Exercices</h3><p class="hint">Comment voulez-vous travailler le vocabulaire aujourd\'hui ? En choisissant une rubrique, la séance ne contient que cet exercice, sans mélange avec les autres.</p>' + vocabGrid(vocab) + '</div>',
         '<div class="row"><button class="btn primary" id="startTrain">' + ic("play") + 'Commencer l\'entraînement</button><button class="btn teal" id="startTest">' + ic("play") + 'Commencer le test</button></div>',
         '<div class="card stack"><h3>Examen</h3><p class="hint">Un examen complet de 20 questions pour vous évaluer : vocabulaire, traduction, compréhension orale et écrite, description d\'image, écoute, dictée, ordre des mots et conjugaison (hors expression écrite et prononciation), avec un seul chronomètre pour l\'ensemble. Vous pouvez naviguer librement entre les questions, revenir en arrière et changer vos réponses tant que vous n\'avez pas terminé. Le résultat est ajouté à « Mes examens » dans votre parcours.</p><div class="row"><button class="btn soft" id="startExam">' + ic("cap") + "Commencer l'examen</button></div></div>",
         "</div>"
       ].join("");
       bindSeg(view, "data-vocab", function (v) { vocab = v; q = buildSession(vocab); ctxSession.q = q; intro(); });
+      bindSeg(view, "data-lvlfocus", function (v) { S().settings.focusLevel = v; NE.save(); intro(); });
       $("#startTrain").addEventListener("click", function () { started = true; k = 0; step(); });
       $("#startTest").addEventListener("click", function () { started = true; shownTransition = true; if (half >= q.length) { testOnly = true; k = 0; } else { k = half; } step(); });
       $("#startExam").addEventListener("click", function () { ctxSession = null; runExam(); });
