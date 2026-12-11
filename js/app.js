@@ -1518,37 +1518,50 @@
   }
   function sessionMinutes(q) { return Math.max(1, Math.round(q.length * 12 / 13)); }
   function runSession() {
-    var vocab = "both", q = buildSession(vocab), k = 0, started = false;
+    var vocab = "both", q = buildSession(vocab), k = 0, started = false, half = 0, shownTransition = false;
     ctxSession = { results: [], q: q, advance: function () { k++; step(); } };
     intro();
     function intro() {
+      half = Math.ceil(q.length / 2);
       var dueW = NE.dueItems("w").length + NE.dueItems("s").length;
-      var desc = vocab === "both" ? q.length + ' exercices : ' + (dueW ? dueW + " révision" + (dueW > 1 ? "s" : "") + ", " : "") + 'vocabulaire, traduction, écoute et prononciation. Environ ' + sessionMinutes(q) + ' minutes.' : q.length + " exercices de « " + GAMES[vocab].t + " », uniquement.";
-      view.innerHTML = '<div class="ex-wrap stack"><div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">' + greet() + '</span><h1>Séance du jour</h1><p style="opacity:.92">' + desc + '</p></div><div class="card stack"><h3>Exercices de vocabulaire</h3><p class="hint">Comment voulez-vous travailler le vocabulaire aujourd\'hui ? En choisissant une rubrique, la séance ne contient que cet exercice, sans mélange avec les autres.</p>' + vocabGrid(vocab) + '</div><div class="row"><button class="btn primary" id="startSess">' + ic("play") + 'Commencer</button><a class="btn ghost" href="#home">Annuler</a></div></div>';
+      var desc = vocab === "both" ? q.length + ' exercices en deux parties — ' + half + ' en entraînement, ' + (q.length - half) + ' en test — : ' + (dueW ? dueW + " révision" + (dueW > 1 ? "s" : "") + ", " : "") + 'vocabulaire, traduction, écoute et prononciation. Environ ' + sessionMinutes(q) + ' minutes.' : q.length + " exercices de « " + GAMES[vocab].t + " » en deux parties : " + half + " en entraînement, puis " + (q.length - half) + " en test.";
+      view.innerHTML = '<div class="ex-wrap stack"><div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">' + greet() + '</span><h1>Séance du jour</h1><p style="opacity:.92">' + desc + '</p></div><div class="card stack"><h3>Exercices de vocabulaire</h3><p class="hint">Comment voulez-vous travailler le vocabulaire aujourd\'hui ? En choisissant une rubrique, la séance ne contient que cet exercice, sans mélange avec les autres.</p>' + vocabGrid(vocab) + '</div><div class="row"><button class="btn primary" id="startSess">' + ic("play") + 'Commencer l\'entraînement</button><a class="btn ghost" href="#home">Annuler</a></div></div>';
       bindSeg(view, "data-vocab", function (v) { vocab = v; q = buildSession(vocab); ctxSession.q = q; intro(); });
       $("#startSess").addEventListener("click", function () { started = true; step(); });
     }
+    function phaseOf(i) { return i < half ? "train" : "test"; }
     function step() {
       if (k >= q.length) return summary();
-      view.innerHTML = '<div class="ex-wrap"><div class="sessbar"><a class="back" href="#session" id="quit">' + ic("x") + 'Quitter</a><div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + q.length + '" aria-valuenow="' + k + '"><i style="width:' + Math.round(k / q.length * 100) + '%"></i></div><b class="num small">' + (k + 1) + "/" + q.length + '</b></div><div id="sv"></div></div>';
+      if (k === half && !shownTransition) { shownTransition = true; return transition(); }
+      var phase = phaseOf(k);
+      view.innerHTML = '<div class="ex-wrap"><div class="sessbar"><a class="back" href="#session" id="quit">' + ic("x") + 'Quitter</a><span class="badge" style="flex:none">' + (phase === "train" ? "Entraînement" : "Test") + '</span><div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + q.length + '" aria-valuenow="' + k + '"><i style="width:' + Math.round(k / q.length * 100) + '%"></i></div><b class="num small">' + (k + 1) + "/" + q.length + '</b></div><div id="sv"></div></div>';
       if (q[k] === "review") { var pool = acquired(2), old = oldAcquired(); series = { game: "mywords", n: 1, k: 0, base: 0, bonus: 0, max: 0, ok: 0, part: 0, ko: 0, combo: 0, best: 0, t0: Date.now(), pool: [old || NE.pick(pool)] }; checkQ($("#sv")); }
       else if (q[k] === "conj") sessionConj($("#sv"));
       else GAMES[q[k]].run($("#sv"));
       window.scrollTo(0, 0);
     }
+    function transition() {
+      view.innerHTML = '<div class="ex-wrap stack"><div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">Partie 1 terminée</span><h1>Entraînement fini, place au test !</h1><p style="opacity:.92">Vous avez fait ' + half + ' exercices d\'entraînement avec correction détaillée. Voici maintenant ' + (q.length - half) + ' exercices de test : répondez du mieux possible, sans aide supplémentaire — le score de cette partie reflète ce que vous maîtrisez vraiment.</p></div><div class="row"><button class="btn primary" id="goTest">' + ic("play") + 'Commencer le test</button></div></div>';
+      $("#goTest").addEventListener("click", function () { step(); });
+    }
     function summary() {
       var r = ctxSession.results; ctxSession = null;
       var ok = r.filter(function (x) { return x.st === "ok"; }).length, part = r.filter(function (x) { return x.st === "part"; }).length;
+      var rTrain = r.slice(0, half), rTest = r.slice(half);
+      var scoreOf = function (list) { return { ok: list.filter(function (x) { return x.st === "ok"; }).length, part: list.filter(function (x) { return x.st === "part"; }).length, n: list.length }; };
+      var sTrain = scoreOf(rTrain), sTest = scoreOf(rTest);
+      var pct = function (s) { return s.n ? Math.round((s.ok + s.part / 2) / s.n * 100) : 0; };
       var byGame = {}, cats = {}, rules = {};
       r.forEach(function (x) { var g = byGame[x.game] || (byGame[x.game] = { n: 0, s: 0 }); g.n++; g.s += x.st === "ok" ? 1 : x.st === "part" ? 0.5 : 0; Object.keys(x.cats).forEach(function (c) { cats[c] = (cats[c] || 0) + 1; }); x.rules.forEach(function (ru) { rules[ru.id] = ru; }); });
       var strong = Object.keys(byGame).filter(function (g) { return byGame[g].s / byGame[g].n >= 0.8; }).map(function (g) { return GAMES[g].t; });
       var weak = Object.keys(byGame).sort(function (a, b) { return byGame[a].s / byGame[a].n - byGame[b].s / byGame[b].n; }).filter(function (g) { return byGame[g].s / byGame[g].n < 0.8; });
       var topCats = Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; });
       var lessons = Object.keys(rules).map(function (id) { return RULE_LESSON[id]; }).filter(Boolean);
-      var sum = { date: Date.now(), ok: ok, part: part, n: r.length, strong: strong, weak: weak.map(function (g) { return GAMES[g].t; }), weakKeys: weak, cats: topCats, lessons: lessons };
+      var sum = { date: Date.now(), ok: ok, part: part, n: r.length, strong: strong, weak: weak.map(function (g) { return GAMES[g].t; }), weakKeys: weak, cats: topCats, lessons: lessons, testPct: pct(sTest) };
       S().lastSummary = sum; S().sessions++; NE.save(); drawNav();
       var xp = 0; r.forEach(function (x) { xp += x.st === "ok" ? 10 : x.st === "part" ? 5 : 1; });
       view.innerHTML = '<div class="ex-wrap stack"><div class="card today"><span class="eyebrow" style="color:#fff;opacity:.85">Séance terminée</span><h1>' + (ok >= r.length * 0.8 ? "Superbe séance !" : ok >= r.length / 2 ? "Belle progression !" : "Chaque séance compte.") + '</h1><div class="meta num"><span><b>' + ok + "</b> réussis</span><span><b>" + part + "</b> presque</span><span><b>+" + xp + "</b> points</span><span><b>" + NE.streak() + "</b> jour" + (NE.streak() > 1 ? "s" : "") + " d'affilée</span></div></div>" +
+        '<div class="grid2"><div class="card stack"><h3>Entraînement</h3><p class="muted" style="margin:0">' + sTrain.ok + "/" + sTrain.n + ' réussis (avec correction)</p></div><div class="card stack"><h3>Test</h3><p class="muted" style="margin:0"><b style="font-size:1.3em;color:var(--brand-ink)">' + pct(sTest) + '%</b> · ' + sTest.ok + "/" + sTest.n + " réussis</p></div></div>" +
         '<div class="grid2"><div class="card stack"><h3>Points forts</h3><p>' + (strong.length ? h(strong.join(", ")) : "Pas encore de point fort net : c'est normal au début, la régularité fait la différence.") + '</p></div><div class="card stack"><h3>Difficultés</h3><p>' + (topCats.length ? topCats.map(function (c) { return "<b>" + catName(c) + "</b> (" + cats[c] + ")"; }).join(", ") : "Aucune difficulté marquée.") + "</p>" + (Object.keys(rules).length ? "<ul class=\"small\" style=\"margin:0;padding-left:18px\">" + Object.keys(rules).map(function (id) { return "<li>" + h(rules[id].fr) + "</li>"; }).join("") + "</ul>" : "") + "</div></div>" +
         '<div class="card stack"><h3>Recommandé pour la prochaine séance</h3><div class="row">' + (weak.slice(0, 2).map(function (g) { return '<a class="btn soft" href="#g-' + g + '">' + ic(GAMES[g].i) + h(GAMES[g].t) + "</a>"; }).join("")) + lessons.slice(0, 2).map(function (l) { var g = NE.grammar.filter(function (x) { return x.id === l; })[0]; return g ? '<a class="btn teal" href="#lesson-' + l + '">' + ic("cap") + "Leçon : " + h(g.t) + "</a>" : ""; }).join("") + (!weak.length && !lessons.length ? '<a class="btn soft" href="#g-chat">' + ic("chat") + "Une conversation pour pratiquer à l'oral</a>" : "") + '</div></div><div class="row"><a class="btn primary" href="#home">Retour à l\'accueil</a><a class="btn ghost" href="#progress">Voir ma progression</a></div></div>';
     }
