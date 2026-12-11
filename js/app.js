@@ -1791,11 +1791,16 @@
         var optsR = rq.options.map(function (o, oi) { return { id: String(oi), label: o }; });
         return { type: type, lvl: rt.lvl, label: "Lisez le texte puis répondez à la question", text: rt.text, prompt: rq.q, ans: [String(rq.correct)], kind: "mcq", options: optsR };
       }
+      if (type === "describe") {
+        var scE = NE.pick(NE.imageScenes.filter(function (x) { return NE.lvlIndex(x.lvl) <= cap; }));
+        if (!scE) return null;
+        return { type: type, lvl: scE.lvl, label: "Décrivez en anglais ce qui se passe sur l'image", scene: scE, ans: null, kind: "text", ph: "In this picture, I can see…" };
+      }
     } catch (e) { return null; }
     return null;
   }
   function buildExamQuestions(n) {
-    var types = ["word_en_fr", "word_fr_en", "findword_mcq", "sentence_translate", "listen_translate", "dictation", "conj_fill", "oral", "order", "reading_mcq"];
+    var types = ["word_en_fr", "word_fr_en", "findword_mcq", "sentence_translate", "listen_translate", "dictation", "conj_fill", "oral", "order", "reading_mcq", "describe"];
     var qs = [];
     NE.shuffle(types.slice()).forEach(function (ty) {
       var tries2 = 0, q2 = null;
@@ -1818,6 +1823,7 @@
     if (q.type === "sentence_translate" || q.type === "dictation" || q.type === "order") return NE.gradeEnglish(ans, q.ans).status;
     if (q.type === "listen_translate") return NE.gradeFrench(ans, q.ans[0]).status;
     if (q.type === "conj_fill") { var c = stripEn(ans), alts2 = q.ans.map(stripEn); return alts2.indexOf(c) >= 0 ? "ok" : "ko"; }
+    if (q.type === "describe") return NE.gradeDescription(q.scene, ans, {}).status;
     return "ko";
   }
   function examRenderQ(q, saved) {
@@ -1830,6 +1836,7 @@
     if (q.type === "oral") return '<span class="eyebrow">' + h(q.label) + '</span><div class="row">' + speakBtns(q.speak, { primary: true }) + '</div><input class="field" id="eAns" autocomplete="off" placeholder="' + h(q.ph) + '" value="' + h(saved || "") + '">';
     if (q.type === "order") return '<span class="eyebrow">' + h(q.label) + '</span><p class="prompt" style="font-style:italic">' + h(q.prompt) + '</p><textarea class="field" id="eAns" rows="2" placeholder="' + h(q.ph) + '">' + h(saved || "") + "</textarea>";
     if (q.type === "reading_mcq") return '<span class="eyebrow">' + h(q.label) + '</span><p class="rtext" style="font-size:14.5px">' + h(q.text) + '</p><p class="prompt">' + h(q.prompt) + '</p><div class="opts">' + q.options.map(function (o) { return '<button type="button" class="opt" data-id="' + o.id + '" aria-pressed="' + (saved === o.id) + '">' + h(o.label) + "</button>"; }).join("") + "</div>";
+    if (q.type === "describe") return '<span class="eyebrow">' + h(q.label) + '</span><figure class="scene">' + (q.scene.img ? '<img src="' + h(q.scene.img) + '" alt="" loading="lazy">' : q.scene.draw("e" + Date.now().toString(36))) + '</figure><textarea class="field" id="eAns" rows="4" placeholder="' + h(q.ph) + '">' + h(saved || "") + "</textarea>";
     return "";
   }
   function runExam() {
@@ -1895,7 +1902,7 @@
         '<div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">' + greet() + '</span><h1>Séance du jour</h1><p style="opacity:.92">' + desc + '</p></div>',
         '<div class="card stack"><h3>Exercices</h3><p class="hint">Comment voulez-vous travailler le vocabulaire aujourd\'hui ? En choisissant une rubrique, la séance ne contient que cet exercice, sans mélange avec les autres.</p>' + vocabGrid(vocab) + '</div>',
         '<div class="row"><button class="btn primary" id="startTrain">' + ic("play") + 'Commencer l\'entraînement</button><button class="btn teal" id="startTest">' + ic("play") + 'Commencer le test</button></div>',
-        '<div class="card stack"><h3>Examen</h3><p class="hint">Un examen complet de 20 questions pour vous évaluer : vocabulaire, traduction, compréhension orale et écrite, écoute, dictée, ordre des mots et conjugaison (hors expression écrite et prononciation), avec un seul chronomètre pour l\'ensemble. Vous pouvez naviguer librement entre les questions, revenir en arrière et changer vos réponses tant que vous n\'avez pas terminé. Le résultat est ajouté à « Mes examens » dans votre parcours.</p><div class="row"><button class="btn soft" id="startExam">' + ic("cap") + "Commencer l'examen</button></div></div>",
+        '<div class="card stack"><h3>Examen</h3><p class="hint">Un examen complet de 20 questions pour vous évaluer : vocabulaire, traduction, compréhension orale et écrite, description d\'image, écoute, dictée, ordre des mots et conjugaison (hors expression écrite et prononciation), avec un seul chronomètre pour l\'ensemble. Vous pouvez naviguer librement entre les questions, revenir en arrière et changer vos réponses tant que vous n\'avez pas terminé. Le résultat est ajouté à « Mes examens » dans votre parcours.</p><div class="row"><button class="btn soft" id="startExam">' + ic("cap") + "Commencer l'examen</button></div></div>",
         "</div>"
       ].join("");
       bindSeg(view, "data-vocab", function (v) { vocab = v; q = buildSession(vocab); ctxSession.q = q; intro(); });
