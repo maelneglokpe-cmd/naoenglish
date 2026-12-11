@@ -88,7 +88,8 @@
       conj: '<circle cx="80" cy="20" r="14" fill="#fff" stroke="#c2410c" stroke-width="2.5"/><path d="M80 12v8l6 4" fill="none" stroke="#c2410c" stroke-width="2.5" stroke-linecap="round"/><rect x="4" y="64" width="22" height="13" rx="3" fill="#c2410c"/><text x="15" y="73.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff" font-family="sans-serif">-ED</text><rect x="70" y="66" width="24" height="13" rx="3" fill="#fff" stroke="#c2410c" stroke-width="1.5"/><text x="82" y="75.5" text-anchor="middle" font-size="8" font-weight="700" fill="#c2410c" font-family="sans-serif">-ING</text>',
       music: '<path d="M30 46a18 18 0 0 1 36 0" fill="none" stroke="#4f46e5" stroke-width="4" stroke-linecap="round"/><rect x="26" y="42" width="9" height="14" rx="4" fill="#4f46e5"/><rect x="61" y="42" width="9" height="14" rx="4" fill="#4f46e5"/><path d="M10 30V14l12-4v16" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round"/><circle cx="8" cy="30" r="3.5" fill="#4f46e5"/><circle cx="20" cy="26" r="3.5" fill="#4f46e5"/><path d="M82 22v-12l8 3" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round"/><circle cx="80" cy="22" r="3.5" fill="#4f46e5"/>',
       guess: '<circle cx="80" cy="20" r="13" fill="#fff" stroke="#b45309" stroke-width="2"/><text x="80" y="26" text-anchor="middle" font-size="17" font-weight="800" fill="#b45309" font-family="sans-serif">?</text><rect x="6" y="70" width="10" height="12" rx="2" fill="#fff" stroke="#b45309" stroke-width="1.5"/><rect x="18" y="70" width="10" height="12" rx="2" fill="#b45309"/><text x="23" y="79.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff" font-family="sans-serif">A</text>',
-      session: '<path d="M78 10l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd166"/><path d="M16 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/>'
+      session: '<path d="M78 10l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd166"/><path d="M16 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/>',
+      writing: '<rect x="52" y="58" width="34" height="32" rx="3" fill="#fff" stroke="#7c3aed" stroke-width="2"/><path d="M58 66h22M58 73h22M58 80h14" stroke="#7c3aed" stroke-width="1.6" stroke-linecap="round"/><path d="M12 24l17-17 9 9-17 17-10 2z" fill="#fff" stroke="#7c3aed" stroke-width="2" stroke-linejoin="round"/><path d="M23 14l9 9" stroke="#7c3aed" stroke-width="2"/>'
     }[k] || "";
     return '<svg class="illus" width="' + sz + '" height="' + sz + '" viewBox="0 0 96 96" aria-hidden="true"><defs><clipPath id="' + id + '"><circle cx="48" cy="48" r="47"/></clipPath></defs><circle cx="48" cy="48" r="47" fill="' + c.bg + '"/><g clip-path="url(#' + id + ')">' + back + '<path d="M22 100c0-22 12-32 26-32s26 10 26 32z" fill="' + c.shirt + '"/><rect x="44" y="56" width="8" height="12" rx="3" fill="' + c.skin + '"/><circle cx="48" cy="45" r="14" fill="' + c.skin + '"/>' + front + '<circle cx="43" cy="45" r="1.7" fill="#21160f"/><circle cx="53" cy="45" r="1.7" fill="#21160f"/><path d="M43.5 50.5q4.5 3.5 9 0" fill="none" stroke="#21160f" stroke-width="1.6" stroke-linecap="round"/>' + "</g>" + prop + "</svg>";
   }
@@ -201,7 +202,7 @@
   }
   function seg(attr, opts, cur) { return '<div class="seg" role="group">' + opts.map(function (o) { return '<button type="button" ' + attr + '="' + o[0] + '" aria-pressed="' + (o[0] === cur) + '">' + o[1] + "</button>"; }).join("") + "</div>"; }
   function vocabGrid(cur) {
-    var rubrics = ["oral", "findword", "translate", "dictation", "speak", "listen", "conj", "describe"];
+    var rubrics = ["oral", "findword", "translate", "dictation", "speak", "listen", "conj", "describe", "writing"];
     var all = '<button type="button" class="vcard all" data-vocab="both" aria-pressed="' + (cur === "both") + '"><span class="vi">' + ic("sparkle") + '</span><span class="stack" style="gap:2px"><b>Toutes les rubriques</b><span class="small" style="color:var(--muted)">Séance mixte, un peu de tout</span></span></button>';
     var cards = rubrics.map(function (k) { var g = GAMES[k]; return '<button type="button" class="vcard" data-vocab="' + k + '" aria-pressed="' + (cur === k) + '">' + illus(k, 48) + "<b>" + g.t + "</b></button>"; }).join("");
     return '<div class="vocab-grid" role="group">' + cards + all + "</div>";
@@ -221,7 +222,7 @@
   /* ---------- Contexte de jeu (libre ou séance) ---------- */
   var ctxSession = null;
   var series = null;
-  var SERIES_LEN = { mywords: 10, conj: 8, music: 6, translate: 8, oral: 10, findword: 10, match: 3, speak: 6, dictation: 6, listen: 6, order: 8, chat: 1, guess: 6, describe: 1 };
+  var SERIES_LEN = { mywords: 10, conj: 8, music: 6, translate: 8, oral: 10, findword: 10, match: 3, speak: 6, dictation: 6, listen: 6, order: 8, chat: 1, guess: 6, describe: 1, writing: 1 };
   function startSeries(game) { series = { game: game, n: SERIES_LEN[game] || 8, k: 0, base: 0, bonus: 0, max: 0, ok: 0, part: 0, ko: 0, combo: 0, best: 0, t0: Date.now() }; }
   function report(game, st, res, pts, max) {
     if (ctxSession) ctxSession.results.push({ game: game, st: st, cats: (res && res.cats) || {}, rules: (res && res.rules) || [] });
@@ -1419,7 +1420,8 @@
     mywords: { t: "Mes mots acquis", d: "Tous vos mots appris, leur niveau de maîtrise, et des exercices pour vérifier que vous les savez toujours.", i: "book", run: myWords },
     conj: { t: "Conjugaison", d: "Les 14 temps de l'anglais expliqués, tableaux, atelier de phrases, verbes irréguliers et exercices corrigés.", i: "cap", run: gConj },
     music: { t: "Musique", d: "14 vraies chansons à écouter, leur vocabulaire, puis des questions de traduction.", i: "headphones", run: gMusic },
-    describe: { t: "Décrire une image", d: "Des scènes illustrées à décrire en anglais : vocabulaire, présent continu, et correction détaillée.", i: "image", run: gDescribe }
+    describe: { t: "Décrire une image", d: "Des scènes illustrées à décrire en anglais : vocabulaire, présent continu, et correction détaillée.", i: "image", run: gDescribe },
+    writing: { t: "Expression écrite", d: "Un sujet de rédaction adapté à votre niveau, avec correction détaillée phrase par phrase.", i: "pen", run: gWriting }
   };
 
 
@@ -1545,8 +1547,117 @@
     ans.focus({ preventScroll: true });
   }
 
+  /* ---------- Jeu : expression écrite ---------- */
+  function pickWritingTopic() {
+    var L = NE.lvlIndex(S().level || "A2"), capS = NE.lvlIndex(S().maxLevel || S().level || "A2"), seen = S().writingSeen || (S().writingSeen = []);
+    var pool = NE.writingTopics.filter(function (x) { return NE.lvlIndex(x.lvl) <= capS && L - NE.lvlIndex(x.lvl) <= 1; });
+    if (!pool.length) pool = NE.writingTopics.filter(function (x) { return NE.lvlIndex(x.lvl) <= capS; });
+    if (!pool.length) pool = NE.writingTopics.slice();
+    var fresh = pool.filter(function (x) { return seen.indexOf(x.id) < 0; });
+    if (!fresh.length) { fresh = pool.filter(function (x) { return x.id !== seen[seen.length - 1]; }); }
+    var tp = fresh[Math.floor(Math.random() * fresh.length)];
+    seen.push(tp.id); if (seen.length > 30) seen.shift(); NE.save();
+    return tp;
+  }
+  function gWriting(el, forced) {
+    var tp = forced || pickWritingTopic();
+    var minW = tp.lvl === "A1" ? 25 : tp.lvl === "A2" ? 35 : tp.lvl === "B1" ? 50 : 65;
+    el.innerHTML = '<div class="ex-wrap" style="max-width:820px">' + gameHead("writing", lvlBadge(tp.lvl)) + timerRow() +
+      '<div class="card stack desc-card">' +
+      '<div class="dtop"><b>' + h(tp.fr) + "</b></div>" +
+      '<div id="zone" class="stack">' +
+        '<textarea class="field" id="ans" rows="6"></textarea>' +
+        '<div class="row between"><div class="row">' + (NE.canRecognize ? '<button type="button" class="dmic" id="bigmic" aria-label="Dicter">' + ic("mic") + "<span>Dicter</span></button>" : "") + '<button class="btn primary" id="ok">' + ic("check") + 'Corriger</button></div><span class="small muted num" id="wc"></span></div>' +
+        '<button type="button" class="linkbtn" id="skip">Je ne sais pas quoi écrire : voir un exemple</button>' +
+      "</div>" +
+      '<div id="out"></div></div></div>';
+    var ans = $("#ans", el), out = $("#out", el), done = false, spoken = false, bm = $("#bigmic", el);
+    function wc() { var n = ans.value.trim() ? ans.value.trim().split(/\s+/).length : 0; var w = $("#wc", el); w.textContent = n + " / " + minW + " mots"; w.style.color = n >= minW ? "var(--ok)" : ""; }
+    ans.placeholder = "Write your answer here…"; wc();
+    ans.addEventListener("input", wc);
+    if (bm) bm.addEventListener("click", function () {
+      if (bm.classList.contains("rec")) { NE.stopListening(); return; }
+      bm.classList.add("rec"); bm.innerHTML = ic("stop") + "<span>Stop</span>";
+      NE.listen({ timeout: 60000, pause: 2600 }).then(function (alts) {
+        var t = (alts[0].t || "").trim(); if (!t) return;
+        t = t.charAt(0).toUpperCase() + t.slice(1); if (!/[.!?]$/.test(t)) t += ".";
+        ans.value = ans.value.trim() ? ans.value.trim() + " " + t : t; spoken = true; wc();
+      }).catch(function (e) { toast(NE.micError(e.code), 4200); })
+        .then(function () { bm.classList.remove("rec"); bm.innerHTML = ic("mic") + "<span>Dicter</span>"; });
+    });
+    $("#ok", el).addEventListener("click", function () { if (!ans.value.trim()) { ans.classList.remove("shake"); void ans.offsetWidth; ans.classList.add("shake"); return; } finish(false); });
+    $("#skip", el).addEventListener("click", function () { finish(true); });
+    var timerCtl = attachTimer(el, function () { finish(!ans.value.trim()); });
+    function say(t) { return '<button type="button" class="btn ghost ico" data-say="' + h(t) + '" aria-label="Écouter">' + ic("speaker") + "</button>"; }
+    function finish(skipped) {
+      timerCtl.stop();
+      if (done) return; done = true;
+      if (bm && bm.classList.contains("rec")) NE.stopListening();
+      var text = skipped ? "" : ans.value.trim();
+      var r = NE.gradeDescription(tp, text, { spoken: spoken });
+      var st = skipped ? "ko" : r.status;
+      afterRecord(NE.record("writing", st, tp.lvl, st === "ok" ? null : { vocabulaire: r.missed.map(function (k) { return k.en[0]; }), grammaire: r.issues.map(function (i) { return i.s; }) }));
+      report("writing", st, null, skipped ? 0 : r.score, 10);
+      $("#zone", el).hidden = true;
+      var ai = !skipped && NE.aiOn();
+      var last = series && series.game === "writing" && series.k >= series.n;
+      var model = h(NE.highlightModel(tp)).replace(/\u0001/g, "<mark>").replace(/\u0002/g, "</mark>");
+      var vocab = (r.found.length && !skipped ? '<p class="small"><b>Bien utilisé</b></p><div class="chips">' + r.found.map(function (k) { return '<span class="kw ok">' + h(k.en[0]) + "</span>"; }).join("") + "</div>" : "") +
+        (r.missed.length ? '<p class="small"><b>' + (skipped ? "Vocabulaire du sujet" : "À utiliser la prochaine fois") + '</b></p><div class="chips">' + r.missed.map(function (k) { return '<button type="button" class="kw miss" data-say="' + h(k.en[0]) + '"><b>' + h(k.en[0]) + "</b> " + h(k.fr) + "</button>"; }).join("") + "</div>" : "");
+      var tabs = skipped ? [["ex", "Exemple"], ["voc", "Vocabulaire"]] : [["cor", "Correction"], ["voc", "Vocabulaire"], ["ex", "Exemple"]];
+      out.innerHTML = '<div class="dres">' +
+        (skipped ? "" : '<div class="dhead"><div class="dring" id="ring" style="--p:' + (ai ? 0 : r.score * 10) + '"><b class="num" id="sc">' + (ai ? "…" : r.score) + '</b><span>/10</span></div><div class="stack" style="gap:2px"><b id="dtitle">' + (ai ? "Naomie corrige…" : r.score >= 8 ? "Très bon texte" : r.score >= 5 ? "Bonne base" : "À compléter") + '</b><span class="small muted" id="dsub">' + (ai ? "Elle lit votre texte en entier." : r.issues.length + " point" + (r.issues.length > 1 ? "s" : "") + " de grammaire · " + r.found.length + "/" + tp.kw.length + " éléments attendus") + "</span></div></div>") +
+        '<div class="dtabs" role="tablist">' + tabs.map(function (t, i) { return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (i === 0) + '">' + t[1] + "</button>"; }).join("") + "</div>" +
+        (skipped ? "" : '<div class="dpanel" data-p="cor">' + (ai ? '<div class="typing"><span></span><span></span><span></span></div>' : offline()) + "</div>") +
+        '<div class="dpanel" data-p="voc"' + (skipped ? "" : " hidden") + ">" + vocab + "</div>" +
+        '<div class="dpanel" data-p="ex"' + (skipped ? "" : " hidden") + '><p class="dmodel">' + model + " " + say(tp.model) + "</p></div>" +
+        '</div><div class="row dnav"><button class="btn primary" id="next">' + (last ? "Voir mon score" : "Sujet suivant") + "</button>" + (skipped ? "" : '<button class="btn ghost" id="redo">Réessayer</button>') + "</div>";
+      if (skipped) $(".dtabs [data-tab=ex]", out).setAttribute("aria-selected", "true"), $(".dtabs [data-tab=voc]", out).setAttribute("aria-selected", "false"), $('[data-p="voc"]', out).hidden = true;
+      $$("[data-tab]", out).forEach(function (b) { b.addEventListener("click", function () { $$("[data-tab]", out).forEach(function (x) { x.setAttribute("aria-selected", String(x === b)); }); $$(".dpanel", out).forEach(function (p) { p.hidden = p.getAttribute("data-p") !== b.getAttribute("data-tab"); }); }); });
+      $("#next", el).addEventListener("click", function () { if (ctxSession) { ctxSession.advance(); return; } if (last) { showScore(); return; } gWriting(el); window.scrollTo(0, 0); });
+      var rd = $("#redo", el); if (rd) rd.addEventListener("click", function () { gWriting(el, tp); $("#ans", el).value = text; $("#ans", el).dispatchEvent(new Event("input")); $("#ans", el).focus(); });
+      if (ai) naomie(text);
+      out.scrollIntoView({ behavior: "smooth", block: "start" });
+      function offline() {
+        return '<p class="dmine">' + h(text) + "</p>" +
+          (r.issues.length ? "<ul class=\"dlist\">" + r.issues.map(function (i) { return "<li>" + h(i.fr) + "</li>"; }).join("") + "</ul>" : '<p class="small">Aucune faute fréquente repérée.</p>') +
+          '<p class="small muted">Activez Naomie dans les Réglages pour une correction phrase par phrase de votre texte.</p>';
+      }
+    }
+    function naomie(text) {
+      var pan = $('[data-p="cor"]', out);
+      pan.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+      NE.ai("writing", { topic: tp.fr, answer: text, explain: (S().tutor || {}).explain || "fr", name: S().name }).then(function (a) {
+        var nz = function (t) { return String(t || "").toLowerCase().replace(/[^a-z0-9' ]/g, "").replace(/\s+/g, " ").trim(); };
+        var sn = (a.sentences || []).filter(function (x) { return x && x.student; });
+        var nfix = sn.filter(function (x) { return nz(x.corrected) !== nz(x.student); }).length;
+        var sc10 = typeof a.score === "number" ? Math.max(0, Math.min(10, Math.round(a.score))) : null;
+        if (sc10 !== null) { $("#sc", el).textContent = sc10; $("#ring", el).style.setProperty("--p", sc10 * 10); }
+        $("#dtitle", el).textContent = sc10 >= 8 ? "Très bon texte" : sc10 >= 5 ? "Bonne base" : "À retravailler";
+        $("#dsub", el).textContent = (nfix ? nfix + " phrase" + (nfix > 1 ? "s" : "") + " à corriger" : "Aucune faute") + (a.onTopic ? " · " + a.onTopic : "");
+        var html = sn.map(function (x) {
+          var fixed = nz(x.corrected) !== nz(x.student), nicer = x.better && nz(x.better) !== nz(x.corrected || x.student);
+          var good = !fixed;
+          return '<div class="sent' + (good ? " good" : "") + '">' +
+            (fixed ? '<p class="s0"><s>' + h(x.student) + '</s></p><p class="s1">' + h(x.corrected) + "</p>" : '<p class="s1">' + ic("check") + " " + h(x.student) + "</p>") +
+            (nicer ? '<p class="s2"><span>Plus naturel</span> ' + h(x.better) + " " + say(x.better) + "</p>" : "") +
+            (x.why && (fixed || nicer) ? '<details class="why"><summary>Pourquoi ?</summary><p>' + h(x.why) + "</p></details>" : "") + "</div>";
+        }).join("");
+        if (a.natural) html += '<div class="dfinal"><p class="small"><b>Version finale</b> ' + say(a.natural) + "</p><p>" + h(a.natural) + "</p></div>";
+        if (a.improve) html += '<p class="small muted"><b>Conseil :</b> ' + h(a.improve) + "</p>";
+        pan.innerHTML = html;
+      }).catch(function () {
+        $("#dtitle", el).textContent = "Naomie n'a pas répondu"; $("#dsub", el).textContent = "Note automatique affichée.";
+        $("#sc", el).textContent = NE.gradeDescription(tp, text, { spoken: spoken }).score;
+        pan.innerHTML = '<button class="btn teal" id="askai">' + ic("sparkle") + "Réessayer avec Naomie</button>";
+        $("#askai", el).addEventListener("click", function () { naomie(text); });
+      });
+    }
+    ans.focus({ preventScroll: true });
+  }
+
   /* ---------- Séance du jour ---------- */
-  var SESSION_SOLO = ["oral", "findword", "translate", "dictation", "speak", "listen", "conj", "describe"];
+  var SESSION_SOLO = ["oral", "findword", "translate", "dictation", "speak", "listen", "conj", "describe", "writing"];
   function buildSession(vocab) {
     if (SESSION_SOLO.indexOf(vocab) !== -1) {
       var n = SERIES_LEN[vocab] || 8, only = [];
@@ -1836,7 +1947,7 @@
   }
   function greet() { var H = new Date().getHours(), g = H < 12 ? "Good morning" : H < 18 ? "Good afternoon" : "Good evening"; return S().name ? g + ", " + S().name : g; }
   function goalName(g) { return { quotidien: "parler au quotidien", pro: "anglais professionnel", voyage: "voyager", examen: "réussir un examen", culture: "films, séries, musique", general: "anglais général" }[g] || "à définir"; }
-  var JEUX_HIDDEN = { translate: 1, oral: 1, findword: 1, dictation: 1, speak: 1, listen: 1, conj: 1, describe: 1, mywords: 1 };
+  var JEUX_HIDDEN = { translate: 1, oral: 1, findword: 1, dictation: 1, speak: 1, listen: 1, conj: 1, describe: 1, mywords: 1, writing: 1 };
   function gamesGrid(limit) {
     var keys = Object.keys(GAMES).filter(function (k) { return !JEUX_HIDDEN[k]; });
     if (limit) keys = keys.slice(0, limit);

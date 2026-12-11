@@ -475,6 +475,14 @@
         "\nStudent's description: " + JSON.stringify(d.answer) +
         "\nTasks:\n1. ACCURACY: compare each statement with the PICTURE. List every statement that is false or not visible (wrong action, wrong person, wrong place, wrong colour, wrong number, invented object), with what the picture really shows. Do not invent details that are not in PICTURE.\n2. SENTENCES: go through the student's description sentence by sentence (split run-on speech into sentences). For each one give: the original, a minimally corrected version (grammar, vocabulary, spelling, tense, word order), a better and more natural way a native speaker would phrase it (vocabulary and structure slightly above " + L + ", e.g. present continuous for actions, 'in the foreground', 'there are', precise verbs), and a short explanation in " + lang + " of each correction and why the better phrasing sounds more natural. If a sentence is already perfect, corrected and better may be identical and why says so.\n3. List important things in the PICTURE the student did not mention (in English, short).\n4. Give concrete advice in " + lang + ".\n5. Rewrite the whole description correctly and naturally, keeping the student's ideas but fixing false facts.\nScore /10: accuracy 30%, grammar 30%, phrasing/vocabulary 20%, completeness 20%.\nReply ONLY with JSON: {\"verdict\":\"correct\"|\"minor\"|\"incorrect\",\"score\":0-10,\"wrong_facts\":[{\"said\":\"\",\"actual\":\"\"}],\"sentences\":[{\"student\":\"\",\"corrected\":\"\",\"better\":\"\",\"why\":\"\"}],\"missed\":[\"\"],\"improve\":\"\",\"natural\":\"\"}";
     },
+    writing: function (d, L) {
+      var lang = d.explain === "en" ? "English" : "French";
+      return "You are Naomie, the honest English tutor of the NaoEnglish app, for a French speaker at CEFR level " + L + ". " + HONEST +
+        (d.name ? "\nThe student's first name is " + JSON.stringify(d.name) + ". Address them by this first name sometimes in your reply (not every time), naturally." : "") +
+        "\nWriting topic given to the student: " + JSON.stringify(d.topic) +
+        "\nStudent's text: " + JSON.stringify(d.answer) +
+        "\nTasks:\n1. SENTENCES: go through the student's text sentence by sentence. For each one give: the original, a minimally corrected version (grammar, vocabulary, spelling, tense, word order), a better and more natural way a native speaker would phrase it (vocabulary and structure slightly above " + L + "), and a short explanation in " + lang + " of each correction and why the better phrasing sounds more natural. If a sentence is already perfect, corrected and better may be identical and why says so.\n2. Judge briefly (in " + lang + ") whether the text actually answers the topic and is well organised.\n3. Give concrete advice in " + lang + ".\n4. Rewrite the whole text correctly and naturally, keeping the student's ideas.\nScore /10: grammar 35%, vocabulary/phrasing 25%, relevance & organisation 20%, length/effort 20%.\nReply ONLY with JSON: {\"verdict\":\"correct\"|\"minor\"|\"incorrect\",\"score\":0-10,\"sentences\":[{\"student\":\"\",\"corrected\":\"\",\"better\":\"\",\"why\":\"\"}],\"onTopic\":\"\",\"improve\":\"\",\"natural\":\"\"}";
+    },
     summary: function (d, L) { return "You are an honest English tutor for a French speaker at CEFR level " + L + ". Here are all the messages the student wrote in English during a conversation, with the errors found: " + JSON.stringify(d.items).slice(0, 6000) + "\nWrite an honest assessment in French. Reply ONLY with JSON: {\"level\":\"estimated CEFR level\",\"summary\":\"2-3 sentences, honest\",\"strengths\":[\"...\"],\"recurring\":[{\"issue\":\"recurring problem\",\"example\":\"student's wrong example\",\"fix\":\"how to fix it\"}],\"next\":[\"concrete exercise to do next\"]}"; }
   };
   function parseJson(t) { var m = String(t || "").match(/\{[\s\S]*\}/); if (!m) throw new Error("bad answer"); return JSON.parse(m[0]); }
@@ -483,7 +491,7 @@
     if (NE.sample) {
       if (task === "ping") return Promise.resolve({ ok: true });
       var prompt = NE.PROMPTS[task](payload, L);
-      return NE.sample(prompt, { cache: false, modelTier: task === "summary" || task === "describe" ? "default" : "quick" }).then(function (r) { return parseJson(r && r.text); });
+      return NE.sample(prompt, { cache: false, modelTier: task === "summary" || task === "describe" || task === "writing" ? "default" : "quick" }).then(function (r) { return parseJson(r && r.text); });
     }
     var url = (NE.state.settings.aiUrl || "").trim();
     if (!url) return Promise.reject(new Error("off"));
