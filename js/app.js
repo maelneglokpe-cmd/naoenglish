@@ -357,15 +357,19 @@
   /* ---------- Jeu 2 : traduire des mots ---------- */
   function stripFr(s) { return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9' ]/g, " ").replace(/^\s*(le|la|les|l'|un|une|des|du|se|s'|de|d')\s*/, "").replace(/\s+/g, " ").trim(); }
   function stripEn(s) { return NE.normEn(s).filter(function (t, i) { return !(i === 0 && ["to", "a", "an", "the"].indexOf(t) >= 0); }).join(" "); }
+  var ORAL_TEST_TIME = { A1: 20, A2: 18, B1: 15, B2: 12, C1: 10, C2: 8 };
   function gOral(el) {
     var dir = S().settings.oralDir || "en-fr";
     var w = pickWord(function (x) { return x.en.length <= 22; }); remember(w.id);
     var q = dir === "en-fr" ? w.en : w.fr.join(" / ");
-    el.innerHTML = '<div class="ex-wrap">' + gameHead("oral", lvlBadge(w.lvl)) + timerRow() + '<div class="row between" style="margin-bottom:14px">' + seg("data-dir", [["en-fr", "Anglais → français"], ["fr-en", "Français → anglais"]], dir) + '</div><div class="card stack" id="box"><span class="eyebrow">' + (dir === "en-fr" ? "Écoutez le mot. Que veut-il dire ?" : "Comment dit-on en anglais ?") + '</span><div class="row between"><p class="prompt">' + h(q) + "</p>" + (dir === "en-fr" ? speakBtns(w.en) : "") + '</div><span class="hint">' + h(w.pos) + '</span><input class="field" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (dir === "en-fr" ? "Traduction en français" : "Traduction en anglais") + '" aria-label="Ta traduction"><div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Valider</button><button class="btn ghost" id="skip">Je ne sais pas</button></div><div id="out" class="stack"></div></div></div>';
+    var testTimed = ctxSession && ctxSession.phase === "test";
+    var tLimit = ORAL_TEST_TIME[w.lvl] || 15;
+    var tRow = testTimed ? '<div class="row between" style="margin:-4px 0 12px"><span class="badge">' + tLimit + ' s pour répondre</span><span class="num muted" id="clock"></span></div>' : timerRow();
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("oral", lvlBadge(w.lvl)) + tRow + '<div class="row between" style="margin-bottom:14px">' + seg("data-dir", [["en-fr", "Anglais → français"], ["fr-en", "Français → anglais"]], dir) + '</div><div class="card stack" id="box"><span class="eyebrow">' + (dir === "en-fr" ? "Écoutez le mot. Que veut-il dire ?" : "Comment dit-on en anglais ?") + '</span><div class="row between"><p class="prompt">' + h(q) + "</p>" + (dir === "en-fr" ? speakBtns(w.en) : "") + '</div><span class="hint">' + h(w.pos) + '</span><input class="field" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (dir === "en-fr" ? "Traduction en français" : "Traduction en anglais") + '" aria-label="Ta traduction"><div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Valider</button><button class="btn ghost" id="skip">Je ne sais pas</button></div><div id="out" class="stack"></div></div></div>';
     bindSeg(el, "data-dir", function (v) { S().settings.oralDir = v; NE.save(); timerCtl.stop(); gOral(el); });
     limitPlays(el);
     var done = false;
-    var timerCtl = attachTimer(el, function () { var sk = $("#skip", el); if (sk && !sk.disabled) sk.click(); });
+    var timerCtl = attachTimer(el, function () { var sk = $("#skip", el); if (sk && !sk.disabled) sk.click(); }, testTimed ? { force: true, limit: tLimit } : {});
     function finish(st, given) {
       timerCtl.stop();
       if (done) return; done = true;
@@ -554,11 +558,15 @@
 
   /* ---------- Jeu 5 : dictée ---------- */
   var DICT = { courtes: function (s) { return wc(s) <= 6; }, quotidien: function (s) { return (s.topic === "quotidien" || s.topic === "voyage") && wc(s) >= 6 && wc(s) <= 10; }, longues: function (s) { return wc(s) >= 10; }, pro: function (s) { return s.topic === "pro" || s.topic === "finance"; } };
+  var DICT_TEST_TIME = { A1: 45, A2: 40, B1: 35, B2: 30, C1: 25, C2: 20 };
   function gDictation(el) {
     var lv = S().settings.dictLevel || "courtes";
     var s = NE.pick(NE.levelPool(fresh(NE.sentences.filter(DICT[lv]))).slice(0, 6)); remember(s.id);
     var text = s.en[0], plays = 0;
-    el.innerHTML = '<div class="ex-wrap">' + gameHead("dictation", lvlBadge(s.lvl)) + timerRow() + '<div class="row" style="margin-bottom:14px">' + seg("data-dl", [["courtes", "Phrases courtes"], ["quotidien", "Quotidien"], ["longues", "Phrases longues"], ["pro", "Anglais pro"]], lv) + '</div><div class="card stack" id="box"><span class="eyebrow">Écoutez et écrivez ce que vous entendez</span><div class="row"><button class="btn primary" id="pl" style="min-height:56px">' + ic("play") + 'Écouter la phrase</button><button class="btn ghost" id="sl">' + ic("slow") + 'Ralenti</button><span class="hint num" id="pc"></span></div><textarea class="field" id="ans" rows="2" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Écrivez la phrase en anglais…" aria-label="Votre transcription"></textarea><div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Valider</button></div><div id="out" class="stack"></div></div></div>';
+    var testTimed = ctxSession && ctxSession.phase === "test";
+    var tLimit = DICT_TEST_TIME[s.lvl] || 30;
+    var tRow = testTimed ? '<div class="row between" style="margin:-4px 0 12px"><span class="badge">' + tLimit + ' s pour répondre</span><span class="num muted" id="clock"></span></div>' : timerRow();
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("dictation", lvlBadge(s.lvl)) + tRow + '<div class="row" style="margin-bottom:14px">' + seg("data-dl", [["courtes", "Phrases courtes"], ["quotidien", "Quotidien"], ["longues", "Phrases longues"], ["pro", "Anglais pro"]], lv) + '</div><div class="card stack" id="box"><span class="eyebrow">Écoutez et écrivez ce que vous entendez</span><div class="row"><button class="btn primary" id="pl" style="min-height:56px">' + ic("play") + 'Écouter la phrase</button><button class="btn ghost" id="sl">' + ic("slow") + 'Ralenti</button><span class="hint num" id="pc"></span></div><textarea class="field" id="ans" rows="2" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Écrivez la phrase en anglais…" aria-label="Votre transcription"></textarea><div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Valider</button></div><div id="out" class="stack"></div></div></div>';
     bindSeg(el, "data-dl", function (v) { S().settings.dictLevel = v; NE.save(); timerCtl.stop(); gDictation(el); });
     var maxPlays = testPlayLimit();
     var play = function (slow) {
@@ -571,7 +579,7 @@
     $("#sl", el).addEventListener("click", function () { play(true); });
     var ans = $("#ans", el), done = false;
     onEnter(ans, check); $("#ok", el).addEventListener("click", check);
-    var timerCtl = attachTimer(el, function () { check(true); });
+    var timerCtl = attachTimer(el, function () { check(true); }, testTimed ? { force: true, limit: tLimit } : {});
     function check(force) {
       if (done) return;
       if (!force && !ans.value.trim()) { ans.classList.remove("shake"); void ans.offsetWidth; ans.classList.add("shake"); return; }
@@ -602,16 +610,20 @@
   }
 
   /* ---------- Jeu 6 : écouter et traduire en français ---------- */
+  var LISTEN_TEST_TIME = { A1: 45, A2: 40, B1: 35, B2: 30, C1: 25, C2: 20 };
   function gListen(el) {
     var s = pickSentence(function (x) { return wc(x) >= 4; }); remember(s.id);
     var text = s.en[0];
-    el.innerHTML = '<div class="ex-wrap">' + gameHead("listen", lvlBadge(s.lvl)) + timerRow() + '<div class="card stack" id="box"><span class="eyebrow">Écoutez la phrase anglaise, puis traduisez-la en français</span><div class="row"><button class="btn primary" id="pl" style="min-height:56px">' + ic("play") + 'Écouter</button><button class="btn ghost" data-say-slow="' + h(text) + '">' + ic("slow") + 'Ralenti</button></div><textarea class="field" id="ans" rows="2" autocomplete="off" placeholder="Votre traduction en français…" aria-label="Votre traduction en français"></textarea><div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Valider</button><button class="btn ghost" id="skip">Je n\'ai pas compris</button></div><div id="out" class="stack"></div></div></div>';
+    var testTimed = ctxSession && ctxSession.phase === "test";
+    var tLimit = LISTEN_TEST_TIME[s.lvl] || 30;
+    var tRow = testTimed ? '<div class="row between" style="margin:-4px 0 12px"><span class="badge">' + tLimit + ' s pour répondre</span><span class="num muted" id="clock"></span></div>' : timerRow();
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("listen", lvlBadge(s.lvl)) + tRow + '<div class="card stack" id="box"><span class="eyebrow">Écoutez la phrase anglaise, puis traduisez-la en français</span><div class="row"><button class="btn primary" id="pl" style="min-height:56px">' + ic("play") + 'Écouter</button><button class="btn ghost" data-say-slow="' + h(text) + '">' + ic("slow") + 'Ralenti</button></div><textarea class="field" id="ans" rows="2" autocomplete="off" placeholder="Votre traduction en français…" aria-label="Votre traduction en français"></textarea><div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Valider</button><button class="btn ghost" id="skip">Je n\'ai pas compris</button></div><div id="out" class="stack"></div></div></div>';
     limitPlays(el, "#pl");
     $("#pl", el).addEventListener("click", function () { NE.speak(text); $("#ans", el).focus({ preventScroll: true }); });
     var ans = $("#ans", el);
     onEnter(ans, function () { check(); }); $("#ok", el).addEventListener("click", function () { check(); });
     $("#skip", el).addEventListener("click", function () { check(true); });
-    var timerCtl = attachTimer(el, function () { var sk = $("#skip", el); if (sk && !sk.disabled) sk.click(); });
+    var timerCtl = attachTimer(el, function () { var sk = $("#skip", el); if (sk && !sk.disabled) sk.click(); }, testTimed ? { force: true, limit: tLimit } : {});
     function check(skip) {
       if (!skip && !ans.value.trim()) return;
       timerCtl.stop();
@@ -1093,6 +1105,7 @@
     var start = function () { startSeries("conj"); series.n = 8; series.lesson = id; series.replay = start; series.plan = buildPlan([id], 8, false); conjQ(view); };
     $("#prac").addEventListener("click", start);
   }
+  var CONJ_TEST_TIME = { A1: 20, A2: 18, B1: 15, B2: 13, C1: 11, C2: 10 };
   function conjQ(el) {
     var step = series.plan[series.k], t = tById(step.t), item, kind = step.k;
     var free = C.FILL[t.id].filter(function (x) { return recent.indexOf("cf-" + x[0]) < 0; });
@@ -1104,7 +1117,8 @@
     var blanks = item.kind === "fill" ? item.text.split("___").length - 1 : 0;
     var promptHtml = item.kind === "fill" ? h(item.text).split("___").map(function (p, i, arr) { return p + (i < arr.length - 1 ? '<input class="field blank" data-i="' + i + '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Verbe ' + (i + 1) + '">' : ""); }).join("") : item.kind === "trad" ? h(item.fr) : h(item.src);
     var testTimed = ctxSession && ctxSession.phase === "test";
-    var tRow = testTimed ? '<div class="row between" style="margin:-4px 0 12px"><span class="badge">15 s par réponse</span><span class="num muted" id="clock"></span></div>' : timerRow();
+    var tLimit = CONJ_TEST_TIME[t.lvl] || 15;
+    var tRow = testTimed ? '<div class="row between" style="margin:-4px 0 12px"><span class="badge">' + tLimit + ' s par réponse</span><span class="num muted" id="clock"></span></div>' : timerRow();
     el.innerHTML = '<div class="ex-wrap">' + gameHead("conj", '<span class="badge">' + h(t.en) + "</span>") + tRow + '<div class="card stack" id="box"><span class="eyebrow">' + instr + (series.lesson ? "" : " · " + h(t.en)) + '</span><p class="prompt" style="font-size:clamp(20px,3.8vw,28px);line-height:1.6">' + promptHtml + "</p>" + (item.kind !== "fill" ? '<textarea class="field" id="ans" rows="2" autocomplete="off" spellcheck="false" placeholder="Écrivez la phrase complète en anglais…" aria-label="Votre réponse"></textarea>' : "") + '<div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Valider</button><button class="btn ghost" id="skip">Je ne sais pas</button><button class="btn ghost" id="rem">' + ic("bulb") + 'Rappel de la règle</button></div><div id="rule" class="small"></div><div id="out" class="stack"></div></div></div>';
     var first = $(".blank", el) || $("#ans", el); first.focus({ preventScroll: true });
     $("#rem", el).addEventListener("click", function () { $("#rule", el).innerHTML = "<ul style=\"margin:0;padding-left:18px\">" + t.build.map(function (b) { return "<li>" + h(b) + "</li>"; }).join("") + "</ul>"; });
@@ -1112,7 +1126,7 @@
     if ($("#ans", el)) onEnter($("#ans", el), function () { check(); });
     $("#ok", el).addEventListener("click", function () { check(); });
     $("#skip", el).addEventListener("click", function () { check(true); });
-    var timerCtl = attachTimer(el, function () { var sk = $("#skip", el); if (sk && !sk.disabled) sk.click(); }, testTimed ? { force: true, limit: 15 } : {});
+    var timerCtl = attachTimer(el, function () { var sk = $("#skip", el); if (sk && !sk.disabled) sk.click(); }, testTimed ? { force: true, limit: tLimit } : {});
     function full(parts) { var k = 0; return item.text.replace(/___ \([^)]*\)|___/g, function () { return parts[k++] || ""; }).replace(/\s+/g, " ").trim(); }
     function check(skip) {
       var st, res = null, mine = "", ref;
