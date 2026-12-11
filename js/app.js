@@ -1601,7 +1601,13 @@
       var topCats = Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; });
       var lessons = Object.keys(rules).map(function (id) { return RULE_LESSON[id]; }).filter(Boolean);
       var sum = { date: Date.now(), ok: ok, part: part, n: r.length, strong: strong, weak: weak.map(function (g) { return GAMES[g].t; }), weakKeys: weak, cats: topCats, lessons: lessons, testPct: pct(sTest) };
-      S().lastSummary = sum; S().sessions++; NE.save(); drawNav();
+      S().lastSummary = sum; S().sessions++;
+      if (sTest.n) {
+        var exams = S().examHistory || (S().examHistory = []);
+        exams.push({ date: Date.now(), pct: pct(sTest), ok: sTest.ok, n: sTest.n, level: S().level, vocab: vocab });
+        if (exams.length > 50) exams.shift();
+      }
+      NE.save(); drawNav();
       var xp = 0; r.forEach(function (x) { xp += x.st === "ok" ? 10 : x.st === "part" ? 5 : 1; });
       view.innerHTML = '<div class="ex-wrap stack"><div class="card today"><span class="eyebrow" style="color:#fff;opacity:.85">Séance terminée</span><h1>' + (ok >= r.length * 0.8 ? "Superbe séance !" : ok >= r.length / 2 ? "Belle progression !" : "Chaque séance compte.") + '</h1><div class="meta num"><span><b>' + ok + "</b> réussis</span><span><b>" + part + "</b> presque</span><span><b>+" + xp + "</b> points</span><span><b>" + NE.streak() + "</b> jour" + (NE.streak() > 1 ? "s" : "") + " d'affilée</span></div></div>" +
         '<div class="grid2"><div class="card stack"><h3>Entraînement</h3><p class="muted" style="margin:0">' + sTrain.ok + "/" + sTrain.n + ' réussis (avec correction)</p></div><div class="card stack"><h3>Test</h3><p class="muted" style="margin:0"><b style="font-size:1.3em;color:var(--brand-ink)">' + pct(sTest) + '%</b> · ' + sTest.ok + "/" + sTest.n + " réussis</p></div></div>" +
@@ -1727,7 +1733,13 @@
   function path() {
     var s = S(), cur = NE.lvlIndex(s.level), cap = NE.lvlIndex(s.maxLevel || s.level);
     var objWords = { A1: "1 000", A2: "1 500", B1: "2 000", B2: "2 500", C1: "1 500", C2: "1 500" };
-    view.innerHTML = '<div class="stack"><div class="gamehead">' + illus("path", 56) + '<h1 style="font-size:clamp(24px,4vw,32px);flex:1 1 auto">Mon parcours</h1></div><div class="levels">' + NE.LVLS.map(function (l, i) {
+    var exams = (s.examHistory || []).slice().reverse();
+    var examsCard = '<div class="sec-h" style="margin-top:0"><h2>Mes examens</h2></div><div class="card stack">' + (exams.length ? '<table class="list"><tbody>' + exams.slice(0, 15).map(function (e) {
+      var d = new Date(e.date), ds = d.toLocaleDateString("fr-CH", { day: "2-digit", month: "2-digit", year: "numeric" });
+      var rubric = e.vocab && e.vocab !== "both" && GAMES[e.vocab] ? GAMES[e.vocab].t : "Séance mixte";
+      return "<tr><td>" + ds + "</td><td>" + h(rubric) + "</td><td><span class=\"badge lvl\">" + h(e.level) + "</span></td><td><b style=\"color:var(--brand-ink)\">" + e.pct + "%</b> · " + e.ok + "/" + e.n + "</td></tr>";
+    }).join("") + "</tbody></table>" : '<p class="muted" style="margin:0">Aucun examen passé pour l\'instant : lancez une séance et faites « Commencer le test » pour voir vos résultats ici.</p>') + "</div>";
+    view.innerHTML = '<div class="stack"><div class="gamehead">' + illus("path", 56) + '<h1 style="font-size:clamp(24px,4vw,32px);flex:1 1 auto">Mon parcours</h1></div>' + examsCard + '<div class="sec-h"><h2>Niveaux</h2></div><div class="levels">' + NE.LVLS.map(function (l, i) {
       var ws = NE.words.filter(function (w) { return w.lvl === l; }), known = ws.filter(function (w) { return NE.isKnown(w.id); }).length;
       var above = i > cap;
       return '<div class="lv card ' + (i === cur ? "cur" : i < cur ? "done" : above ? "locked" : "") + '"><div class="dot t-' + l.charAt(0).toLowerCase() + '">' + l + '</div><div class="stack" style="gap:10px"><span class="hint num">Objectif : ' + objWords[l] + ' mots</span><div class="hbar"><span class="small muted">Vocabulaire</span><span class="t"><i style="width:' + Math.round(known / ws.length * 100) + '%"></i></span><b class="num small">' + known + "/" + ws.length + '</b></div>' + (above ? '<span class="lock-note">' + ic("lock") + "Atteignez le niveau " + l + " pour débloquer</span>" : i !== cur ? '<button class="btn ghost small" data-set="' + l + '" style="justify-self:start">Travailler au niveau ' + l + "</button>" : "") + "</div></div>";
