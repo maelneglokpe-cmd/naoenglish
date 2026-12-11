@@ -290,17 +290,21 @@
   }
 
   /* ---------- Jeu 1 : traduire des phrases ---------- */
+  var TRANSLATE_TEST_TIME = { A1: 60, A2: 50, B1: 45, B2: 35, C1: 30, C2: 25 };
   function gTranslate(el) {
     var s = pickSentence(); remember(s.id);
     var attempts = 0, custom = S().custom[s.id] || [];
-    el.innerHTML = '<div class="ex-wrap">' + gameHead("translate", lvlBadge(s.lvl)) + timerRow() + '<div class="card stack" id="box"><span class="eyebrow">' + L("Traduis en anglais", "Translate into English") + '</span><p class="prompt">' + h(s.fr) + '</p><textarea class="field" id="ans" rows="2" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Écris ta phrase en anglais…" aria-label="Ta traduction en anglais"></textarea><div class="row"><button class="btn primary" id="ok">' + ic("check") + "Valider</button>" + (NE.canRecognize ? '<button class="btn soft" id="mic">' + ic("mic") + "Répondre à l'oral</button>" : "") + '<button class="btn ghost" id="skip">Je ne sais pas</button></div><div id="out" class="stack"></div></div></div>';
+    var testTimed = ctxSession && ctxSession.phase === "test";
+    var tLimit = TRANSLATE_TEST_TIME[s.lvl] || 45;
+    var tRow = testTimed ? '<div class="row between" style="margin:-4px 0 12px"><span class="badge">' + tLimit + ' s pour répondre</span><span class="num muted" id="clock"></span></div>' : timerRow();
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("translate", lvlBadge(s.lvl)) + tRow + '<div class="card stack" id="box"><span class="eyebrow">' + L("Traduis en anglais", "Translate into English") + '</span><p class="prompt">' + h(s.fr) + '</p><textarea class="field" id="ans" rows="2" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Écris ta phrase en anglais…" aria-label="Ta traduction en anglais"></textarea><div class="row"><button class="btn primary" id="ok">' + ic("check") + "Valider</button>" + (NE.canRecognize ? '<button class="btn soft" id="mic">' + ic("mic") + "Répondre à l'oral</button>" : "") + '<button class="btn ghost" id="skip">Je ne sais pas</button></div><div id="out" class="stack"></div></div></div>';
     var ans = $("#ans", el), out = $("#out", el);
     ans.focus({ preventScroll: true });
     micInto($("#mic", el), ans);
     onEnter(ans, check);
     $("#ok", el).addEventListener("click", check);
     $("#skip", el).addEventListener("click", function () { attempts = 2; finish(NE.gradeEnglish(ans.value || "", s.en.concat(custom)), true); });
-    var timerCtl = attachTimer(el, function () { var sk = $("#skip", el); if (sk && !sk.disabled) sk.click(); });
+    var timerCtl = attachTimer(el, function () { var sk = $("#skip", el); if (sk && !sk.disabled) sk.click(); }, testTimed ? { force: true, limit: tLimit } : {});
     function check() {
       if (!ans.value.trim()) { ans.classList.remove("shake"); void ans.offsetWidth; ans.classList.add("shake"); return; }
       var res = NE.gradeEnglish(ans.value, s.en.concat(custom)); attempts++;
