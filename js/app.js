@@ -1538,26 +1538,33 @@
       var c = NE.shuffle(NE.sentences.filter(function (s) { return s.lvl === lvl && wc(s) >= 5; }));
       return { lvl: lvl, listen: c[0].en[0], q: "Écoutez la phrase. Que signifie-t-elle ?", good: c[0].fr, opts: NE.shuffle([c[0].fr, c[1].fr, c[2].fr]) };
     }
-    items.splice(6, 0, listenItem("A2")); items.splice(15, 0, listenItem("B2"));
+    items.splice(12, 0, listenItem("A2")); items.splice(25, 0, listenItem("B2")); items.splice(35, 0, listenItem("C1"));
     var k = 0, score = {};
+    function intro() {
+      view.innerHTML = '<div class="ex-wrap stack"><div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">Test de niveau</span><h1>' + items.length + ' questions, environ 15 à 20 minutes</h1><p>Le test couvre la grammaire et le vocabulaire du A1 au C2, par difficulté croissante, ainsi que 3 questions de compréhension orale. Répondez naturellement sans trop réfléchir : il n\'y a pas de minuteur strict, et « Je ne sais pas » est toujours disponible si une question est trop difficile. Le résultat (niveau CECRL) est donné immédiatement à la fin.</p><div class="row"><button class="btn primary" id="go0">' + ic("play") + 'Commencer le test</button><a class="btn ghost" href="#welcome">Annuler</a></div></div></div>';
+      $("#go0").addEventListener("click", function () { q(); });
+    }
     function q() {
       if (k >= items.length) return result();
       var it = items[k];
-      view.innerHTML = '<div class="ex-wrap"><div class="sessbar"><a class="back" href="#welcome">' + ic("x") + 'Quitter</a><div class="pbar"><i style="width:' + Math.round(k / items.length * 100) + '%"></i></div><b class="num small">' + (k + 1) + "/" + items.length + '</b></div><div class="card stack"><span class="eyebrow">Test de niveau</span>' + (it.listen ? '<button class="btn primary" data-say="' + h(it.listen) + '">' + ic("play") + "Écouter</button>" : "") + '<p class="prompt">' + h(it.q) + '</p><div class="opts">' + it.opts.map(function (o) { return '<button class="opt">' + h(o) + "</button>"; }).join("") + '</div><button class="btn ghost" id="dk">Je ne sais pas</button></div></div>';
+      view.innerHTML = '<div class="ex-wrap"><div class="sessbar"><a class="back" href="#welcome">' + ic("x") + 'Quitter</a><div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + items.length + '" aria-valuenow="' + k + '"><i style="width:' + Math.round(k / items.length * 100) + '%"></i></div><b class="num small">' + (k + 1) + "/" + items.length + '</b></div><div class="card stack"><span class="eyebrow">Test de niveau</span>' + (it.listen ? '<button class="btn primary" data-say="' + h(it.listen) + '">' + ic("play") + "Écouter</button>" : "") + '<p class="prompt">' + h(it.q) + '</p><div class="opts">' + it.opts.map(function (o) { return '<button class="opt">' + h(o) + "</button>"; }).join("") + '</div><button class="btn ghost" id="dk">Je ne sais pas</button></div></div>';
       if (it.listen) setTimeout(function () { NE.speak(it.listen); }, 300);
       function go(ok) { var s = score[it.lvl] || (score[it.lvl] = { ok: 0, n: 0 }); s.n++; if (ok) s.ok++; k++; setTimeout(q, ok === null ? 0 : 450); }
       $$(".opt").forEach(function (b) { b.addEventListener("click", function () { var ok = b.textContent === it.good; b.classList.add(ok ? "good" : "wrong"); $$(".opt").forEach(function (x) { x.disabled = true; }); go(ok); }); });
-      $("#dk").addEventListener("click", function () { go(false); });
+      $("#dk").addEventListener("click", function () { go(null); });
     }
     function result() {
-      var lvl = "C1";
-      for (var i = 0; i < NE.LVLS.length; i++) { if (!score[NE.LVLS[i]]) continue; var s = score[NE.LVLS[i]]; if (s.ok / s.n < 0.6) { lvl = NE.LVLS[i]; break; } }
+      var lvl = NE.LVLS[NE.LVLS.length - 1];
+      for (var i = 0; i < NE.LVLS.length; i++) {
+        var s = score[NE.LVLS[i]]; if (!s) continue;
+        if (s.ok / s.n < 0.6) { lvl = NE.LVLS[i]; break; }
+      }
       S().level = lvl; S().placement = { date: Date.now(), score: score }; NE.save();
       var desc = { A1: "Vous démarrez : on construit les bases solides (présent, vocabulaire essentiel).", A2: "Vous comprenez des phrases simples : on travaille les temps du passé et les échanges courants.", B1: "Vous êtes autonome au quotidien : on vise la fluidité, les conditionnels et les phrasal verbs.", B2: "Bon niveau : on affine l'anglais professionnel, les nuances et les expressions naturelles.", C1: "Niveau avancé : on travaille le style, les tournures soutenues et le vocabulaire précis.", C2: "Niveau maîtrise : on vise la finesse, le registre littéraire et les expressions rares." }[lvl];
       view.innerHTML = '<div class="ex-wrap stack"><div class="card today"><span class="eyebrow" style="color:#fff;opacity:.85">Résultat du test</span><h1>Votre niveau de travail : ' + lvl + '</h1><p>' + desc + '</p><div class="meta num">' + NE.LVLS.map(function (l) { var s = score[l]; return s ? "<span>" + l + " : <b>" + s.ok + "/" + s.n + "</b></span>" : ""; }).join("") + "</div></div>" + goalPicker("#welcome") + "</div>";
       bindGoal();
     }
-    q();
+    intro();
   }
   function goalPicker(backHref) {
     var G = [["quotidien", "Parler au quotidien", "Conversations, sorties, vie courante"], ["pro", "Progresser au travail", "E-mails, réunions, finance, entretiens"], ["voyage", "Voyager", "Hôtel, restaurant, transports"], ["examen", "Réussir un examen", "TOEFL, IELTS, Cambridge, concours"], ["culture", "Suivre films, séries, musique", "Comprendre sans sous-titres, paroles, dialogues"]];
@@ -1576,7 +1583,7 @@
   }
   var LVL_LABELS = { A1: "Débutant", A2: "Élémentaire", B1: "Intermédiaire", B2: "Intermédiaire avancé", C1: "Avancé", C2: "Maîtrise" };
   function welcome() {
-    view.innerHTML = '<div class="ex-wrap stack"><div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">Bienvenue sur NaoEnglish</span><h1>Votre professeur d\'anglais, tous les jours, 15 minutes.</h1><p>Un test de 10 minutes pour connaître votre niveau, puis un parcours qui s\'adapte à vos erreurs : vocabulaire, traduction, écoute, prononciation au micro et conversations.</p><div class="row"><a class="btn primary" href="#placement">' + ic("play") + 'Commencer le test de niveau</a></div></div><div class="card stack"><h3>Choisissez directement votre niveau</h3><div class="lvlpick">' + NE.LVLS.map(function (l) { return '<button data-lv="' + l + '"><b>' + l + "</b><span>" + LVL_LABELS[l] + "</span></button>"; }).join("") + '</div></div></div>';
+    view.innerHTML = '<div class="ex-wrap stack"><div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">Bienvenue sur NaoEnglish</span><h1>Votre professeur d\'anglais, tous les jours, 15 minutes.</h1><p>Un test de 15 à 20 minutes, du A1 au C2, pour connaître précisément votre niveau, puis un parcours qui s\'adapte à vos erreurs : vocabulaire, traduction, écoute, prononciation au micro et conversations.</p><div class="row"><a class="btn primary" href="#placement">' + ic("play") + 'Commencer le test de niveau</a></div></div><div class="card stack"><h3>Choisissez directement votre niveau</h3><div class="lvlpick">' + NE.LVLS.map(function (l) { return '<button data-lv="' + l + '"><b>' + l + "</b><span>" + LVL_LABELS[l] + "</span></button>"; }).join("") + '</div></div></div>';
     $$("[data-lv]").forEach(function (b) { b.addEventListener("click", function () { S().level = b.getAttribute("data-lv"); NE.save(); view.innerHTML = '<div class="ex-wrap stack">' + goalPicker('#welcome') + "</div>"; bindGoal(); }); });
   }
 
