@@ -64,7 +64,7 @@
     describe: { bg: "#e3eefb", shirt: "#2563eb", skin: "#5c3a21", hair: "afro" },
     session: { bg: "rgba(255,255,255,.18)", shirt: "#ffffff", skin: "#8d5524", hair: "afro" }
   };
-  var ILL_IMG = { translate: 1, match: 1, speak: 1, dictation: 1, listen: 1, order: 1, chat: 1, guess: 1, mywords: 1, tutor: 1, conj: 1, music: 1, describe: 1, session: 1, path: 1, progress: 1, oral: "dictation", findword: "match" };
+  var ILL_IMG = { translate: 1, match: 1, speak: 1, dictation: 1, listen: 1, order: 1, chat: 1, guess: 1, mywords: 1, tutor: 1, conj: 1, music: 1, describe: 1, session: 1, path: 1, progress: 1, writing: 1, comprehension: 1, oral: "dictation", findword: "match" };
   var illN = 0;
   function illus(k, size) {
     var sz = size || 64;
