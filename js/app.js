@@ -114,6 +114,19 @@
     if (!NE.canSpeak) return '<span class="hint">Audio indisponible sur ce navigateur</span>';
     return '<span class="audio"><button type="button" class="btn ' + (opts.primary ? "primary" : "soft") + '" data-say="' + h(text) + '">' + ic("speaker") + (opts.label || "Écouter") + '</button><button type="button" class="btn ghost" data-say-slow="' + h(text) + '">' + ic("slow") + "Ralenti</button></span>";
   }
+  function testPlayLimit() { return (ctxSession && ctxSession.phase === "test") ? 3 : Infinity; }
+  function limitPlays(el, extraSelector) {
+    var max = testPlayLimit(), n = 0;
+    if (max === Infinity) return { count: function () { return true; }, max: max };
+    el.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-say],[data-say-slow]" + (extraSelector ? "," + extraSelector : ""));
+      if (!b) return;
+      if (n >= max) { e.stopPropagation(); e.preventDefault(); return; }
+      n++;
+      if (n >= max) $$("[data-say],[data-say-slow]" + (extraSelector ? "," + extraSelector : ""), el).forEach(function (x) { x.disabled = true; });
+    }, true);
+    return { count: function () { if (n >= max) return false; n++; if (n >= max) $$("[data-say],[data-say-slow]" + (extraSelector ? "," + extraSelector : ""), el).forEach(function (x) { x.disabled = true; }); return true; }, max: max };
+  }
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-say],[data-say-slow]");
     if (!b) return;
@@ -163,13 +176,15 @@
   var TIMER_LIMIT = 60;
   var activeTimer = null;
   function timerRow() { if (ctxSession) return ""; return '<div class="row between" style="margin:-4px 0 12px"><label class="row small" style="gap:6px"><input type="checkbox" id="tm"' + (S().settings.timer ? " checked" : "") + '> Chronomètre (1 min)</label><span class="num muted" id="clock"></span></div>'; }
-  function attachTimer(el, onExpire) {
+  function attachTimer(el, onExpire, opts) {
+    opts = opts || {};
     if (activeTimer) activeTimer.stop();
-    var timerOn = !ctxSession && !!S().settings.timer, t0 = Date.now(), timer = null, over = false;
+    var limit = opts.limit || TIMER_LIMIT;
+    var timerOn = opts.force || (!ctxSession && !!S().settings.timer), t0 = Date.now(), timer = null, over = false;
     function clock() {
       var c = $("#clock", el); if (!c) return;
       if (!timerOn) { c.textContent = ""; return; }
-      var remaining = TIMER_LIMIT - Math.floor((Date.now() - t0) / 1000);
+      var remaining = limit - Math.floor((Date.now() - t0) / 1000);
       if (remaining <= 0) { c.textContent = "0 s"; if (!over) { over = true; clearInterval(timer); onExpire(); } return; }
       c.textContent = remaining + " s";
     }
@@ -344,6 +359,7 @@
     var q = dir === "en-fr" ? w.en : w.fr.join(" / ");
     el.innerHTML = '<div class="ex-wrap">' + gameHead("oral", lvlBadge(w.lvl)) + timerRow() + '<div class="row between" style="margin-bottom:14px">' + seg("data-dir", [["en-fr", "Anglais → français"], ["fr-en", "Français → anglais"]], dir) + '</div><div class="card stack" id="box"><span class="eyebrow">' + (dir === "en-fr" ? "Écoutez le mot. Que veut-il dire ?" : "Comment dit-on en anglais ?") + '</span><div class="row between"><p class="prompt">' + h(q) + "</p>" + (dir === "en-fr" ? speakBtns(w.en) : "") + '</div><span class="hint">' + h(w.pos) + '</span><input class="field" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (dir === "en-fr" ? "Traduction en français" : "Traduction en anglais") + '" aria-label="Ta traduction"><div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Valider</button><button class="btn ghost" id="skip">Je ne sais pas</button></div><div id="out" class="stack"></div></div></div>';
     bindSeg(el, "data-dir", function (v) { S().settings.oralDir = v; NE.save(); timerCtl.stop(); gOral(el); });
+    limitPlays(el);
     var done = false;
     var timerCtl = attachTimer(el, function () { var sk = $("#skip", el); if (sk && !sk.disabled) sk.click(); });
     function finish(st, given) {
@@ -384,10 +400,12 @@
     var same = NE.shuffle(NE.words.filter(function (x) { return x.id !== w.id && x.pos === w.pos && Math.abs(NE.lvlIndex(x.lvl) - NE.lvlIndex(w.lvl)) <= 1; }));
     if (same.length < 3) same = NE.shuffle(NE.words.filter(function (x) { return x.id !== w.id; }));
     var opts = NE.shuffle([w].concat(same.slice(0, 3)));
-    el.innerHTML = '<div class="ex-wrap">' + gameHead("findword", lvlBadge(w.lvl)) + timerRow() + '<div class="row between" style="margin-bottom:14px">' + seg("data-dir", [["en-fr", "Anglais → français"], ["fr-en", "Français → anglais"]], dir) + '</div><div class="card stack" id="box"><span class="eyebrow">' + (dir === "en-fr" ? "Que veut dire ce mot ?" : "Comment dit-on en anglais ?") + '</span><div class="row between"><p class="prompt">' + h(q) + "</p>" + (dir === "en-fr" ? speakBtns(w.en) : "") + '</div><span class="hint">' + h(w.pos) + '</span><div class="opts">' + opts.map(function (o) { return '<button class="opt" data-id="' + o.id + '">' + h(dir === "en-fr" ? o.fr.slice(0, 2).join(" / ") : o.en) + "</button>"; }).join("") + '</div><div id="out" class="stack"></div></div></div>';
+    var testTimed = ctxSession && ctxSession.phase === "test";
+    var tRow = testTimed ? '<div class="row between" style="margin:-4px 0 12px"><span class="badge">5 s par réponse</span><span class="num muted" id="clock"></span></div>' : timerRow();
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("findword", lvlBadge(w.lvl)) + tRow + '<div class="row between" style="margin-bottom:14px">' + seg("data-dir", [["en-fr", "Anglais → français"], ["fr-en", "Français → anglais"]], dir) + '</div><div class="card stack" id="box"><span class="eyebrow">' + (dir === "en-fr" ? "Que veut dire ce mot ?" : "Comment dit-on en anglais ?") + '</span><div class="row between"><p class="prompt">' + h(q) + "</p>" + (dir === "en-fr" ? speakBtns(w.en) : "") + '</div><span class="hint">' + h(w.pos) + '</span><div class="opts">' + opts.map(function (o) { return '<button class="opt" data-id="' + o.id + '">' + h(dir === "en-fr" ? o.fr.slice(0, 2).join(" / ") : o.en) + "</button>"; }).join("") + '</div><div id="out" class="stack"></div></div></div>';
     bindSeg(el, "data-dir", function (v) { S().settings.findDir = v; NE.save(); timerCtl.stop(); gFindWord(el); });
     var done = false;
-    var timerCtl = attachTimer(el, function () { $$(".opt", el).forEach(function (x) { x.disabled = true; if (x.getAttribute("data-id") === w.id) x.classList.add("good"); }); finish("ko", ""); });
+    var timerCtl = attachTimer(el, function () { $$(".opt", el).forEach(function (x) { x.disabled = true; if (x.getAttribute("data-id") === w.id) x.classList.add("good"); }); finish("ko", ""); }, testTimed ? { force: true, limit: 5 } : {});
     function finish(st, given) {
       timerCtl.stop();
       if (done) return; done = true;
@@ -538,7 +556,13 @@
     var text = s.en[0], plays = 0;
     el.innerHTML = '<div class="ex-wrap">' + gameHead("dictation", lvlBadge(s.lvl)) + timerRow() + '<div class="row" style="margin-bottom:14px">' + seg("data-dl", [["courtes", "Phrases courtes"], ["quotidien", "Quotidien"], ["longues", "Phrases longues"], ["pro", "Anglais pro"]], lv) + '</div><div class="card stack" id="box"><span class="eyebrow">Écoutez et écrivez ce que vous entendez</span><div class="row"><button class="btn primary" id="pl" style="min-height:56px">' + ic("play") + 'Écouter la phrase</button><button class="btn ghost" id="sl">' + ic("slow") + 'Ralenti</button><span class="hint num" id="pc"></span></div><textarea class="field" id="ans" rows="2" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Écrivez la phrase en anglais…" aria-label="Votre transcription"></textarea><div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Valider</button></div><div id="out" class="stack"></div></div></div>';
     bindSeg(el, "data-dl", function (v) { S().settings.dictLevel = v; NE.save(); timerCtl.stop(); gDictation(el); });
-    var play = function (slow) { plays++; $("#pc", el).textContent = plays + " écoute" + (plays > 1 ? "s" : ""); NE.speak(text, { slow: slow }); };
+    var maxPlays = testPlayLimit();
+    var play = function (slow) {
+      if (plays >= maxPlays) return;
+      plays++; $("#pc", el).textContent = plays + " écoute" + (plays > 1 ? "s" : "") + (maxPlays !== Infinity ? " / " + maxPlays : ""); NE.speak(text, { slow: slow });
+      if (plays >= maxPlays) { $("#pl", el).disabled = true; $("#sl", el).disabled = true; }
+    };
+    limitPlays(el, "#pl,#sl");
     $("#pl", el).addEventListener("click", function () { play(false); $("#ans", el).focus({ preventScroll: true }); });
     $("#sl", el).addEventListener("click", function () { play(true); });
     var ans = $("#ans", el), done = false;
@@ -578,6 +602,7 @@
     var s = pickSentence(function (x) { return wc(x) >= 4; }); remember(s.id);
     var text = s.en[0];
     el.innerHTML = '<div class="ex-wrap">' + gameHead("listen", lvlBadge(s.lvl)) + timerRow() + '<div class="card stack" id="box"><span class="eyebrow">Écoutez la phrase anglaise, puis traduisez-la en français</span><div class="row"><button class="btn primary" id="pl" style="min-height:56px">' + ic("play") + 'Écouter</button><button class="btn ghost" data-say-slow="' + h(text) + '">' + ic("slow") + 'Ralenti</button></div><textarea class="field" id="ans" rows="2" autocomplete="off" placeholder="Votre traduction en français…" aria-label="Votre traduction en français"></textarea><div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Valider</button><button class="btn ghost" id="skip">Je n\'ai pas compris</button></div><div id="out" class="stack"></div></div></div>';
+    limitPlays(el, "#pl");
     $("#pl", el).addEventListener("click", function () { NE.speak(text); $("#ans", el).focus({ preventScroll: true }); });
     var ans = $("#ans", el);
     onEnter(ans, function () { check(); }); $("#ok", el).addEventListener("click", function () { check(); });
@@ -1516,7 +1541,7 @@
   function sessionMinutes(q) { return Math.max(1, Math.round(q.length * 12 / 13)); }
   function runSession() {
     var vocab = "both", q = buildSession(vocab), k = 0, started = false, half = 0, shownTransition = false;
-    ctxSession = { results: [], q: q, advance: function () { k++; step(); } };
+    ctxSession = { results: [], q: q, phase: "train", advance: function () { k++; step(); } };
     intro();
     function intro() {
       half = Math.ceil(q.length / 2);
@@ -1531,6 +1556,7 @@
       if (k >= q.length) return summary();
       if (k === half && !shownTransition) { shownTransition = true; return transition(); }
       var phase = phaseOf(k);
+      ctxSession.phase = phase;
       view.innerHTML = '<div class="ex-wrap"><div class="sessbar"><a class="back" href="#session" id="quit">' + ic("x") + 'Quitter</a><span class="badge" style="flex:none">' + (phase === "train" ? "Entraînement" : "Test") + '</span><div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + q.length + '" aria-valuenow="' + k + '"><i style="width:' + Math.round(k / q.length * 100) + '%"></i></div><b class="num small">' + (k + 1) + "/" + q.length + '</b></div><div id="sv"></div></div>';
       if (q[k] === "review") { var pool = acquired(2), old = oldAcquired(); series = { game: "mywords", n: 1, k: 0, base: 0, bonus: 0, max: 0, ok: 0, part: 0, ko: 0, combo: 0, best: 0, t0: Date.now(), pool: [old || NE.pick(pool)] }; checkQ($("#sv")); }
       else if (q[k] === "conj") sessionConj($("#sv"));
