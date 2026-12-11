@@ -952,7 +952,7 @@
   function gConj(el) {
     series = null;
     var tab = S().settings.conjTab || "temps";
-    var html = '<div class="ex-wrap" style="max-width:920px">' + gameHead("conj") + '<div class="row" style="margin-bottom:16px">' + seg("data-ct", [["temps", "Les temps"], ["irr", "Verbes irréguliers"], ["mix", "Révision mélangée"]], tab) + "</div>";
+    var html = '<div class="ex-wrap" style="max-width:920px"><div class="gamehead">' + (ctxSession ? "" : '<a class="back" href="#home">' + ic("back") + "Accueil</a>") + illus("conj", 52) + '<h1 style="font-size:clamp(24px,4vw,32px);flex:1 1 auto">' + GAMES.conj.t + "</h1></div>" + '<div class="row" style="margin-bottom:16px">' + seg("data-ct", [["temps", "Les temps"], ["irr", "Verbes irréguliers"], ["mix", "Révision mélangée"]], tab) + "</div>";
     if (tab === "temps") {
       html += '<p class="muted" style="margin-bottom:14px">Chaque temps a sa leçon : quand l\'utiliser, comment construire la phrase, le tableau de conjugaison, un atelier pour fabriquer vos phrases, puis 8 questions corrigées.</p>' + GROUPS.map(function (g) {
         return '<div class="sec-h" style="margin-top:18px"><h2>' + g[0] + '</h2></div><div class="games">' + g[1].map(function (id) { var t = tById(id), b = (S().best || {})["conj-" + id]; return '<a class="gcard" href="#conj-' + id + '"><b>' + h(t.en) + "</b><span>" + h(t.fr) + "</span>" + (b ? '<span class="rate num" style="color:var(--amber)">Record : ' + b.pct + " %</span>" : "") + "</a>"; }).join("") + "</div>";
@@ -1619,7 +1619,7 @@
   /* ---------- Conseils essentiels ---------- */
   function conseils() {
     var cats = window.NE_TIPS_CATS || [], tips = window.NE_TIPS || [];
-    view.innerHTML = '<div class="stack"><h1>Conseils essentiels</h1><p class="muted">Les règles de base pour construire des phrases, poser des questions et répondre correctement en anglais.</p>' +
+    view.innerHTML = '<div class="stack"><a class="back" href="#home">' + ic("back") + 'Accueil</a><h1>Conseils essentiels</h1><p class="muted">Les règles de base pour construire des phrases, poser des questions et répondre correctement en anglais.</p>' +
       cats.map(function (c) {
         var items = tips.filter(function (t) { return t.cat === c[0]; });
         if (!items.length) return "";
