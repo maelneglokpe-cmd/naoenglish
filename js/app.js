@@ -681,7 +681,7 @@
     var mode = S().settings.chatMode || "fr", theme = S().settings.chatTheme || "all";
     var TH = window.NE_DIALOG_THEMES || [], byId = {};
     NE.dialogues.forEach(function (d) { byId[d.id] = d; });
-    var card = function (d) { var r = S().stats["chat-" + d.id]; return '<a class="gcard" href="#" data-d="' + d.id + '">' + illus("chat", 56) + "<b>" + h(d.t) + "</b><span>" + d.turns.length + " échanges · " + lvlBadge(d.lvl) + "</span>" + (r ? '<span class="rate">Fait ' + r.n + " fois</span>" : '<span class="rate" style="color:var(--brand-ink)">Nouveau</span>') + "</a>"; };
+    var card = function (d) { var r = S().stats["chat-" + d.id]; return '<a class="gcard" href="#" data-d="' + d.id + '">' + illus("chat", 56) + "<b>" + h(d.t) + "</b><span>" + d.turns.length + " échanges</span>" + (r ? '<span class="rate">Fait ' + r.n + " fois</span>" : '<span class="rate" style="color:var(--brand-ink)">Nouveau</span>') + "</a>"; };
     if (theme === "all") {
       el.innerHTML = '<div class="ex-wrap" style="max-width:900px">' + gameHead("chat") + '<div class="row between" style="margin-bottom:14px"><span class="hint">' + NE.dialogues.length + " situations réparties en " + TH.length + " thèmes. Choisissez un thème pour voir ses situations.</span>" + seg("data-cm", [["fr", "Avec aide en français"], ["en", "Tout en anglais"]], mode) + "</div>" +
         '<div class="games">' + TH.map(function (t) { return '<a class="gcard" href="#" data-th="' + t[0] + '">' + illus("chat", 56) + "<b>" + h(t[1]) + "</b><span>" + t[2].length + " situations</span></a>"; }).join("") + "</div></div>";
@@ -698,7 +698,7 @@
     $$("[data-d]", el).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); startSeries("chat"); runDialogue(el, byId[a.getAttribute("data-d")]); }); });
   }
   function chatShell(el, title, lvl) {
-    el.innerHTML = '<div class="ex-wrap">' + '<div class="gamehead">' + (ctxSession ? "" : '<a class="back" href="#g-chat">' + ic("back") + "Situations</a>") + '<h1 style="font-size:clamp(22px,4vw,30px);flex:1">' + h(title) + "</h1>" + (lvl ? lvlBadge(lvl) : "") + '</div><div class="card stack"><div class="chat" id="chat" aria-live="polite"></div><div id="inp" class="stack"><textarea class="field" id="ans" rows="2" placeholder="Votre réponse en anglais…" aria-label="Votre réponse"></textarea><div class="row"><button class="btn primary" id="send">Envoyer</button>' + (NE.canRecognize ? '<button class="btn soft" id="mic">' + ic("mic") + "Parler</button>" : "") + '<span class="hint" id="st"></span></div></div></div></div>';
+    el.innerHTML = '<div class="ex-wrap">' + '<div class="gamehead">' + (ctxSession ? "" : '<a class="back" href="#g-chat">' + ic("back") + "Situations</a>") + '<h1 style="font-size:clamp(22px,4vw,30px);flex:1">' + h(title) + "</h1>" + '</div><div class="card stack"><div class="chat" id="chat" aria-live="polite"></div><div id="inp" class="stack"><textarea class="field" id="ans" rows="2" placeholder="Votre réponse en anglais…" aria-label="Votre réponse"></textarea><div class="row"><button class="btn primary" id="send">Envoyer</button>' + (NE.canRecognize ? '<button class="btn soft" id="mic">' + ic("mic") + "Parler</button>" : "") + '<span class="hint" id="st"></span></div></div></div></div>';
     var chat = $("#chat", el);
     return {
       chat: chat,
