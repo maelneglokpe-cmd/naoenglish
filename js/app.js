@@ -417,8 +417,8 @@
   var matchSeries = 1;
   function gMatch(el) {
     var n = Math.min(5 + matchSeries - 1, 8);
-    var L0 = NE.lvlIndex(S().level || "A2"), target = Math.max(0, Math.min(L0, L0 + (matchSeries === 1 ? -1 : 0)));
-    var pool = NE.shuffle(fresh(NE.words.filter(function (w) { return w.en.length <= 16 && NE.lvlIndex(w.lvl) <= L0 && Math.abs(NE.lvlIndex(w.lvl) - target) <= (matchSeries > 3 ? 1 : 0); })));
+    var L0 = NE.lvlIndex(S().level || "A2"), capMa = NE.lvlIndex(S().maxLevel || S().level || "A2"), target = Math.max(0, Math.min(L0, L0 + (matchSeries === 1 ? -1 : 0)));
+    var pool = NE.shuffle(fresh(NE.words.filter(function (w) { return w.en.length <= 16 && NE.lvlIndex(w.lvl) <= capMa && Math.abs(NE.lvlIndex(w.lvl) - target) <= (matchSeries > 3 ? 1 : 0); })));
     var used = {}, pairs = [];
     pool.forEach(function (w) { if (pairs.length < n && !used[w.fr[0]] && !used[w.en]) { used[w.fr[0]] = used[w.en] = 1; pairs.push(w); } });
     pairs.forEach(function (w) { remember(w.id); });
@@ -683,7 +683,7 @@
     var TH = window.NE_DIALOG_THEMES || [], byId = {};
     NE.dialogues.forEach(function (d) { byId[d.id] = d; });
     var card = function (d) {
-      var r = S().stats["chat-" + d.id], locked = NE.lvlIndex(d.lvl) > NE.lvlIndex(S().level || "A1");
+      var r = S().stats["chat-" + d.id], locked = NE.lvlIndex(d.lvl) > NE.lvlIndex(S().maxLevel || S().level || "A1");
       if (locked) return '<div class="gcard locked" aria-disabled="true">' + illus("chat", 56) + "<b>" + h(d.t) + "</b><span class=\"lock-note\">" + ic("lock") + "Niveau " + d.lvl + " requis</span></div>";
       return '<a class="gcard" href="#" data-d="' + d.id + '">' + illus("chat", 56) + "<b>" + h(d.t) + "</b><span>" + d.turns.length + " échanges</span>" + (r ? '<span class="rate">Fait ' + r.n + " fois</span>" : '<span class="rate" style="color:var(--brand-ink)">Nouveau</span>') + "</a>";
     };
@@ -695,10 +695,10 @@
       return;
     }
     var g = TH.filter(function (t) { return t[0] === theme; })[0];
-    var L0 = NE.lvlIndex(S().level || "A2");
+    var L0 = NE.lvlIndex(S().level || "A2"), cap0 = NE.lvlIndex(S().maxLevel || S().level || "A2");
     var ordered = g ? g[2].slice().sort(function (a, b) {
       var la = NE.lvlIndex((byId[a] || {}).lvl), lb = NE.lvlIndex((byId[b] || {}).lvl);
-      var locka = la > L0 ? 1 : 0, lockb = lb > L0 ? 1 : 0;
+      var locka = la > cap0 ? 1 : 0, lockb = lb > cap0 ? 1 : 0;
       if (locka !== lockb) return locka - lockb;
       return Math.abs(la - L0) - Math.abs(lb - L0);
     }) : [];
@@ -893,15 +893,15 @@
   /* ---------- Rubrique Musique ---------- */
   function gMusic(el) {
     series = null;
-    var L0m = NE.lvlIndex(S().level || "A2");
+    var L0m = NE.lvlIndex(S().level || "A2"), capM = NE.lvlIndex(S().maxLevel || S().level || "A2");
     var songs = (window.NE_SONGS || []).slice().sort(function (a, b) {
-      var locka = NE.lvlIndex(a.lvl) > L0m ? 1 : 0, lockb = NE.lvlIndex(b.lvl) > L0m ? 1 : 0;
+      var locka = NE.lvlIndex(a.lvl) > capM ? 1 : 0, lockb = NE.lvlIndex(b.lvl) > capM ? 1 : 0;
       if (locka !== lockb) return locka - lockb;
       return Math.abs(NE.lvlIndex(a.lvl) - L0m) - Math.abs(NE.lvlIndex(b.lvl) - L0m);
     });
     el.innerHTML = '<div class="ex-wrap" style="max-width:900px">' + gameHead("music") + '<p class="muted" style="margin:-6px 0 16px">Écoutez une vraie chanson sur YouTube ou Spotify (les paroles y sont affichées), découvrez son vocabulaire, puis répondez à 6 questions de traduction sur son thème.</p><div class="games">' +
       songs.map(function (m) {
-        var b = (S().best || {})["music-" + m.id], locked = NE.lvlIndex(m.lvl) > L0m;
+        var b = (S().best || {})["music-" + m.id], locked = NE.lvlIndex(m.lvl) > capM;
         if (locked) return '<div class="gcard locked" aria-disabled="true">' + illus("music", 56) + "<b>" + h(m.title) + "</b><span>" + h(m.artist) + '</span><span class="lock-note">' + ic("lock") + "Niveau " + m.lvl + " requis</span></div>";
         return '<a class="gcard" href="#" data-song="' + m.id + '">' + illus("music", 56) + "<b>" + h(m.title) + "</b><span>" + h(m.artist) + " · " + lvlBadge(m.lvl) + "</span>" + (b ? '<span class="rate num" style="color:var(--amber)">Record : ' + b.pct + " %</span>" : '<span class="rate" style="color:var(--brand-ink)">Nouveau</span>') + "</a>";
       }).join("") + "</div></div>";
@@ -977,7 +977,7 @@
     if (tab === "temps") {
       html += '<p class="muted" style="margin-bottom:14px">Chaque temps a sa leçon : quand l\'utiliser, comment construire la phrase, le tableau de conjugaison, un atelier pour fabriquer vos phrases, puis 8 questions corrigées.</p>' + GROUPS.map(function (g) {
         return '<div class="sec-h" style="margin-top:18px"><h2>' + g[0] + '</h2></div><div class="games">' + g[1].map(function (id) {
-          var t = tById(id), b = (S().best || {})["conj-" + id], locked = NE.lvlIndex(t.lvl) > NE.lvlIndex(S().level || "A1");
+          var t = tById(id), b = (S().best || {})["conj-" + id], locked = NE.lvlIndex(t.lvl) > NE.lvlIndex(S().maxLevel || S().level || "A1");
           if (locked) return '<div class="gcard locked" aria-disabled="true"><b>' + h(t.en) + "</b><span>" + h(t.fr) + '</span><span class="lock-note">' + ic("lock") + "Niveau " + t.lvl + " requis</span></div>";
           return '<a class="gcard" href="#conj-' + id + '"><b>' + h(t.en) + "</b><span>" + h(t.fr) + "</span>" + (b ? '<span class="rate num" style="color:var(--amber)">Record : ' + b.pct + " %</span>" : "") + "</a>";
         }).join("") + "</div>";
@@ -986,7 +986,7 @@
       html += '<div class="card stack"><div class="row between"><h3>' + C.IRR.length + ' verbes irréguliers essentiels</h3><button class="btn primary" id="irrq">' + ic("play") + 'Quiz : 10 verbes</button></div><input class="field" id="irrf" placeholder="Chercher un verbe (anglais ou français)…" aria-label="Chercher un verbe"><div class="scroll"><table class="list" id="irrt"></table></div></div>';
     } else {
       html += '<div class="card stack"><h3>Révision de tous les temps</h3><p>10 questions mélangées : verbes à conjuguer en contexte, phrases à traduire, formes négatives et questions. Choisissez les temps à réviser (les temps au-dessus de votre niveau sont verrouillés) :</p><div class="chips" id="mixsel">' + C.T.map(function (t) {
-        var locked = NE.lvlIndex(t.lvl) > NE.lvlIndex(S().level || "A1");
+        var locked = NE.lvlIndex(t.lvl) > NE.lvlIndex(S().maxLevel || S().level || "A1");
         return '<label class="wchip' + (locked ? " locked" : "") + '" style="display:inline-flex;gap:6px;align-items:center' + (locked ? ";opacity:.5;cursor:not-allowed" : "") + '"><input type="checkbox" value="' + t.id + '"' + (locked ? " disabled" : NE.lvlIndex(t.lvl) <= NE.lvlIndex(S().level || "B1") ? " checked" : "") + "> " + h(t.en) + (locked ? " " + ic("lock") : "") + "</label>";
       }).join("") + '</div><button class="btn primary" id="mixgo">' + ic("play") + "Commencer la révision</button></div>";
     }
@@ -1125,7 +1125,7 @@
     }
   }
   function sessionConj(el) {
-    var idsAll = C.T.filter(function (t) { return NE.lvlIndex(t.lvl) <= NE.lvlIndex(S().level || "B1"); }).map(function (t) { return t.id; });
+    var idsAll = C.T.filter(function (t) { return NE.lvlIndex(t.lvl) <= NE.lvlIndex(S().maxLevel || S().level || "B1"); }).map(function (t) { return t.id; });
     if (!idsAll.length) idsAll = C.T.map(function (t) { return t.id; });
     series = { game: "conj", n: 1, k: 0, base: 0, bonus: 0, max: 0, ok: 0, part: 0, ko: 0, combo: 0, best: 0, t0: Date.now(), plan: buildPlan(idsAll, 1, true) };
     conjQ(el);
@@ -1382,9 +1382,9 @@
 
   /* ---------- Jeu : décrire une image ---------- */
   function pickScene() {
-    var L = NE.lvlIndex(S().level || "A2"), seen = S().imgSeen || (S().imgSeen = []);
-    var pool = NE.imageScenes.filter(function (x) { return NE.lvlIndex(x.lvl) <= L && L - NE.lvlIndex(x.lvl) <= 1; });
-    if (!pool.length) pool = NE.imageScenes.filter(function (x) { return NE.lvlIndex(x.lvl) <= L; });
+    var L = NE.lvlIndex(S().level || "A2"), capS = NE.lvlIndex(S().maxLevel || S().level || "A2"), seen = S().imgSeen || (S().imgSeen = []);
+    var pool = NE.imageScenes.filter(function (x) { return NE.lvlIndex(x.lvl) <= capS && L - NE.lvlIndex(x.lvl) <= 1; });
+    if (!pool.length) pool = NE.imageScenes.filter(function (x) { return NE.lvlIndex(x.lvl) <= capS; });
     if (!pool.length) pool = NE.imageScenes.slice();
     var fresh = pool.filter(function (x) { return seen.indexOf(x.id) < 0; });
     if (!fresh.length) { fresh = pool.filter(function (x) { return x.id !== seen[seen.length - 1]; }); }
@@ -1595,7 +1595,7 @@
         var s = score[NE.LVLS[i]]; if (!s) continue;
         if (s.ok / s.n < 0.6) { lvl = NE.LVLS[i]; break; }
       }
-      S().level = lvl; S().placement = { date: Date.now(), score: score }; NE.save();
+      S().level = lvl; if (NE.lvlIndex(S().maxLevel || lvl) < NE.lvlIndex(lvl)) S().maxLevel = lvl; S().placement = { date: Date.now(), score: score }; NE.save();
       var desc = { A1: "Vous démarrez : on construit les bases solides (présent, vocabulaire essentiel).", A2: "Vous comprenez des phrases simples : on travaille les temps du passé et les échanges courants.", B1: "Vous êtes autonome au quotidien : on vise la fluidité, les conditionnels et les phrasal verbs.", B2: "Bon niveau : on affine l'anglais professionnel, les nuances et les expressions naturelles.", C1: "Niveau avancé : on travaille le style, les tournures soutenues et le vocabulaire précis.", C2: "Niveau maîtrise : on vise la finesse, le registre littéraire et les expressions rares." }[lvl];
       view.innerHTML = '<div class="ex-wrap stack"><div class="card today"><span class="eyebrow" style="color:#fff;opacity:.85">Résultat du test</span><h1>Votre niveau de travail : ' + lvl + '</h1><p>' + desc + '</p><div class="meta num">' + NE.LVLS.map(function (l) { var s = score[l]; return s ? "<span>" + l + " : <b>" + s.ok + "/" + s.n + "</b></span>" : ""; }).join("") + "</div></div>" + goalPicker("#welcome") + "</div>";
       bindGoal();
@@ -1620,7 +1620,7 @@
   var LVL_LABELS = { A1: "Débutant", A2: "Élémentaire", B1: "Intermédiaire", B2: "Intermédiaire avancé", C1: "Avancé", C2: "Maîtrise" };
   function welcome() {
     view.innerHTML = '<div class="ex-wrap stack"><div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">Bienvenue sur NaoEnglish</span><h1>Votre professeur d\'anglais, tous les jours, 15 minutes.</h1><p>Un test de 15 à 20 minutes, du A1 au C2, pour connaître précisément votre niveau, puis un parcours qui s\'adapte à vos erreurs : vocabulaire, traduction, écoute, prononciation au micro et conversations.</p><div class="row"><a class="btn primary" href="#placement">' + ic("play") + 'Commencer le test de niveau</a></div></div><div class="card stack"><h3>Choisissez directement votre niveau</h3><div class="lvlpick">' + NE.LVLS.map(function (l) { return '<button data-lv="' + l + '"><b>' + l + "</b><span>" + LVL_LABELS[l] + "</span></button>"; }).join("") + '</div></div></div>';
-    $$("[data-lv]").forEach(function (b) { b.addEventListener("click", function () { S().level = b.getAttribute("data-lv"); NE.save(); view.innerHTML = '<div class="ex-wrap stack">' + goalPicker('#welcome') + "</div>"; bindGoal(); }); });
+    $$("[data-lv]").forEach(function (b) { b.addEventListener("click", function () { var lv = b.getAttribute("data-lv"); S().level = lv; if (NE.lvlIndex(S().maxLevel || lv) < NE.lvlIndex(lv)) S().maxLevel = lv; NE.save(); view.innerHTML = '<div class="ex-wrap stack">' + goalPicker('#welcome') + "</div>"; bindGoal(); }); });
   }
 
   /* ---------- Accueil / tableau de bord ---------- */
@@ -1682,12 +1682,12 @@
 
   /* ---------- Parcours et leçons ---------- */
   function path() {
-    var s = S(), cur = NE.lvlIndex(s.level);
+    var s = S(), cur = NE.lvlIndex(s.level), cap = NE.lvlIndex(s.maxLevel || s.level);
     var objWords = { A1: "1 000", A2: "1 500", B1: "2 000", B2: "2 500", C1: "1 500", C2: "1 500" };
     view.innerHTML = '<div class="stack"><div class="gamehead">' + illus("path", 56) + '<h1 style="font-size:clamp(24px,4vw,32px);flex:1 1 auto">Mon parcours</h1><div class="row"><a class="btn soft" href="#placement">Refaire le test</a><button class="btn ghost" id="goal">Objectif : ' + goalName(s.goal) + '</button></div></div><div class="levels">' + NE.LVLS.map(function (l, i) {
       var ws = NE.words.filter(function (w) { return w.lvl === l; }), known = ws.filter(function (w) { return NE.isKnown(w.id); }).length;
-      var above = i > cur;
-      return '<div class="lv card ' + (i === cur ? "cur" : i < cur ? "done" : "locked") + '"><div class="dot t-' + l.charAt(0).toLowerCase() + '">' + l + '</div><div class="stack" style="gap:10px"><span class="hint num">Objectif : ' + objWords[l] + ' mots</span><div class="hbar"><span class="small muted">Vocabulaire</span><span class="t"><i style="width:' + Math.round(known / ws.length * 100) + '%"></i></span><b class="num small">' + known + "/" + ws.length + '</b></div>' + (above ? '<span class="lock-note">' + ic("lock") + "Atteignez le niveau " + l + " pour débloquer</span>" : i !== cur ? '<button class="btn ghost small" data-set="' + l + '" style="justify-self:start">Travailler au niveau ' + l + "</button>" : "") + "</div></div>";
+      var above = i > cap;
+      return '<div class="lv card ' + (i === cur ? "cur" : i < cur ? "done" : above ? "locked" : "") + '"><div class="dot t-' + l.charAt(0).toLowerCase() + '">' + l + '</div><div class="stack" style="gap:10px"><span class="hint num">Objectif : ' + objWords[l] + ' mots</span><div class="hbar"><span class="small muted">Vocabulaire</span><span class="t"><i style="width:' + Math.round(known / ws.length * 100) + '%"></i></span><b class="num small">' + known + "/" + ws.length + '</b></div>' + (above ? '<span class="lock-note">' + ic("lock") + "Atteignez le niveau " + l + " pour débloquer</span>" : i !== cur ? '<button class="btn ghost small" data-set="' + l + '" style="justify-self:start">Travailler au niveau ' + l + "</button>" : "") + "</div></div>";
     }).join("") + "</div></div>";
     $$("[data-set]").forEach(function (b) { b.addEventListener("click", function () { S().level = b.getAttribute("data-set"); NE.save(); toast("Niveau de travail : " + S().level); path(); }); });
     $("#goal").addEventListener("click", function () { view.innerHTML = '<div class="ex-wrap stack">' + goalPicker('#path') + "</div>"; bindGoal(); });

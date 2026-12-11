@@ -257,10 +257,11 @@
   NE.levelPool = function (list, opts) {
     opts = opts || {};
     var L = NE.lvlIndex(NE.state.level || "A2");
+    var cap = NE.lvlIndex(NE.state.maxLevel || NE.state.level || "A2");
     var goal = NE.state.goal, srs = NE.state.srs;
     var scored = list.map(function (it) {
-      var d = NE.lvlIndex(it.lvl) - L, w;
-      if (d > 0) w = 0; else if (d === 0) w = 10; else if (d === -1) w = 6; else w = 1.5;
+      var itL = NE.lvlIndex(it.lvl), d = itL - L, w;
+      if (itL > cap) w = 0; else if (d === 0) w = 10; else if (d === -1) w = 6; else if (d === 1) w = 5; else if (d > 1) w = 2; else w = 1.5;
       if (opts.lvl) w = it.lvl === opts.lvl ? 10 : 0;
       var r = srs[it.id], seenAt = (NE.state.seen || {})[it.id], age = seenAt ? (Date.now() - seenAt) / 36e5 : 1e9;
       var due = r && r.due <= Date.now();
@@ -303,6 +304,7 @@
     var r = s.recent.filter(function (x) { return x.l === L; }).slice(-25);
     if (r.length >= 25 && r.reduce(function (a, x) { return a + x.ok; }, 0) / r.length >= 0.85) {
       s.level = LVLS[NE.lvlIndex(L) + 1]; s.recent = s.recent.filter(function (x) { return x.l !== L; });
+      if (NE.lvlIndex(s.maxLevel || s.level) < NE.lvlIndex(s.level)) s.maxLevel = s.level;
       return s.level;
     }
     return null;
