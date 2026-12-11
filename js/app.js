@@ -1773,11 +1773,29 @@
         var f = NE.pick(free);
         return { type: type, lvl: t.lvl, label: "Conjuguez le verbe entre parenthèses", prompt: f[0], ans: f[1].split("||"), kind: "blank", tense: t.en };
       }
+      if (type === "oral") {
+        var wo = NE.pick(NE.words.filter(function (x) { return x.en.length <= 22 && NE.lvlIndex(x.lvl) <= cap; }));
+        if (!wo) return null;
+        return { type: type, lvl: wo.lvl, label: "Écoutez le mot et traduisez-le en français", speak: wo.en, ans: wo.fr, kind: "text", ph: "Traduction en français" };
+      }
+      if (type === "order") {
+        var so = NE.pick(NE.sentences.filter(function (x) { return NE.lvlIndex(x.lvl) <= cap && wc(x) >= 4 && wc(x) <= 9; }));
+        if (!so) return null;
+        var words = NE.shuffle(so.en[0].replace(/[.?!]$/, "").split(/\s+/));
+        return { type: type, lvl: so.lvl, label: "Remettez les mots dans l'ordre pour former une phrase correcte", prompt: words.join(" / "), ans: so.en, kind: "text", ph: "Réécrivez la phrase complète" };
+      }
+      if (type === "reading_mcq") {
+        var rtOk = NE.readingTexts.filter(function (x) { return NE.lvlIndex(x.lvl) <= cap; });
+        if (!rtOk.length) return null;
+        var rt = NE.pick(rtOk), rq = NE.pick(rt.questions);
+        var optsR = rq.options.map(function (o, oi) { return { id: String(oi), label: o }; });
+        return { type: type, lvl: rt.lvl, label: "Lisez le texte puis répondez à la question", text: rt.text, prompt: rq.q, ans: [String(rq.correct)], kind: "mcq", options: optsR };
+      }
     } catch (e) { return null; }
     return null;
   }
   function buildExamQuestions(n) {
-    var types = ["word_en_fr", "word_fr_en", "findword_mcq", "sentence_translate", "listen_translate", "dictation", "conj_fill"];
+    var types = ["word_en_fr", "word_fr_en", "findword_mcq", "sentence_translate", "listen_translate", "dictation", "conj_fill", "oral", "order", "reading_mcq"];
     var qs = [], tries = 0;
     while (qs.length < n && tries < n * 8) {
       tries++;
@@ -1789,9 +1807,9 @@
   function examGrade(q, ans) {
     if (ans == null || (typeof ans === "string" && !ans.trim())) return "ko";
     if (q.kind === "mcq") return ans === q.ans[0] ? "ok" : "ko";
-    if (q.type === "word_en_fr") { var a = stripFr(ans), alts = q.ans.map(stripFr); return alts.indexOf(a) >= 0 ? "ok" : alts.some(function (x) { return NE.lev(x, a) <= (x.length >= 6 ? 2 : 1); }) ? "part" : "ko"; }
+    if (q.type === "word_en_fr" || q.type === "oral") { var a = stripFr(ans), alts = q.ans.map(stripFr); return alts.indexOf(a) >= 0 ? "ok" : alts.some(function (x) { return NE.lev(x, a) <= (x.length >= 6 ? 2 : 1); }) ? "part" : "ko"; }
     if (q.type === "word_fr_en") { var b = stripEn(ans), t2 = stripEn(q.ans[0]); return b === t2 ? "ok" : NE.lev(b, t2) <= (t2.length >= 6 ? 2 : 1) ? "part" : "ko"; }
-    if (q.type === "sentence_translate" || q.type === "dictation") return NE.gradeEnglish(ans, q.ans).status;
+    if (q.type === "sentence_translate" || q.type === "dictation" || q.type === "order") return NE.gradeEnglish(ans, q.ans).status;
     if (q.type === "listen_translate") return NE.gradeFrench(ans, q.ans[0]).status;
     if (q.type === "conj_fill") { var c = stripEn(ans), alts2 = q.ans.map(stripEn); return alts2.indexOf(c) >= 0 ? "ok" : "ko"; }
     return "ko";
@@ -1803,10 +1821,13 @@
     if (q.type === "sentence_translate") return '<span class="eyebrow">' + h(q.label) + '</span><p class="prompt">' + h(q.prompt) + '</p><textarea class="field" id="eAns" rows="2" placeholder="' + h(q.ph) + '">' + h(saved || "") + "</textarea>";
     if (q.type === "listen_translate" || q.type === "dictation") return '<span class="eyebrow">' + h(q.label) + '</span><div class="row">' + speakBtns(q.audio, { primary: true, label: "Écouter" }) + '</div><textarea class="field" id="eAns" rows="2" placeholder="' + h(q.ph) + '">' + h(saved || "") + "</textarea>";
     if (q.type === "conj_fill") { var parts = h(q.prompt).split("___"); return '<span class="eyebrow">' + h(q.label) + " · " + h(q.tense) + '</span><p class="prompt" style="font-size:clamp(19px,3.6vw,25px)">' + parts[0] + '<input class="field" id="eAns" style="display:inline-block;width:auto;min-width:140px;margin:0 4px" autocomplete="off" value="' + h(saved || "") + '">' + (parts[1] || "") + "</p>"; }
+    if (q.type === "oral") return '<span class="eyebrow">' + h(q.label) + '</span><div class="row">' + speakBtns(q.speak, { primary: true }) + '</div><input class="field" id="eAns" autocomplete="off" placeholder="' + h(q.ph) + '" value="' + h(saved || "") + '">';
+    if (q.type === "order") return '<span class="eyebrow">' + h(q.label) + '</span><p class="prompt" style="font-style:italic">' + h(q.prompt) + '</p><textarea class="field" id="eAns" rows="2" placeholder="' + h(q.ph) + '">' + h(saved || "") + "</textarea>";
+    if (q.type === "reading_mcq") return '<span class="eyebrow">' + h(q.label) + '</span><p class="rtext" style="font-size:14.5px">' + h(q.text) + '</p><p class="prompt">' + h(q.prompt) + '</p><div class="opts">' + q.options.map(function (o) { return '<button type="button" class="opt" data-id="' + o.id + '" aria-pressed="' + (saved === o.id) + '">' + h(o.label) + "</button>"; }).join("") + "</div>";
     return "";
   }
   function runExam() {
-    var qs = buildExamQuestions(12);
+    var qs = buildExamQuestions(20);
     var k = 0, answers = new Array(qs.length).fill(null), timer = null, totalSeconds = Math.max(360, qs.length * 75), remaining = totalSeconds, t0 = Date.now(), started = false;
     function fmtClock(s) { var m = Math.floor(s / 60), sec = s % 60; return m + ":" + (sec < 10 ? "0" : "") + sec; }
     intro();
@@ -1868,7 +1889,7 @@
         '<div class="card today" style="padding:clamp(24px,5vw,40px)"><span class="eyebrow" style="color:#fff;opacity:.85">' + greet() + '</span><h1>Séance du jour</h1><p style="opacity:.92">' + desc + '</p></div>',
         '<div class="card stack"><h3>Exercices</h3><p class="hint">Comment voulez-vous travailler le vocabulaire aujourd\'hui ? En choisissant une rubrique, la séance ne contient que cet exercice, sans mélange avec les autres.</p>' + vocabGrid(vocab) + '</div>',
         '<div class="row"><button class="btn primary" id="startTrain">' + ic("play") + 'Commencer l\'entraînement</button><button class="btn teal" id="startTest">' + ic("play") + 'Commencer le test</button></div>',
-        '<div class="card stack"><h3>Examen</h3><p class="hint">Un examen complet pour vous évaluer : des questions tirées au hasard dans toutes les rubriques (vocabulaire, traduction, écoute, dictée, conjugaison), avec un seul chronomètre pour l\'ensemble. Vous pouvez naviguer librement entre les questions, revenir en arrière et changer vos réponses tant que vous n\'avez pas terminé. Le résultat est ajouté à « Mes examens » dans votre parcours.</p><div class="row"><button class="btn soft" id="startExam">' + ic("cap") + "Commencer l'examen</button></div></div>",
+        '<div class="card stack"><h3>Examen</h3><p class="hint">Un examen complet de 20 questions pour vous évaluer : vocabulaire, traduction, compréhension orale et écrite, écoute, dictée, ordre des mots et conjugaison (hors expression écrite et prononciation), avec un seul chronomètre pour l\'ensemble. Vous pouvez naviguer librement entre les questions, revenir en arrière et changer vos réponses tant que vous n\'avez pas terminé. Le résultat est ajouté à « Mes examens » dans votre parcours.</p><div class="row"><button class="btn soft" id="startExam">' + ic("cap") + "Commencer l'examen</button></div></div>",
         "</div>"
       ].join("");
       bindSeg(view, "data-vocab", function (v) { vocab = v; q = buildSession(vocab); ctxSession.q = q; intro(); });
