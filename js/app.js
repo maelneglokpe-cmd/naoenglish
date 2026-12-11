@@ -1103,14 +1103,16 @@
     var instr = { fill: "Conjuguez le verbe entre parenthèses", trad: "Traduisez en anglais", neg: "Mettez la phrase à la forme négative", q: "Transformez en question" }[item.kind];
     var blanks = item.kind === "fill" ? item.text.split("___").length - 1 : 0;
     var promptHtml = item.kind === "fill" ? h(item.text).split("___").map(function (p, i, arr) { return p + (i < arr.length - 1 ? '<input class="field blank" data-i="' + i + '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Verbe ' + (i + 1) + '">' : ""); }).join("") : item.kind === "trad" ? h(item.fr) : h(item.src);
-    el.innerHTML = '<div class="ex-wrap">' + gameHead("conj", '<span class="badge">' + h(t.en) + "</span>") + timerRow() + '<div class="card stack" id="box"><span class="eyebrow">' + instr + (series.lesson ? "" : " · " + h(t.en)) + '</span><p class="prompt" style="font-size:clamp(20px,3.8vw,28px);line-height:1.6">' + promptHtml + "</p>" + (item.kind !== "fill" ? '<textarea class="field" id="ans" rows="2" autocomplete="off" spellcheck="false" placeholder="Écrivez la phrase complète en anglais…" aria-label="Votre réponse"></textarea>' : "") + '<div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Valider</button><button class="btn ghost" id="skip">Je ne sais pas</button><button class="btn ghost" id="rem">' + ic("bulb") + 'Rappel de la règle</button></div><div id="rule" class="small"></div><div id="out" class="stack"></div></div></div>';
+    var testTimed = ctxSession && ctxSession.phase === "test";
+    var tRow = testTimed ? '<div class="row between" style="margin:-4px 0 12px"><span class="badge">15 s par réponse</span><span class="num muted" id="clock"></span></div>' : timerRow();
+    el.innerHTML = '<div class="ex-wrap">' + gameHead("conj", '<span class="badge">' + h(t.en) + "</span>") + tRow + '<div class="card stack" id="box"><span class="eyebrow">' + instr + (series.lesson ? "" : " · " + h(t.en)) + '</span><p class="prompt" style="font-size:clamp(20px,3.8vw,28px);line-height:1.6">' + promptHtml + "</p>" + (item.kind !== "fill" ? '<textarea class="field" id="ans" rows="2" autocomplete="off" spellcheck="false" placeholder="Écrivez la phrase complète en anglais…" aria-label="Votre réponse"></textarea>' : "") + '<div class="row"><button class="btn primary" id="ok">' + ic("check") + 'Valider</button><button class="btn ghost" id="skip">Je ne sais pas</button><button class="btn ghost" id="rem">' + ic("bulb") + 'Rappel de la règle</button></div><div id="rule" class="small"></div><div id="out" class="stack"></div></div></div>';
     var first = $(".blank", el) || $("#ans", el); first.focus({ preventScroll: true });
     $("#rem", el).addEventListener("click", function () { $("#rule", el).innerHTML = "<ul style=\"margin:0;padding-left:18px\">" + t.build.map(function (b) { return "<li>" + h(b) + "</li>"; }).join("") + "</ul>"; });
     $$(".blank", el).forEach(function (b, i, arr) { onEnter(b, function () { if (arr[i + 1]) arr[i + 1].focus(); else check(); }); });
     if ($("#ans", el)) onEnter($("#ans", el), function () { check(); });
     $("#ok", el).addEventListener("click", function () { check(); });
     $("#skip", el).addEventListener("click", function () { check(true); });
-    var timerCtl = attachTimer(el, function () { var sk = $("#skip", el); if (sk && !sk.disabled) sk.click(); });
+    var timerCtl = attachTimer(el, function () { var sk = $("#skip", el); if (sk && !sk.disabled) sk.click(); }, testTimed ? { force: true, limit: 15 } : {});
     function full(parts) { var k = 0; return item.text.replace(/___ \([^)]*\)|___/g, function () { return parts[k++] || ""; }).replace(/\s+/g, " ").trim(); }
     function check(skip) {
       var st, res = null, mine = "", ref;
