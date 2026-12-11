@@ -2091,7 +2091,7 @@
       var d = new Date(e.date), ds = d.toLocaleDateString("fr-CH", { day: "2-digit", month: "2-digit", year: "numeric" });
       var rubric = e.vocab === "exam" ? "Examen" : e.vocab && e.vocab !== "both" && GAMES[e.vocab] ? GAMES[e.vocab].t : "Séance mixte";
       return "<tr><td>" + ds + "</td><td>" + h(rubric) + "</td><td><span class=\"badge lvl\">" + h(e.level) + "</span></td><td><b style=\"color:var(--brand-ink)\">" + e.pct + "%</b> · " + e.ok + "/" + e.n + "</td></tr>";
-    }).join("") + "</tbody></table>" : '<p class="muted" style="margin:0">Aucun examen passé pour l\'instant : lancez une séance et faites « Commencer le test » pour voir vos résultats ici.</p>') + "</div>";
+    }).join("") + "</tbody></table>" : '<p class="muted" style="margin:0">Aucun examen passé pour l\'instant : lancez une séance et faites « Commencer l\'examen » pour voir vos résultats ici.</p>') + "</div>";
     view.innerHTML = '<div class="stack"><div class="gamehead">' + illus("path", 56) + '<h1 style="font-size:clamp(24px,4vw,32px);flex:1 1 auto">Mon parcours</h1></div>' + examsCard + '<div class="sec-h"><h2>Niveaux</h2></div><div class="levels">' + NE.LVLS.map(function (l, i) {
       var ws = NE.words.filter(function (w) { return w.lvl === l; }), known = ws.filter(function (w) { return NE.isKnown(w.id); }).length;
       var above = i > cap;
