@@ -206,7 +206,7 @@
   /* ---------- Contexte de jeu (libre ou séance) ---------- */
   var ctxSession = null;
   var series = null;
-  var SERIES_LEN = { mywords: 10, conj: 8, music: 6, translate: 8, oral: 10, findword: 10, match: 3, speak: 6, dictation: 6, listen: 6, order: 8, chat: 1, guess: 6, describe: 4 };
+  var SERIES_LEN = { mywords: 10, conj: 8, music: 6, translate: 8, oral: 10, findword: 10, match: 3, speak: 6, dictation: 6, listen: 6, order: 8, chat: 1, guess: 6, describe: 1 };
   function startSeries(game) { series = { game: game, n: SERIES_LEN[game] || 8, k: 0, base: 0, bonus: 0, max: 0, ok: 0, part: 0, ko: 0, combo: 0, best: 0, t0: Date.now() }; }
   function report(game, st, res, pts, max) {
     if (ctxSession) ctxSession.results.push({ game: game, st: st, cats: (res && res.cats) || {}, rules: (res && res.rules) || [] });
